@@ -22,8 +22,8 @@ import { Vflow, createEdges, createNodes } from 'ngx-vflow';
           {{ ctx.width() | number: '1.0-0' }} × {{ ctx.height() | number: '1.0-0' }}
         </span>
       </div>
-      <span vuiPort handleType="target" position="left"></span>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
     </article>
 
     <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />

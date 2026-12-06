@@ -54,11 +54,11 @@ const KINDS: Record<StepData['kind'], string> = {
 
       @for (port of step.ports; track port) {
         <span
-          vuiPort
+          vuiHandle
           [handleType]="port.type"
           [position]="port.position"
           [handleId]="port.id"
-          [vuiPortConnected]="connected().has(port.type + ':' + port.id)"></span>
+          [vuiHandleConnected]="connected().has(port.type + ':' + port.id)"></span>
       }
     </article>
 

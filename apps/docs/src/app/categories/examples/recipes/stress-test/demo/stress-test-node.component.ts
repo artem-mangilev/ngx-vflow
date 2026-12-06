@@ -9,8 +9,8 @@ import { Vflow, injectNode } from 'ngx-vflow';
   template: `
     <div vuiNode data-testid="stress-node" class="grid h-12 w-25 place-items-center text-xs">
       {{ node.data().label }}
-      <span vuiPort handleType="target" position="left"></span>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
     </div>
   `,
 })

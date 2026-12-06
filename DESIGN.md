@@ -313,7 +313,7 @@ Soft, not round. Corners are concentric: a control is 6px, and the surface that 
 
 - **Node:** Node White card, Node Hairline border, 10px corners, the 1px node edge. Header in semibold over a half-strength separator. Selected: accent border and ring.
 - **Group:** the same shape with the Group Tint fill instead of a surface.
-- **Port:** an 8px ring in Zinc Whisper on Node White, filled once connected. Hover and drag states use the halo; green when a drop is valid, red when refused. Its pointer target extends along the node's side and inward, never outward.
+- **Port:** an 8px ring in Zinc Line on Node White, filled once connected. Hover and drag states use the halo; green when a drop is valid, red when refused. Its pointer target extends along the node's side and inward, never outward.
 - **Edge and connection line:** 2px Zinc Whisper; accent when selected. They share one look.
 - **Edge label:** a small 6px-cornered chip, Node White with a hairline, 12px text.
 - **Toolbar and viewport controls:** the floating material; 28px square icon buttons without a fill at rest, tinted on hover.

@@ -19,7 +19,7 @@
  * Colors are oklch values of the Tailwind palette, as in shadcn's zinc base with its blue theme: zinc neutrals and one
  * accent, `--vui-accent`, for selection, focus, the connection in progress and native controls. Light `--vui-muted`
  * sits between zinc-500 and zinc-600 and the group fill is 8% of it, so secondary text keeps 4.5:1 on a group and on
- * a group nested in a group. `--vui-line` is the color of edges, port rings and the connection in progress: a mark
+ * a group nested in a group. `--vui-line` is the color of edges, handle rings and the connection in progress: a mark
  * needs 3:1 where text needs 4.5:1, so it is quieter than secondary text. Zinc-500 holds 3:1 on the canvas, a card,
  * a group and a nested group in both themes, which is why the two values are the same.
  */

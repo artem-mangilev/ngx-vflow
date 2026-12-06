@@ -18,10 +18,10 @@ import { Connection, Vflow, addEdges, createEdge, createEdges, createNodes } fro
       <div *vNode="let ctx" vuiNode class="grid h-12.5 w-25 place-items-center text-[13px]">
         {{ ctx.data().text }}
 
-        <span vuiPort handleType="any" position="top" handleId="top"></span>
-        <span vuiPort handleType="any" position="right" handleId="right"></span>
-        <span vuiPort handleType="any" position="bottom" handleId="bottom"></span>
-        <span vuiPort handleType="any" position="left" handleId="left"></span>
+        <span vuiHandle handleType="any" position="top" handleId="top"></span>
+        <span vuiHandle handleType="any" position="right" handleId="right"></span>
+        <span vuiHandle handleType="any" position="bottom" handleId="bottom"></span>
+        <span vuiHandle handleType="any" position="left" handleId="left"></span>
       </div>
 
       <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />

@@ -56,13 +56,13 @@ interface EdgeCtx {
           <span vHandle handleType="any" position="auto" [canStart]="connectable()" [canAccept]="connectable()"></span>
         } @else {
           <span
-            vuiPort
+            vuiHandle
             handleType="target"
             position="left"
             [canStart]="connectable()"
             [canAccept]="connectable()"></span>
           <span
-            vuiPort
+            vuiHandle
             handleType="source"
             position="right"
             [canStart]="connectable()"

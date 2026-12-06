@@ -12,7 +12,7 @@ import { Vflow, createEdges, createNodes } from 'ngx-vflow';
             <span vuiTitle>{{ ctx.data().text }}</span>
           </header>
           <!-- A parent node draws handles like any other node. -->
-          <span vuiPort handleType="source" position="right"></span>
+          <span vuiHandle handleType="source" position="right"></span>
         </section>
       } @else {
         <docs-node [ctx]="ctx" />

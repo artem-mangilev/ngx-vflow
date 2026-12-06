@@ -1,7 +1,7 @@
 import { Directive } from '@angular/core';
 
 /**
- * A row inside a card, such as a field, a typed port or a list item, whose own DOM box can anchor core handles.
+ * A row inside a card, such as a field, a typed input or a list item, whose own DOM box can anchor core handles.
  * Consecutive rows are separated by a hairline. No schema or endpoint state is stored here.
  */
 @Directive({

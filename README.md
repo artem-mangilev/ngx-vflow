@@ -49,9 +49,9 @@ import { Connection, createNodes, Edge, Vflow } from 'ngx-vflow';
   template: `
     <vflow [nodes]="nodes" [edges]="edges()" (connect)="connect($event)">
       <div *vNode="let ctx" vuiNode>
-        <span vuiPort handleType="target" position="left"></span>
+        <span vuiHandle handleType="target" position="left"></span>
         {{ ctx.data().label }}
-        <span vuiPort handleType="source" position="right"></span>
+        <span vuiHandle handleType="source" position="right"></span>
       </div>
 
       <svg:g *vEdge>

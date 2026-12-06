@@ -169,7 +169,7 @@ const GLOW_OFFSET = 40;
                   (click)="setColor(ctx.node.id, data.title, swatch.value)"></button>
               }
             </div>
-            <span vuiPort handleType="source" position="right" [vuiPortConnected]="feeds().has(ctx.node.id)"></span>
+            <span vuiHandle handleType="source" position="right" [vuiHandleConnected]="feeds().has(ctx.node.id)"></span>
           </article>
         } @else if (data.kind === 'angle') {
           <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-44'">
@@ -204,7 +204,7 @@ const GLOW_OFFSET = 40;
                 [value]="data.angle"
                 (input)="setAngle(+$any($event.target).value)" />
             </div>
-            <span vuiPort handleType="source" position="right" [vuiPortConnected]="feeds().has(ctx.node.id)"></span>
+            <span vuiHandle handleType="source" position="right" [vuiHandleConnected]="feeds().has(ctx.node.id)"></span>
           </article>
         } @else {
           <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-60'">
@@ -220,11 +220,11 @@ const GLOW_OFFSET = 40;
             @for (row of inputs(); track row.id) {
               <div vuiRow>
                 <span
-                  vuiPort
+                  vuiHandle
                   handleType="target"
                   position="left"
                   [handleId]="row.id"
-                  [vuiPortConnected]="row.value !== null"></span>
+                  [vuiHandleConnected]="row.value !== null"></span>
                 <span class="flex-1">{{ row.name }}</span>
                 @if (row.color) {
                   <span class="size-3 rounded-full" aria-hidden="true" [style.background]="row.color"></span>

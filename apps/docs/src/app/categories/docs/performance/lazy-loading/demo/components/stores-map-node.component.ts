@@ -23,7 +23,7 @@ import { Vui } from '@vflow/ui';
           }
         </svg>
       </div>
-      <span vuiPort handleType="target" position="left"></span>
+      <span vuiHandle handleType="target" position="left"></span>
     </article>
   `,
   imports: [Vui],

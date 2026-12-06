@@ -22,7 +22,7 @@ export interface RequestData {
           Submit
         </button>
       </footer>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="source" position="right"></span>
     </article>
   `,
   imports: [Vflow, Vui, DocsKit, CurrencyPipe],

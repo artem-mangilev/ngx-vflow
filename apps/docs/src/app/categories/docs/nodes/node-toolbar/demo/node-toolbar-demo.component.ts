@@ -15,8 +15,8 @@ interface StepData {
       <div vuiRow>
         <span vuiTitle>{{ ctx.data().title }}</span>
       </div>
-      <span vuiPort handleType="target" position="left"></span>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
 
       <!-- Directly inside the node box, which is the positioned element the toolbar is placed against. -->
       <v-node-toolbar [position]="ctx.data().toolbar">

@@ -23,7 +23,7 @@ export type Decision = 'approved' | 'rejected';
           Reject
         </button>
       </footer>
-      <span vuiPort handleType="target" position="left"></span>
+      <span vuiHandle handleType="target" position="left"></span>
     </article>
   `,
   imports: [Vflow, Vui, DocsKit],

@@ -192,12 +192,12 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
               @for (port of ports(data).inputs; track port.id) {
                 <div vuiRow [attr.data-port]="port.id">
                   <span
-                    vuiPort
+                    vuiHandle
                     handleType="target"
                     position="left"
                     [class]="portColor[port.type]"
                     [handleId]="'in:' + port.id"
-                    [vuiPortConnected]="connected().has(ctx.node.id + '/in:' + port.id)"></span>
+                    [vuiHandleConnected]="connected().has(ctx.node.id + '/in:' + port.id)"></span>
                   <span>{{ port.name }}</span>
                   @if (port.id === 'amount') {
                     <!-- A connected number owns the amount: the row names it instead of offering a dead slider. -->
@@ -228,12 +228,12 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                 <div vuiRow class="justify-end" [attr.data-port]="port.id">
                   <span>{{ port.name }}</span>
                   <span
-                    vuiPort
+                    vuiHandle
                     handleType="source"
                     position="right"
                     [class]="portColor[port.type]"
                     [handleId]="'out:' + port.id"
-                    [vuiPortConnected]="connected().has(ctx.node.id + '/out:' + port.id)"></span>
+                    [vuiHandleConnected]="connected().has(ctx.node.id + '/out:' + port.id)"></span>
                 </div>
               }
               @if (data.kind === 'output') {

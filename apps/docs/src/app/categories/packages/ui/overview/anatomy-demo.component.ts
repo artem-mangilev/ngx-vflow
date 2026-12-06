@@ -19,11 +19,11 @@ const center = (box: DOMRect): Point => ({ x: box.left + box.width / 2, y: box.t
 const CALLOUTS: Callout[] = [
   { part: 'vuiNode', side: 'top', selector: '.vui-node', at: (box) => ({ x: box.left + box.width * 0.3, y: box.top }) },
   { part: 'vuiNodeHeader', side: 'left', selector: '.vui-node-header', at: left },
-  { part: 'vuiPort', side: 'left', selector: '.vui-port[data-v-handle-type="target"]', at: center },
+  { part: 'vuiHandle', side: 'left', selector: '.vui-handle[data-v-handle-type="target"]', at: center },
   { part: 'vuiNodeFooter', side: 'left', selector: '.vui-node-footer', at: left },
   { part: 'vuiTitle', side: 'right', selector: '.vui-title', at: right },
   { part: 'vuiRow', side: 'right', selector: '.vui-row', at: right },
-  { part: 'vuiPort', side: 'right', selector: '.vui-port[data-v-handle-type="source"]', at: center },
+  { part: 'vuiHandle', side: 'right', selector: '.vui-handle[data-v-handle-type="source"]', at: center },
   { part: 'vuiMeta', side: 'right', selector: '.vui-node-footer .vui-meta', at: right },
 ];
 
@@ -70,11 +70,11 @@ function sketch(from: Point, to: Point): string {
       </header>
       <div vuiRow>
         Order
-        <span vuiPort handleType="target" position="left" [canStart]="false"></span>
+        <span vuiHandle handleType="target" position="left" [canStart]="false"></span>
       </div>
       <div vuiRow>
         Invoice
-        <span vuiPort handleType="source" position="right" [canStart]="false"></span>
+        <span vuiHandle handleType="source" position="right" [canStart]="false"></span>
       </div>
       <footer vuiNodeFooter>
         <span vuiMeta>Due tomorrow</span>

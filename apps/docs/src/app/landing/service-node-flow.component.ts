@@ -97,8 +97,8 @@ const TRAFFIC = [0.62, 0.7, 0.64, 0.8, 0.72, 0.92, 0.7, 0.76, 1.1, 0.84, 0.7, 0.
           </button>
         </div>
         <!-- The node stands alone here, so its ports start no connection. -->
-        <span vuiPort handleType="target" position="left" [canStart]="false"></span>
-        <span vuiPort handleType="source" position="right" [canStart]="false"></span>
+        <span vuiHandle handleType="target" position="left" [canStart]="false"></span>
+        <span vuiHandle handleType="source" position="right" [canStart]="false"></span>
       </article>
 
       <vui-controls vPanel="bottom-left" />

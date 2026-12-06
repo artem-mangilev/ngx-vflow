@@ -22,9 +22,9 @@ import { Connection, ConnectionSettings, Vflow, addEdges, createEdge, createEdge
         <!-- One port per edge, so the start markers do not cover each other. -->
         <div vuiNode class="grid h-27.5 w-25 place-items-center text-[13px]">
           <span>{{ ctx.data().text }}</span>
-          <span vuiPort handleType="source" position="right" handleId="top" [offsetY]="-30"></span>
-          <span vuiPort handleType="source" position="right" handleId="middle"></span>
-          <span vuiPort handleType="source" position="right" handleId="bottom" [offsetY]="30"></span>
+          <span vuiHandle handleType="source" position="right" handleId="top" [offsetY]="-30"></span>
+          <span vuiHandle handleType="source" position="right" handleId="middle"></span>
+          <span vuiHandle handleType="source" position="right" handleId="bottom" [offsetY]="30"></span>
         </div>
       } @else {
         <docs-node [ctx]="ctx" />

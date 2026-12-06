@@ -7,7 +7,7 @@ import { Directive } from '@angular/core';
  * flow at a high pixel ratio costs more GPU time than the rest of the node.
  * Selection is read from the core node host (`data-v-selected`, also while the selection box covers it) and
  * colors the edge itself: the border and a 1px box-shadow ring outside it, with no gap. A box shadow is painted
- * under the content, so ports on the edge stay on top of it, as on the resting border; an outline would cross them.
+ * under the content, so handles on the edge stay on top of it, as on the resting border; an outline would cross them.
  * Forced colors drop box shadows, so there the selection is an offset outline in `Highlight`.
  */
 @Directive({

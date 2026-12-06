@@ -24,8 +24,8 @@ interface TaskData {
       <div vuiRow>
         <span vuiMeta>Due {{ ctx.data().due }}</span>
       </div>
-      <span vuiPort handleType="target" position="left"></span>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
     </article>
 
     <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />

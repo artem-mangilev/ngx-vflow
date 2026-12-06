@@ -12,7 +12,7 @@ Put the `vHandle` directive on an element inside the node presentation. Give it 
 Core draws nothing for a handle, so give the element a size and a look in your CSS.
 
 > **Info**
-> With `@vflow/ui`, use `vuiPort` instead of `vHandle`: it is a handle with the standard port visual and valid/invalid feedback and takes the same inputs: `<span vuiPort handleType="target" position="left"></span>`.
+> With `@vflow/ui`, use `vuiHandle` instead of `vHandle`: it is the same handle with the standard look and valid/invalid feedback and takes the same inputs: `<span vuiHandle handleType="target" position="left"></span>`.
 
 ## Give a node several handles
 
@@ -40,7 +40,7 @@ If edges should meet a node on the side that faces the other end, give the node 
 
 - If the nodes are drawn over their lines, as in a force-directed graph, use `position="center"` to run edges to the
   node center.
-- If one end of an edge should stay on a port, keep a side position there; the floating end then faces the port.
+- If one end of an edge should stay on a handle, keep a side position there; the floating end then faces that handle.
 
 Drag a node of the demo around `Roadmap`: its edge moves to the sides of the two nodes that face each other.
 

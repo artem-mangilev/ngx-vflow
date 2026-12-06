@@ -14,7 +14,7 @@ import { Vui } from '@vflow/ui';
           <rect width="20" rx="2" [attr.x]="$index * 30" [attr.y]="64 - height" [attr.height]="height" />
         }
       </svg>
-      <span vuiPort handleType="source" position="right"></span>
+      <span vuiHandle handleType="source" position="right"></span>
     </article>
   `,
   imports: [Vui],

@@ -19,8 +19,8 @@ import { Vflow, createEdges, createNodes } from 'ngx-vflow';
             </button>
             <span vuiMeta class="ms-auto">Approvals: {{ approvals() }}</span>
           </footer>
-          <span vuiPort handleType="target" position="left"></span>
-          <span vuiPort handleType="source" position="right"></span>
+          <span vuiHandle handleType="target" position="left"></span>
+          <span vuiHandle handleType="source" position="right"></span>
         </article>
       } @else {
         <docs-node [ctx]="ctx" />

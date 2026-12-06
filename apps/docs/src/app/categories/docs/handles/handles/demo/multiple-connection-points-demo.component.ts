@@ -34,9 +34,9 @@ interface CardData {
           {{ field.label }}
 
           @if (ctx.data().handles === 'source') {
-            <span vuiPort handleType="source" position="right" [handleId]="field.id"></span>
+            <span vuiHandle handleType="source" position="right" [handleId]="field.id"></span>
           } @else {
-            <span vuiPort handleType="target" position="left" [handleId]="field.id"></span>
+            <span vuiHandle handleType="target" position="left" [handleId]="field.id"></span>
           }
         </div>
       }

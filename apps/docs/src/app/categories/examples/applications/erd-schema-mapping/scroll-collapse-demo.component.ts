@@ -70,20 +70,20 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
               </header>
               <ng-template #ports let-field>
                 <span
-                  vuiPort
+                  vuiHandle
                   handleType="target"
                   position="left"
                   [class]="quietPort"
                   [handleId]="'in:' + field.id"
-                  [vuiPortConnected]="connected.has(ctx.node.id + '/in:' + field.id)"
+                  [vuiHandleConnected]="connected.has(ctx.node.id + '/in:' + field.id)"
                   [canStart]="false"></span>
                 <span
-                  vuiPort
+                  vuiHandle
                   handleType="source"
                   position="right"
                   [class]="quietPort"
                   [handleId]="'out:' + field.id"
-                  [vuiPortConnected]="connected.has(ctx.node.id + '/out:' + field.id)"
+                  [vuiHandleConnected]="connected.has(ctx.node.id + '/out:' + field.id)"
                   [canAccept]="false"></span>
               </ng-template>
               @if (!ctx.data().collapsed) {

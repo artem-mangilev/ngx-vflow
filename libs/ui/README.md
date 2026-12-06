@@ -4,7 +4,7 @@ Optional, directive-first design-system primitives for ngx-vflow. Requires Angul
 It is not published as a package: `@vflow/cli` copies these sources and their tokens into your workspace.
 
 Import individual directives or the `Vui` array from `@vflow/ui` into your standalone
-component. They style your own HTML/SVG without adding wrappers; `vuiPort` is itself a core handle.
+component. They style your own HTML/SVG without adding wrappers; `vuiHandle` is itself a core handle.
 
 ```html
 <section data-vui-theme="light">
@@ -37,7 +37,7 @@ cascade layers; unlayered application styles override them.
 | ---------- | ------------------------------------------------------------------------------------------- |
 | Shells     | `vuiNode` with `vuiNodeHeader`, `vuiNodeFooter`; `vuiRow`; `vuiGroup` with `vuiGroupHeader` |
 | Text roles | `vuiTitle`, `vuiMeta`                                                                       |
-| Port       | `vuiPort`: a core handle with the port look                                                 |
+| Handle     | `vuiHandle`: core `vHandle` with the look of a connection point                             |
 | Edge       | `vuiEdge` and `vuiConnection` on the SVG path, `vuiEdgeLabel` for HTML labels               |
 | Overlay    | `vuiToolbar`                                                                                |
 | Viewport   | `<vui-controls>` inside `vflow`: zoom in/out, fit view and your own buttons for that flow   |
@@ -45,7 +45,7 @@ cascade layers; unlayered application styles override them.
 Buttons and badges come from your design system, as React Flow UI takes them from shadcn/ui; `vui-controls` gives
 its projected buttons the look of its own.
 
-`vuiNode`, `vuiGroup` and `vuiEdge` show the selection of their core host (`data-v-selected`); nothing to bind. `vuiEdge` draws the path and the markers of its edge, and `vuiConnection`, inside a `vConnection` template, those of the connection in progress: neither has `d` or markers to bind. Put `vuiPort` with the handle inputs `handleType`,
+`vuiNode`, `vuiGroup` and `vuiEdge` show the selection of their core host (`data-v-selected`); nothing to bind. `vuiEdge` draws the path and the markers of its edge, and `vuiConnection`, inside a `vConnection` template, those of the connection in progress: neither has `d` or markers to bind. Put `vuiHandle` with the handle inputs `handleType`,
 `position`, `handleId`, `canStart` and `canAccept` on the element that is the connection point: it applies core
 `vHandle` as a host directive and shows its connection feedback. For flow interaction compose the parts with core
 gesture exclusions (`vNoDrag`, `vNoSelect`); a click on a presentation selects its node or edge, and the edge hit
@@ -60,7 +60,7 @@ An application that switches its dark mode with a class (`.dark`) adds it in its
 values and to the block that sets the core tokens.
 
 - theme roles, read by the parts: `--vui-background`, `--vui-surface`, `--vui-surface-muted`, `--vui-foreground`,
-  `--vui-muted`, `--vui-line`, `--vui-border`, `--vui-accent`, and the port validity tones `--vui-success`, `--vui-danger`;
+  `--vui-muted`, `--vui-line`, `--vui-border`, `--vui-accent`, and the handle validity tones `--vui-success`, `--vui-danger`;
 - scales: `--vui-space`, `--vui-radius`;
 - elevation: `--vui-shadow-node`, `--vui-shadow-floating`;
 - core tokens, one per part core draws (`--v-selection-box`, `--v-resize-control`, `--v-focus`, `--v-minimap-mask`…):

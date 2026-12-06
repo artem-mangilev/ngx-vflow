@@ -23,8 +23,8 @@ type QueueData = { kind: 'queue'; name: string; waiting: number };
               <span vuiMeta>Requests</span>
               <span class="ms-auto tabular-nums">{{ data.requests }}</span>
             </div>
-            <span vuiPort handleType="target" position="left"></span>
-            <span vuiPort handleType="source" position="right"></span>
+            <span vuiHandle handleType="target" position="left"></span>
+            <span vuiHandle handleType="source" position="right"></span>
           </article>
         }
         @case ('queue') {
@@ -33,8 +33,8 @@ type QueueData = { kind: 'queue'; name: string; waiting: number };
               <span vuiTitle>{{ data.name }}</span>
               <span vuiMeta>{{ data.waiting }} waiting</span>
             </div>
-            <span vuiPort handleType="target" position="left"></span>
-            <span vuiPort handleType="source" position="right"></span>
+            <span vuiHandle handleType="target" position="left"></span>
+            <span vuiHandle handleType="source" position="right"></span>
           </article>
         }
       }

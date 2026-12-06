@@ -35,8 +35,8 @@ import { createEdges, createNodes, Vflow } from 'ngx-vflow';
             <div vuiRow>
               <span vuiMeta>{{ ctx.data().dataset }}</span>
             </div>
-            <span vuiPort handleType="target" position="left"></span>
-            <span vuiPort handleType="source" position="right"></span>
+            <span vuiHandle handleType="target" position="left"></span>
+            <span vuiHandle handleType="source" position="right"></span>
           </article>
           <svg:g *vEdge>
             <svg:path vuiEdge />
