@@ -60,7 +60,7 @@ An application that switches its dark mode with a class (`.dark`) adds it in its
 values and to the block that sets the core tokens.
 
 - theme roles, read by the parts: `--vui-background`, `--vui-surface`, `--vui-surface-muted`, `--vui-foreground`,
-  `--vui-muted`, `--vui-border`, `--vui-accent`, and the port validity tones `--vui-success`, `--vui-danger`;
+  `--vui-muted`, `--vui-line`, `--vui-border`, `--vui-accent`, and the port validity tones `--vui-success`, `--vui-danger`;
 - scales: `--vui-space`, `--vui-radius`;
 - elevation: `--vui-shadow-node`, `--vui-shadow-floating`;
 - core tokens, one per part core draws (`--v-selection-box`, `--v-resize-control`, `--v-focus`, `--v-minimap-mask`…):

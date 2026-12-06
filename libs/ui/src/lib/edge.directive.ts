@@ -6,7 +6,7 @@ import { injectConnection, injectEdge } from 'ngx-vflow';
  * and the resting color are equally light, so the color alone would not show the selection to everyone.
  */
 const LINE = `fill-none stroke-2 [stroke-linejoin:round]
-  stroke-vui-muted [[data-v-selected]_&]:stroke-vui-accent [[data-v-selected]_&]:stroke-3
+  stroke-vui-line [[data-v-selected]_&]:stroke-vui-accent [[data-v-selected]_&]:stroke-3
   forced-colors:stroke-[CanvasText] forced-colors:[[data-v-selected]_&]:stroke-[Highlight]`;
 
 /**

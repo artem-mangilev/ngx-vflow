@@ -13,7 +13,8 @@ type utilities.
 | -------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
 | `--vui-background`                           | zinc-50 / zinc-950                        | The canvas                                          |
 | `--vui-surface`, `--vui-surface-muted`       | white / zinc-900; a translucent zinc fill | Cards, labels, toolbars; groups and hover           |
-| `--vui-foreground`, `--vui-muted`            | zinc-950 / zinc-50; muted at least 4.5:1  | Text and edges                                      |
+| `--vui-foreground`, `--vui-muted`            | zinc-950 / zinc-50; muted at least 4.5:1  | Text                                                |
+| `--vui-line`                                 | zinc-500 in both: at least 3:1 on a fill  | Edges, port rings and the connection in progress    |
 | `--vui-border`                               | zinc-200 / zinc-800                       | Hairlines and background dots                       |
 | `--vui-accent`                               | blue-600 / blue-500                       | Selection, focus, connecting ports, resize controls |
 | `--vui-success`, `--vui-danger`              | green and red                             | Port validity while connecting                      |
@@ -36,7 +37,7 @@ The parts core draws itself read their own `--v-*` tokens, listed in [Styling](/
 | `--v-selection-box`, `--v-focus`                  | `--vui-accent`     |
 | `--v-resize-control`, `--v-resize-control-border` | accent, surface    |
 | `--v-alignment-guides`                            | `--vui-foreground` |
-| `--v-connection`                                  | `--vui-muted`      |
+| `--v-connection`                                  | `--vui-line`       |
 | `--v-minimap-node`, `--v-minimap-mask`            | mixes of muted     |
 | `--v-minimap-node-radius`, `--v-focus-radius`     | the surface radius |
 

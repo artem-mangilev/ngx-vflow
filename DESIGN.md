@@ -19,6 +19,7 @@ colors:
   node-border: 'oklch(0.92 0.004 286.32)'
   node-foreground: 'oklch(0.141 0.005 285.823)'
   node-muted: 'oklch(0.5 0.016 285.938)'
+  node-line: 'oklch(0.552 0.016 285.938)'
   group-fill: 'oklch(0.5 0.016 285.938 / 0.08)'
   accent: 'oklch(0.546 0.245 262.881)'
   success: 'oklch(0.627 0.194 149.214)'
@@ -208,7 +209,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 - **Hairline** (`doc-border`): every rule and frame on the site. Dark: `#2c2e31`.
 - **Heading Ink** (`doc-heading`), **Body Graphite** (`doc-text`), **Quiet Graphite** (`doc-muted`): headings; article text; landing paragraphs, captions, inactive tabs. Dark: `#f4f7fc`, `#cfd1d6`, `#96989d`.
 - **Link Blue** (`doc-link`): links in running text. Dark: `#81adfe`.
-- **Canvas** (`canvas`), **Node White** (`node-surface`), **Node Hairline** (`node-border`), **Node Ink** (`node-foreground`), **Zinc Whisper** (`node-muted`), **Group Tint** (`group-fill`): the zinc family of `@vflow/ui`. The canvas sits a step below the node so a node reads as a card without a shadow. Dots of the background and resting edges are quieter than secondary text. Dark values live in `libs/ui/src/vflow-ui.css`.
+- **Canvas** (`canvas`), **Node White** (`node-surface`), **Node Hairline** (`node-border`), **Node Ink** (`node-foreground`), **Zinc Whisper** (`node-muted`), **Zinc Line** (`node-line`), **Group Tint** (`group-fill`): the zinc family of `@vflow/ui`. The canvas sits a step below the node so a node reads as a card without a shadow. Dots of the background are quieter than secondary text, and so are resting edges and port rings (`node-line`, the same value in both themes). Dark values live in `libs/ui/src/vflow-ui.css`.
 
 ### Named Rules
 

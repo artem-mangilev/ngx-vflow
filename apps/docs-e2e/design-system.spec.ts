@@ -104,7 +104,9 @@ test.describe('workflow', () => {
     await expect.poll(() => style(path, 'stroke')).not.toBe(stroke);
   });
 
-  test('the dark docs theme changes the colors of nodes and edges', async ({ page }) => {
+  test('the dark docs theme changes the colors of nodes, and an edge keeps the line color of both themes', async ({
+    page,
+  }) => {
     const demo = page.locator('app-ui-workflow-demo');
     await setDocsTheme(page, 'light');
     const card = demo.locator('[data-v-node="review"] article');
@@ -114,7 +116,8 @@ test.describe('workflow', () => {
     await setDocsTheme(page, 'dark');
 
     await expect.poll(() => style(card, 'background-color')).not.toBe(light.card);
-    await expect.poll(() => style(path, 'stroke')).not.toBe(light.edge);
+    // `--vui-line` is one value that holds 3:1 on the fills of both themes.
+    expect(await style(path, 'stroke')).toBe(light.edge);
   });
 
   test('viewport controls zoom within the zoom limits of the flow', async ({ page }) => {
@@ -187,16 +190,19 @@ test.describe('workflow', () => {
   });
 });
 
-test('the theme scope changes the colors of every layer of the flow and leaves geometry alone', async ({ page }) => {
+test('the theme scope changes the colors of the card, its text and the canvas and leaves geometry alone', async ({
+  page,
+}) => {
   await page.goto('/packages/ui/overview');
   const editor = page.getByTestId('editor');
   await editor.scrollIntoViewIfNeeded();
   const card = editor.locator('[data-v-node="source"] article');
-  const path = editor.locator('[data-v-edge="source-target"] path[vuiEdge]');
+  // The edge is left out: `--vui-line` is one value for both themes.
+  const meta = editor.locator('[data-v-node="source"] .vui-meta');
   const root = editor.locator('[data-v-root]');
   const colors = async () => [
     await style(card, 'background-color'),
-    await style(path, 'stroke'),
+    await style(meta, 'color'),
     await style(root, 'background-color'),
   ];
   const geometry = () =>

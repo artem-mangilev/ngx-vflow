@@ -37,7 +37,7 @@ import { VflowHandleDirective } from 'ngx-vflow';
       data-[v-handle-position=right]:before:-inset-y-vui-3 data-[v-handle-position=right]:before:-left-vui-2 data-[v-handle-position=right]:before:right-0
       data-[v-handle-position=top]:before:-inset-x-vui-3 data-[v-handle-position=top]:before:-bottom-vui-2 data-[v-handle-position=top]:before:top-0
       data-[v-handle-position=bottom]:before:-inset-x-vui-3 data-[v-handle-position=bottom]:before:-top-vui-2 data-[v-handle-position=bottom]:before:bottom-0
-      border-vui-muted bg-vui-surface data-[v-handle-state=idle]:data-[vui-connected]:bg-vui-muted
+      border-vui-line bg-vui-surface data-[v-handle-state=idle]:data-[vui-connected]:bg-vui-line
       data-[v-handle-state=idle]:data-[v-handle-can-start]:hover:border-vui-accent
       data-[v-handle-state=idle]:data-[v-handle-can-start]:hover:shadow-(--vui-port-halo)
       data-[v-handle-state=valid]:[--vui-tone:var(--vui-success)] data-[v-handle-state=invalid]:[--vui-tone:var(--vui-danger)]
