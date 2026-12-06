@@ -24,6 +24,7 @@ import {
   DeleteRequest,
   Edge,
   NodeWithDefaults,
+  Rect,
   removeElements,
   Vflow,
   VflowComponent,
@@ -68,13 +69,19 @@ const COMPACT = media('(width <= 600px)');
 const MIN_ZOOM = 0.5;
 /**
  * The entrance, in milliseconds from the first frame the reader sees. The flow fades in, as every flow of the site
- * does (see styles.css); as its nodes settle the three wires draw themselves from the controls to the gradient, each starting while the one before is still on its
- * way and after a shorter gap, so they read as one wave. A wire delivers its value shortly before its line is whole:
+ * does (see styles.css), while its nodes fly in from beyond the right edge of the screen, in the formation they land in and the
+ * controls first, so no node passes over another: see `NODE_STARTS`. As they settle the three wires draw themselves from the controls to the gradient, each starting
+ * while the one before is still on its way and after a shorter gap, so they read as one wave. A wire delivers its value shortly before its line is whole:
  * the color is in the gradient as the wire lands. When the angle has arrived the gradient turns to it, and then starts
  * to turn on its own.
  */
-const WIRE_STARTS: Record<InputId, number> = { start: 150, end: 290, angle: 400 };
+const WIRE_STARTS: Record<InputId, number> = { start: 600, end: 740, angle: 850 };
 const WIRE_DRAW = 500;
+/** When each node takes off. It slows down hard on the way, so it stands still well before its wire starts. */
+const NODE_STARTS: Record<string, number> = { start: 0, end: 60, angle: 120, gradient: 180 };
+const NODE_FLIGHT = 600;
+/** How far beyond the edge of the screen the first node starts: its shadow is off the screen too. */
+const OFFSCREEN = 40;
 const WIRE_LANDS_BEFORE_END = 80;
 const ANGLE_SETTLE = 450;
 /** The curve of a line being drawn: it moves on the screen, so it eases at both ends. */
@@ -89,8 +96,8 @@ const GLOW_OFFSET = 40;
  * a mouse or a trackpad, while a finger on the canvas scrolls the page. The canvas does not zoom: it is as large as
  * the first screen, where a wheel has to scroll the page.
  *
- * It enters once, by wiring itself up: see `WIRE_STARTS`. The nodes can be used from the first frame; a press or a
- * key ends the wiring at once, and a reader who asked for less motion gets the wired flow at once.
+ * It enters once: the nodes fly in and wire themselves up, see `WIRE_STARTS`. A press or a key ends the entrance at
+ * once, and a reader who asked for less motion gets the wired flow at once.
  *
  * The nodes are not tab stops: the keyboard reaches the controls inside them and the edges, which Delete removes, and
  * a row of swatches is one stop, so a reader on the way to the rest of the page passes seven stops. The flows below the hero keep the whole
@@ -267,18 +274,6 @@ const GLOW_OFFSET = 40;
         <svg:path vuiConnection stroke-dasharray="6 6" stroke-linecap="round" />
       </ng-template>
     </vflow>
-
-    <!-- The canvas has no frame to hold the scene in, so what the reader moved away or unwired comes back here. -->
-    @if (moved()) {
-      <button
-        docsButton="plain"
-        small
-        type="button"
-        class="absolute right-[max(var(--lp-gutter),calc((100%_-_1080px)/2))] bottom-3 transition-opacity starting:opacity-0"
-        (click)="reset()">
-        Reset
-      </button>
-    }
   `,
 })
 export class HeroFlowComponent {
@@ -318,6 +313,9 @@ export class HeroFlowComponent {
   /** Whether the entrance is still playing. */
   protected readonly entering = signal(this.motion);
   private entered = false;
+  /** The frame of the flight of the nodes, and where they land while they are on their way. */
+  private flight = 0;
+  private landing: Rect | null = null;
   private entrance: { animations: Animation[]; timers: ReturnType<typeof setTimeout>[] } = {
     animations: [],
     timers: [],
@@ -358,25 +356,8 @@ export class HeroFlowComponent {
     ]),
   );
 
-  /** Where the scene opens: the reset brings the nodes and the wires back to it. */
+  /** Where the nodes stand when the scene opens: the entrance flies them there. */
   private readonly home = this.nodes.map((node) => node.point());
-  private readonly wires = this.edges();
-
-  /** Whether the reader has moved a node, a wire or the canvas away from where the scene opened. */
-  protected readonly moved = computed(() => {
-    const { x, y } = this.flow().viewport();
-    const fitted = this.fitted();
-    const away = (a: number, b: number) => Math.abs(a - b) > 0.5;
-
-    return (
-      away(x, fitted.x) ||
-      away(y, fitted.y) ||
-      this.edges() !== this.wires ||
-      this.nodes.some(
-        (node, index) => away(node.point().x, this.home[index].x) || away(node.point().y, this.home[index].y),
-      )
-    );
-  });
 
   /** The nodes whose edge has reached the gradient. */
   protected readonly feeds = computed(
@@ -462,6 +443,7 @@ export class HeroFlowComponent {
         visibility.disconnect();
         host.removeEventListener('pointerdown', interrupt, { capture: true });
         host.removeEventListener('keydown', interrupt, { capture: true });
+        cancelAnimationFrame(this.flight);
         this.entrance.timers.forEach(clearTimeout);
         this.entrance.animations.forEach((animation) => animation.cancel());
         this.entrance = { animations: [], timers: [] };
@@ -494,10 +476,10 @@ export class HeroFlowComponent {
   /** Fits the nodes into the slot, at their own size where the slot has the room. */
   protected fit(): void {
     this.ready = true;
-    if (!this.entered) this.enter();
 
     const flow = this.flow();
-    const nodes = flow.getNodesBounds();
+    // Nodes that are still flying in are fitted where they land.
+    const nodes = this.landing ?? flow.getNodesBounds();
     const host = this.host.getBoundingClientRect();
     const slot = this.slot().getBoundingClientRect();
     const zoom = Math.max(MIN_ZOOM, Math.min(1, slot.width / nodes.width, slot.height / nodes.height));
@@ -511,19 +493,39 @@ export class HeroFlowComponent {
 
     this.fitted.set(viewport);
     flow.setViewport(viewport);
+    // The scene starts beyond the right edge of the canvas, which is the edge of the screen.
+    if (!this.entered) this.enter(nodes, (host.width - viewport.x) / zoom + OFFSCREEN - nodes.x);
   }
 
   /**
-   * Plays the entrance. The flow calls this before its first frame is painted, so the wires are hidden from the start;
-   * the clock starts two frames later, with the frame the reader sees, or a busy page load would swallow the
-   * beginning. The lines are revealed from the left by a clip: a dash pattern would do it too, but the wires are
+   * Plays the entrance. The flow calls this before its first frame is painted, so the nodes are off the screen and the
+   * wires hidden from the start; the clock starts two frames later, with the frame the reader sees, or a busy page
+   * load would swallow the beginning. A node flies by its own position, as if dragged, so its handles and wires go
+   * with it. The lines are revealed from the left by a clip: a dash pattern would do it too, but the wires are
    * dashed already.
    */
-  private enter(): void {
+  private enter(landing: Rect, away: number): void {
     this.entered = true;
     if (!this.motion) return;
 
     const entrance = this.entrance;
+    const fly = (elapsed: number) => {
+      let flying = false;
+
+      this.nodes.forEach((node, index) => {
+        const t = Math.min(1, Math.max(0, (elapsed - NODE_STARTS[node.id]) / NODE_FLIGHT));
+        const home = this.home[index];
+
+        // A strong ease-out, close to `--ease-out-strong`: the node arrives fast and settles slowly.
+        node.point.set({ x: home.x + away * (1 - t) ** 4, y: home.y });
+        flying ||= t < 1;
+      });
+
+      return flying;
+    };
+
+    this.landing = landing;
+    fly(0);
     const landings: [InputId, number][] = [];
 
     for (const edge of this.edges()) {
@@ -555,6 +557,13 @@ export class HeroFlowComponent {
         // Ended by the reader, or the page was left, in the meantime.
         if (this.entrance !== entrance) return;
 
+        const start = performance.now();
+        const step = (time: number) => {
+          if (fly(time - start)) this.flight = requestAnimationFrame(step);
+          else this.landing = null;
+        };
+
+        this.flight = requestAnimationFrame(step);
         entrance.animations.forEach((animation) => animation.play());
         for (const [input, at] of landings) entrance.timers.push(setTimeout(() => this.land(input), at));
 
@@ -572,17 +581,16 @@ export class HeroFlowComponent {
   /** Ends the entrance where it is; before the flow is ready, that is before it has started, and it will not play. */
   private finishEntrance(): void {
     this.entered = true;
+    if (this.landing) {
+      cancelAnimationFrame(this.flight);
+      this.nodes.forEach((node, index) => node.point.set(this.home[index]));
+      this.landing = null;
+    }
     this.entrance.animations.forEach((animation) => animation.finish());
     this.entrance.timers.forEach(clearTimeout);
     this.entrance = { animations: [], timers: [] };
     this.arriving.set(new Set());
     this.entering.set(false);
-  }
-
-  protected reset(): void {
-    this.nodes.forEach((node, index) => node.point.set(this.home[index]));
-    this.edges.set(this.wires);
-    this.fit();
   }
 
   /** Moves the choice of a swatch row with the arrow keys, and the focus with it. */

@@ -320,7 +320,7 @@ Soft, not round. Corners are concentric: a control is 6px, and the surface that 
 
 ### Motion
 
-A flow fades in over 300ms with a strong ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`) once it has laid itself out; state changes take 150ms. The hero wires itself up once (three wires, 500ms each); a press or a key ends it. Nodes are never scaled or moved by an entrance, because handles are measured on screen. All of it is off under reduced motion.
+A flow fades in over 300ms with a strong ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`) once it has laid itself out; state changes take 150ms. The hero enters once: its nodes fly in from beyond the right edge of the screen (600ms each, 60ms apart, a strong ease-out), in the formation they land in and the controls ahead of the gradient, so no node passes over another; then three wires draw themselves, 500ms each. A press or a key ends it. A node is moved by an entrance only through its own position, as a drag would move it, never by a CSS transform or scale, because handles are measured on screen. A chart that changes shape changes its color over the same 300ms. All of it is off under reduced motion: the hero is there wired from the first frame.
 
 ## Do's and Don'ts
 

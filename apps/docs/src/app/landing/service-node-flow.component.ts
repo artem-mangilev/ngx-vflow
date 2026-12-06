@@ -58,10 +58,10 @@ const TRAFFIC = [0.62, 0.7, 0.64, 0.8, 0.72, 0.92, 0.7, 0.76, 1.1, 0.84, 0.7, 0.
             [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height"
             [attr.height]="chart.height">
             <path
-              class="fill-(--tone)/12 transition-[d] duration-300 motion-reduce:transition-none"
+              class="fill-(--tone)/12 transition-[d,fill] duration-300 motion-reduce:transition-none"
               [attr.d]="line(ms) + ' V' + chart.height + ' H0 Z'" />
             <path
-              class="stroke-(--tone) transition-[d] duration-300 motion-reduce:transition-none"
+              class="stroke-(--tone) transition-[d,stroke] duration-300 motion-reduce:transition-none"
               stroke-width="1.5"
               stroke-linejoin="round"
               stroke-linecap="round"
