@@ -204,7 +204,7 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                 }
               </div>
               @for (port of ports(data).inputs; track port.id) {
-                <div vuiRow [class]="port.id === 'amount' ? 'gap-1!' : ''" [attr.data-port]="port.id">
+                <div vuiRow [attr.data-port]="port.id">
                   <span
                     vuiHandle
                     handleType="target"
@@ -215,7 +215,8 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                     [attr.data-faded]="faded(ctx.node.id, 'in', port.type) ? '' : null"></span>
                   <span>{{ port.name }}</span>
                   @if (port.id === 'amount') {
-                    <!-- A connected number owns the amount: the row names it instead of offering a dead slider. -->
+                    <!-- A connected number owns the amount: the row names it instead of offering a dead slider, and
+                         its value is on the number itself. -->
                     @if (amountSource(ctx.node.id); as source) {
                       <span vuiMeta class="flex-1 text-end whitespace-nowrap" data-testid="linked"
                         >from {{ source }}</span
@@ -234,10 +235,10 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                         [attr.aria-label]="title(data) + ' amount'"
                         [value]="amounts().get(ctx.node.id)"
                         (input)="patch(ctx.node.id, { amount: +$any($event.target).value })" />
+                      <span vuiMeta class="min-w-8.5 text-end tabular-nums">{{
+                        percent(amounts().get(ctx.node.id) ?? 0)
+                      }}</span>
                     }
-                    <span vuiMeta class="min-w-8.5 text-end tabular-nums">{{
-                      percent(amounts().get(ctx.node.id) ?? 0)
-                    }}</span>
                   }
                 </div>
               }

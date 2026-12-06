@@ -171,7 +171,9 @@
     border-radius: 50%;
     background: var(--vui-surface);
   }
+  /* The outline follows the radius: a pill around the pill track, like the rounded rings of the other controls. */
   &:focus-visible {
+    border-radius: 9999px;
     outline: 2px solid var(--vui-accent);
     outline-offset: 2px;
   }
