@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T09:47:06+00:00",
+  "generatedAt": "2026-12-06T10:27:15+00:00",
   "title": "Design System: vflow",
   "extensions": {
     "colorMeta": {
@@ -332,6 +332,10 @@
         "displayName": "Stat",
         "purpose": "The numbers band; tabular figures."
       },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The line under a code block and the note under the install command."
+      },
       "mono": {
         "displayName": "Mono",
         "purpose": "Commands, package names, inline code."
@@ -407,7 +411,7 @@
       "refersTo": "button-primary",
       "description": "The one main action of the landing.",
       "html": "<a class=\"ds-btn-primary\" href=\"#\">Read the quickstart</a>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--color-brand-deep, #0f4c75); border-radius: 8px; background: var(--color-brand-deep, #0f4c75); color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; font-weight: 600; text-decoration: none; } .ds-btn-primary:hover { background: var(--color-brand, #3282b8); border-color: var(--color-brand, #3282b8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--color-brand-deep, #0f4c75); border-radius: 8px; background: var(--color-brand-deep, #0f4c75); color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; font-weight: 600; text-decoration: none; } .ds-btn-primary:hover { background: var(--color-brand-ink, #1b262c); border-color: var(--color-brand-ink, #1b262c); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
@@ -434,12 +438,12 @@
       "css": ".ds-tabs { display: flex; gap: 4px; } .ds-tabs a { padding: 6px 12px; border-radius: 6px; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ng-doc-text-muted, #67696d); text-decoration: none; } .ds-tabs a:hover { background: var(--ng-doc-base-1, #f4f7fc); color: var(--ng-doc-heading-color, #18191d); } .ds-tabs a[aria-current=\"page\"] { background: var(--ng-doc-base-2, #eef0f5); color: var(--ng-doc-heading-color, #18191d); } .ds-tabs a:focus-visible { outline: 2px solid var(--ng-doc-primary, #1d60e2); outline-offset: 1px; }"
     },
     {
-      "name": "Package Tile",
-      "kind": "card",
-      "refersTo": "package-tile",
-      "description": "One package of the family as a link: icon tile, name, one sentence.",
-      "html": "<a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/></svg></span><code>@vflow/routing</code><span>Edges that find their way around nodes.</span></a>",
-      "css": ".ds-tile { display: grid; gap: 12px; align-content: start; max-width: 260px; padding: 20px; border: 1px solid var(--ng-doc-border-color, #dfe1e6); border-radius: 14px; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; line-height: 1.5; color: var(--ng-doc-text-muted, #67696d); text-decoration: none; } .ds-tile:hover { border-color: var(--color-brand, #3282b8); background: var(--ng-doc-base-1, #f4f7fc); } .ds-tile:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; } .ds-tile-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: color-mix(in oklab, var(--color-brand, #3282b8) 12%, transparent); color: var(--color-brand, #3282b8); } .ds-tile code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 600; color: var(--ng-doc-heading-color, #18191d); }"
+      "name": "Package Row",
+      "kind": "custom",
+      "refersTo": "package-row",
+      "description": "One package of the family as a ruled row: name and install command on one line, one sentence under them.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-top\"><code class=\"ds-row-name\">@vflow/routing</code><code class=\"ds-row-cmd\">npm i @vflow/routing</code></span><span>Edges that find their way around nodes.</span></a>",
+      "css": ".ds-row { display: grid; gap: 4px; max-width: 420px; padding: 16px 0; border-top: 1px solid var(--ng-doc-border-color, #dfe1e6); border-bottom: 1px solid var(--ng-doc-border-color, #dfe1e6); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; line-height: 1.5; color: var(--ng-doc-text-muted, #67696d); text-decoration: none; } .ds-row:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; } .ds-row-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; } .ds-row-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 600; color: var(--ng-doc-heading-color, #18191d); text-underline-offset: 4px; } .ds-row:hover .ds-row-name { text-decoration: underline; } .ds-row-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }"
     },
     {
       "name": "Node",
@@ -482,12 +486,12 @@
       "A neutral page in the system typeface, ruled by 1px hairlines, not by boxes.",
       "Flat at rest: no blurred shadow on a node, ever.",
       "One accent on the canvas, and it means interaction: selection, focus, a connection in progress.",
-      "Light and dark are equals; every part is checked in both."
+      "Light and dark are equals; every part is checked in both, and the site follows the operating system until the reader picks one."
     ],
     "rules": [
       {
         "name": "The Two Blues Rule",
-        "body": "Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection, and the accent never paints a button of the page.",
+        "body": "Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else.",
         "section": "colors"
       },
       {
@@ -497,7 +501,7 @@
       },
       {
         "name": "The Both Themes Rule",
-        "body": "A color is chosen as a pair. If it holds 4.5:1 for text or 3:1 for a line in one theme only, it is not chosen.",
+        "body": "A color is chosen as a pair. If it holds 4.5:1 for text, or 3:1 for a mark that carries meaning (an edge, a port ring, an icon, a focus outline), in one theme only, it is not chosen. A hairline that only divides is exempt.",
         "section": "colors"
       },
       {
@@ -531,7 +535,7 @@
       "Don't add color to a demo for decoration; color in a flow carries a type, a state or a role.",
       "Don't add a palette, icon tile, badge or button to `@vflow/ui`; those are the consumer's design system.",
       "Don't scale or translate nodes in an entrance animation.",
-      "Don't put on the landing what does not help someone decide to adopt (version tables, compatibility notes).",
+      "Don't put on the landing what does not help someone decide to adopt (version tables). The one line under the install command that names the Angular version it needs is the exception.",
       "Don't restyle NgDoc's own parts (sidebar, search, code blocks); the shell stays the stock theme."
     ]
   }

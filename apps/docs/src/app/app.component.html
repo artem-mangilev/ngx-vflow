@@ -11,7 +11,7 @@
   <ng-doc-navbar [hamburger]="!!section()">
     <a
       ngDocNavbarLeft
-      class="flex items-center gap-2 text-doc-heading no-underline"
+      class="flex items-center gap-2 rounded-md text-doc-heading no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-doc-primary"
       routerLink="/"
       aria-label="vflow, home">
       <!-- The lockup: the mark and the word "vflow" as outlines, one file per theme. -->
@@ -62,11 +62,11 @@
 
   <!-- The navbar hides its center slot on narrow screens; the same tabs then sit above the page. -->
   <nav
-    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border px-4 py-2 [@media(width<=1024px)]:flex"
+    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border px-4 py-1 [@media(width<=1024px)]:flex"
     aria-label="Sections">
     @for (tab of tabs; track tab.id) {
       <a
-        class="rounded-md px-3 py-1.5 text-(length:--ng-doc-text-sm-size) leading-5 font-medium whitespace-nowrap text-doc-muted no-underline hover:bg-doc-base-1 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-doc-primary aria-[current=page]:bg-doc-base-2 aria-[current=page]:text-doc-heading"
+        class="rounded-md px-3 py-3 text-(length:--ng-doc-text-sm-size) leading-5 font-medium whitespace-nowrap text-doc-muted no-underline hover:bg-doc-base-1 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-doc-primary aria-[current=page]:bg-doc-base-2 aria-[current=page]:text-doc-heading"
         [routerLink]="tab.link"
         [attr.aria-current]="activeTab() === tab.id ? 'page' : null">
         {{ tab.title }}

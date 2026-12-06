@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DemoIconComponent, DocsKit, SCENE_BACKGROUND } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import { createNodes, Vflow } from 'ngx-vflow';
+import { media } from './hero-flow.component';
 
 interface ServiceData {
   name: string;
@@ -34,7 +35,7 @@ const TRAFFIC = [0.62, 0.7, 0.64, 0.8, 0.72, 0.92, 0.7, 0.76, 1.1, 0.84, 0.7, 0.
         @let ms = latency(data.replicas);
         @let slow = ms > slowAbove;
         <header vuiNodeHeader class="items-center">
-          <span docsNodeIcon tile class="[--icon-color:var(--color-brand)]"><app-demo-icon name="layers" /></span>
+          <span docsNodeIcon tile class="[--icon-color:var(--vui-muted)]"><app-demo-icon name="layers" /></span>
           <span vuiTitle class="grid">
             {{ data.name }}
             <span vuiMeta>{{ data.region }}</span>
@@ -116,6 +117,8 @@ export class ServiceNodeFlowComponent {
       point: { x: 0, y: 0 },
       data: { name: 'checkout-api', region: 'eu-west-1', replicas: 2 },
       ariaLabel: 'checkout-api service',
+      // The node fills most of its frame: under a finger it would move in place of the page.
+      draggable: media('(pointer: fine)'),
     },
   ]);
 

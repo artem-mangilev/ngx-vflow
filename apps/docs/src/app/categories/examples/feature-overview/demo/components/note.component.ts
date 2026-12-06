@@ -7,10 +7,15 @@ export interface Note {
   /** Flow-space point of the note's top-left corner. */
   point: Point;
   /** The arrow from the text to what it describes: the side of the text it is on, its box and its path in that box. */
-  arrow: { side: 'left' | 'right' | 'below'; width: number; height: number; path: string };
+  arrow: { side: 'left' | 'right' | 'above' | 'below'; width: number; height: number; path: string };
 }
 
-const SIDES = { left: 'flex-row-reverse', right: 'flex-row', below: 'flex-col items-center' };
+const SIDES = {
+  left: 'flex-row-reverse',
+  right: 'flex-row',
+  above: 'flex-col-reverse items-center',
+  below: 'flex-col items-center',
+};
 
 /**
  * A note on the canvas: text and an arrow, without a card. The demo places it with `*vPortal`, so it pans and zooms

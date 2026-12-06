@@ -53,14 +53,15 @@ const SWATCHES = [
 ];
 
 /** Whether a media query matches. The prerender of the page has no screen: nothing matches there. */
-function media(query: string): boolean {
+export function media(query: string): boolean {
   return typeof matchMedia === 'function' && matchMedia(query).matches;
 }
 
 /** Degrees a second while the angle plays: one turn in half a minute. */
 const SPIN_SPEED = 12;
 /**
- * On a phone the scene is drawn smaller to fit the screen, so there it is laid out tighter and loses less of its size.
+ * On a phone the scene is laid out tighter, with narrower nodes, so it fits the screen at its own size: a control
+ * that is drawn smaller is harder to hit with a finger.
  */
 const COMPACT = media('(width <= 600px)');
 /** The least zoom of a flow, which the first fit does not go under either. */
@@ -92,7 +93,7 @@ const GLOW_OFFSET = 40;
  * key ends the wiring at once, and a reader who asked for less motion gets the wired flow at once.
  *
  * The nodes are not tab stops: the keyboard reaches the controls inside them and the edges, which Delete removes, and
- * a reader on the way to the rest of the page passes four stops fewer. The flows below the hero keep the whole
+ * a row of swatches is one stop, so a reader on the way to the rest of the page passes seven stops. The flows below the hero keep the whole
  * keyboard of the library.
  */
 @Component({
@@ -133,32 +134,41 @@ const GLOW_OFFSET = 40;
       <ng-template let-ctx vNode [vNodeOf]="nodes">
         @let data = ctx.data();
         @if (data.kind === 'color') {
-          <article vuiNode class="w-44 text-[13px]">
+          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-44'">
             <header vuiNodeHeader class="py-vui-2">
               <span vuiTitle>{{ data.title }}</span>
               <span vuiMeta class="font-doc-mono">{{ data.color }}</span>
             </header>
-            <div class="flex justify-between p-vui-3" vNoDrag vNoSelect role="group" [attr.aria-label]="data.title">
+            <!-- A row of swatches is one tab stop, as a radio group is: the arrow keys move through it and pick. -->
+            <div
+              class="flex justify-between p-vui-3"
+              vNoDrag
+              vNoSelect
+              role="radiogroup"
+              [attr.aria-label]="data.title"
+              (keydown)="pickWithArrows($event, ctx.node.id, data.title, data.color)">
               @for (swatch of swatches; track swatch.value) {
                 <button
                   type="button"
+                  role="radio"
                   class="size-6 cursor-pointer rounded-full border-0 p-0 inset-ring inset-ring-vui-foreground/25 ring-offset-2
-                    ring-offset-vui-surface
+                    ring-offset-vui-surface forced-color-adjust-none
                     focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vui-accent
-                    aria-pressed:ring-2 aria-pressed:ring-vui-foreground"
+                    aria-checked:ring-2 aria-checked:ring-vui-foreground"
                   [style.background]="swatch.value"
                   [attr.aria-label]="swatch.name"
-                  [attr.aria-pressed]="swatch.value === data.color"
+                  [attr.aria-checked]="swatch.value === data.color"
+                  [attr.tabindex]="swatch.value === data.color ? 0 : -1"
                   (click)="setColor(ctx.node.id, data.title, swatch.value)"></button>
               }
             </div>
             <span vuiPort handleType="source" position="right" [vuiPortConnected]="feeds().has(ctx.node.id)"></span>
           </article>
         } @else if (data.kind === 'angle') {
-          <article vuiNode class="w-44 text-[13px]">
+          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-44'">
             <header vuiNodeHeader class="items-center py-vui-2">
               <span vuiTitle>Angle</span>
-              <span vuiMeta class="tabular-nums">{{ data.angle }}°</span>
+              <span vuiMeta class="tabular-nums">{{ readout(data.angle) }}°</span>
               <button
                 docsButton="plain"
                 small
@@ -183,13 +193,14 @@ const GLOW_OFFSET = 40;
                 max="359"
                 step="1"
                 aria-label="Angle of the gradient"
+                [style.height.px]="compact ? 28 : null"
                 [value]="data.angle"
                 (input)="setAngle(+$any($event.target).value)" />
             </div>
             <span vuiPort handleType="source" position="right" [vuiPortConnected]="feeds().has(ctx.node.id)"></span>
           </article>
         } @else {
-          <article vuiNode class="w-60 text-[13px]">
+          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-60'">
             <!-- The light the gradient casts on the page: a shadow of each color on its side of the card. -->
             <div
               class="pointer-events-none absolute inset-4 -z-1 rounded-vui-surface forced-colors:hidden"
@@ -256,10 +267,23 @@ const GLOW_OFFSET = 40;
         <svg:path vuiConnection stroke-dasharray="6 6" stroke-linecap="round" />
       </ng-template>
     </vflow>
+
+    <!-- The canvas has no frame to hold the scene in, so what the reader moved away or unwired comes back here. -->
+    @if (moved()) {
+      <button
+        docsButton="plain"
+        small
+        type="button"
+        class="absolute right-[max(var(--lp-gutter),calc((100%_-_1080px)/2))] bottom-3 transition-opacity starting:opacity-0"
+        (click)="reset()">
+        Reset
+      </button>
+    }
   `,
 })
 export class HeroFlowComponent {
   protected readonly swatches = SWATCHES;
+  protected readonly compact = COMPACT;
   /** A touch screen keeps the drag on the canvas for scrolling the page, which has no other place to be scrolled by. */
   protected readonly finePointer = media('(pointer: fine)');
   protected readonly motion = !media('(prefers-reduced-motion: reduce)');
@@ -308,17 +332,22 @@ export class HeroFlowComponent {
     },
     {
       id: 'end',
-      point: { x: 0, y: COMPACT ? 104 : 112 },
+      point: { x: 0, y: COMPACT ? 100 : 112 },
       data: { kind: 'color', title: 'End color', color: '#ff7e6b' },
       ariaLabel: 'End color',
     },
     {
       id: 'angle',
-      point: { x: COMPACT ? 0 : 24, y: COMPACT ? 208 : 224 },
+      point: { x: COMPACT ? 0 : 24, y: COMPACT ? 200 : 224 },
       data: { kind: 'angle', angle: 135 },
       ariaLabel: 'Angle',
     },
-    { id: 'gradient', point: { x: COMPACT ? 212 : 296, y: 4 }, data: { kind: 'gradient' }, ariaLabel: 'Gradient' },
+    {
+      id: 'gradient',
+      point: { x: COMPACT ? 198 : 296, y: COMPACT ? 28 : 4 },
+      data: { kind: 'gradient' },
+      ariaLabel: 'Gradient',
+    },
   ]);
 
   protected readonly edges = signal<Edge[]>(
@@ -328,6 +357,26 @@ export class HeroFlowComponent {
       { id: 'angle-gradient', source: 'angle', target: 'gradient', targetHandle: 'angle' },
     ]),
   );
+
+  /** Where the scene opens: the reset brings the nodes and the wires back to it. */
+  private readonly home = this.nodes.map((node) => node.point());
+  private readonly wires = this.edges();
+
+  /** Whether the reader has moved a node, a wire or the canvas away from where the scene opened. */
+  protected readonly moved = computed(() => {
+    const { x, y } = this.flow().viewport();
+    const fitted = this.fitted();
+    const away = (a: number, b: number) => Math.abs(a - b) > 0.5;
+
+    return (
+      away(x, fitted.x) ||
+      away(y, fitted.y) ||
+      this.edges() !== this.wires ||
+      this.nodes.some(
+        (node, index) => away(node.point().x, this.home[index].x) || away(node.point().y, this.home[index].y),
+      )
+    );
+  });
 
   /** The nodes whose edge has reached the gradient. */
   protected readonly feeds = computed(
@@ -348,7 +397,12 @@ export class HeroFlowComponent {
     return [
       { id: 'start', name: 'Start', ...color(start) },
       { id: 'end', name: 'End', ...color(end) },
-      { id: 'angle', name: 'Angle', value: angle?.kind === 'angle' ? `${angle.angle}°` : null, color: null },
+      {
+        id: 'angle',
+        name: 'Angle',
+        value: angle?.kind === 'angle' ? `${this.readout(angle.angle)}°` : null,
+        color: null,
+      },
     ];
   });
 
@@ -525,6 +579,25 @@ export class HeroFlowComponent {
     this.entering.set(false);
   }
 
+  protected reset(): void {
+    this.nodes.forEach((node, index) => node.point.set(this.home[index]));
+    this.edges.set(this.wires);
+    this.fit();
+  }
+
+  /** Moves the choice of a swatch row with the arrow keys, and the focus with it. */
+  protected pickWithArrows(event: KeyboardEvent, id: string, title: string, color: string): void {
+    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[event.key];
+
+    if (!step) return;
+
+    const index = (SWATCHES.findIndex((swatch) => swatch.value === color) + step + SWATCHES.length) % SWATCHES.length;
+
+    event.preventDefault();
+    this.setColor(id, title, SWATCHES[index].value);
+    (event.currentTarget as HTMLElement).querySelectorAll('button')[index].focus();
+  }
+
   protected setColor(id: string, title: string, color: string): void {
     this.nodes.find((node) => node.id === id)!.data.set({ kind: 'color', title, color });
   }
@@ -558,6 +631,11 @@ export class HeroFlowComponent {
     const data = this.data(source);
 
     return data?.kind === 'color' ? `color-mix(in oklab, ${data.color} var(--edge-keep), var(--vui-foreground))` : null;
+  }
+
+  /** While the angle turns by itself its number is read in steps of five degrees: every degree is a flicker. */
+  protected readout(angle: number): number {
+    return this.spinning() ? (Math.round(angle / 5) * 5) % 360 : angle;
   }
 
   private angleOf(): number {

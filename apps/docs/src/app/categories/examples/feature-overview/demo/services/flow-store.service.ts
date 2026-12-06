@@ -83,16 +83,16 @@ export class FlowStoreService {
       // A group is a node with a size; its children are positioned inside it and move with it.
       {
         id: 'fulfilment',
-        point: { x: 700, y: 100 },
+        point: { x: 700, y: 0 },
         width: 280,
-        height: 320,
+        height: 240,
         component: GroupNodeComponent,
         ariaLabel: 'Fulfilment',
         data: { title: 'Fulfilment' },
       },
       step(
         'pack',
-        { x: 40, y: 100 },
+        { x: 40, y: 64 },
         {
           title: 'Pack',
           meta: 'Print the label',
@@ -107,7 +107,7 @@ export class FlowStoreService {
       ),
       step(
         'ship',
-        { x: 40, y: 220 },
+        { x: 40, y: 160 },
         {
           title: 'Ship',
           meta: 'Hand over to the courier',

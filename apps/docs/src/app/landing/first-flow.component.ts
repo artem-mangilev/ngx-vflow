@@ -21,7 +21,7 @@ import { addEdges, Connection, createNodes, Edge, Vflow } from 'ngx-vflow';
       (initialized)="flow.fitView({ maxZoom: 1 })">
       <div
         *vNode="let ctx of nodes"
-        class="rounded-lg border bg-[color:Canvas] px-4 py-2.5 text-sm text-[color:CanvasText]"
+        class="cursor-grab rounded-lg border bg-[color:Canvas] px-4 py-2.5 text-sm text-[color:CanvasText] active:cursor-grabbing"
         [class]="ctx.selected() ? 'border-[color:Highlight] shadow-[0_0_0_1px_Highlight]' : 'border-[color:GrayText]'">
         <span vHandle handleType="target" position="left" [class]="port"></span>
         {{ ctx.data().label }}
@@ -44,9 +44,9 @@ export class FirstFlowComponent {
     'size-2.5 rounded-full border border-[color:GrayText] bg-[color:Canvas] data-[v-handle-state=valid]:bg-[color:Highlight]';
 
   protected readonly nodes = createNodes([
-    { id: 'fetch', point: { x: 40, y: 120 }, data: { label: 'Fetch orders' } },
-    { id: 'filter', point: { x: 280, y: 60 }, data: { label: 'Keep unpaid' } },
-    { id: 'remind', point: { x: 280, y: 180 }, data: { label: 'Send reminder' } },
+    { id: 'fetch', point: { x: 40, y: 120 }, data: { label: 'Fetch orders' }, ariaLabel: 'Fetch orders' },
+    { id: 'filter', point: { x: 280, y: 60 }, data: { label: 'Keep unpaid' }, ariaLabel: 'Keep unpaid' },
+    { id: 'remind', point: { x: 280, y: 180 }, data: { label: 'Send reminder' }, ariaLabel: 'Send reminder' },
   ]);
 
   protected readonly edges = signal<Edge[]>([{ id: 'fetch-filter', source: 'fetch', target: 'filter' }]);

@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<!-- Until the reader picks a theme, the docs follow the operating system. -->
+<html lang="en" data-theme="auto">
   <head>
     <meta charset="utf-8" />
     <title>ngx-vflow — Angular library for node-based flows and diagrams</title>
@@ -35,7 +36,7 @@
       // application sets the same attribute once it runs, and a prerendered page would show the light parts until
       // then.
       (() => {
-        const id = localStorage.getItem('ng-doc-theme-id');
+        const id = localStorage.getItem('ng-doc-theme-id') ?? 'auto';
         const dark = id === 'dark' || (id === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 
         document.documentElement.setAttribute('data-vui-theme', dark ? 'dark' : 'light');

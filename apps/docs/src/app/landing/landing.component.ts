@@ -13,14 +13,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { LucideDynamicIcon, LucideGroup, LucideIcon, LucideNetwork, LucidePalette, LucideRoute } from '@lucide/angular';
 import { NgDocCodeComponent, NgDocCodeHighlighterDirective, NgDocHighlighterService } from '@ng-doc/app';
 import { provideVflow, withSettings } from 'ngx-vflow';
 import { timeout } from 'rxjs';
 import { AllFeaturesDemoComponent } from '../categories/examples/feature-overview/demo/all-features-demo.component';
 import { SHOWCASE_PROJECTS } from '../showcase/projects';
 import { FirstFlowComponent } from './first-flow.component';
-import { HeroFlowComponent } from './hero-flow.component';
+import { HeroFlowComponent, media } from './hero-flow.component';
 import { ServiceNodeFlowComponent } from './service-node-flow.component';
 
 interface Feature {
@@ -39,17 +38,17 @@ interface Feature {
   wide?: boolean;
 }
 
-interface PackageTile {
+interface Package {
   name: string;
   text: string;
   link: string;
-  icon: LucideIcon;
+  install: string;
 }
 
 interface Stat {
   value: string;
   label: string;
-  link?: string;
+  link: string;
 }
 
 const INSTALL_COMMAND = 'npm i ngx-vflow';
@@ -74,6 +73,27 @@ const FIRST_FLOW_TEMPLATE = `<vflow [nodes]="nodes" [edges]="edges()" (connect)=
   </svg:g>
 </vflow>`;
 
+/** What `ServiceNodeFlowComponent` draws its node with, without the CSS classes, the ports and the labels. */
+const SERVICE_NODE_OUTLINE = `<article *vNode="let ctx of nodes">
+  @let data = ctx.data();
+  @let ms = latency(data.replicas);
+
+  <header>
+    {{ data.name }} <small>{{ data.region }}</small>
+    <span>{{ ms > 200 ? 'Slow' : 'Healthy' }}</span>
+  </header>
+
+  <p>p95 latency <b>{{ ms }} ms</b></p>
+  <svg viewBox="0 0 264 56"><path [attr.d]="line(ms)" /></svg>
+
+  <footer>
+    Replicas
+    <button (click)="scale(-1)">−</button>
+    <output>{{ data.replicas }}</output>
+    <button (click)="scale(+1)">+</button>
+  </footer>
+</article>`;
+
 @Component({
   selector: 'app-landing',
   templateUrl: './landing.component.html',
@@ -84,11 +104,13 @@ const FIRST_FLOW_TEMPLATE = `<vflow [nodes]="nodes" [edges]="edges()" (connect)=
     RouterLink,
     NgDocCodeComponent,
     NgDocCodeHighlighterDirective,
-    LucideDynamicIcon,
     HeroFlowComponent,
   ],
-  // The wheel over a flow scrolls the page; a flow below the hero is zoomed with its buttons.
-  providers: [provideVflow(withSettings({ zoomOnScroll: false, zoomOnPinch: false }))],
+  // The wheel over a flow scrolls the page, and so does a finger on its canvas: a flow below the hero is zoomed with
+  // its buttons, and panned with a mouse or a trackpad.
+  providers: [
+    provideVflow(withSettings({ zoomOnScroll: false, zoomOnPinch: false, panOnDrag: media('(pointer: fine)') })),
+  ],
 })
 export class LandingComponent {
   protected readonly installCommand = INSTALL_COMMAND;
@@ -102,7 +124,7 @@ export class LandingComponent {
   protected readonly features: Feature[] = [
     {
       title: 'Simple initial setup',
-      text: 'One package and one short template make a working editor. Dragging, panning, zooming, selection, connecting handles and keyboard navigation all come from the core library.',
+      text: 'One package and one short template make a working editor. Dragging, panning, zooming, selection, connecting handles and keyboard navigation all come from the core library, built on Angular signals and structural templates. Try them on this flow.',
       link: '/docs/getting-started/quickstart',
       linkText: 'Read the quickstart',
       demoLabel: 'Live flow from the quickstart: three nodes you can drag and connect',
@@ -121,6 +143,10 @@ export class LandingComponent {
       demoLabel: 'Live flow: one node that shows a service; add or remove a replica',
       demo: ServiceNodeFlowComponent,
       demoHeight: 'h-90',
+      code: {
+        caption: 'This node in outline: plain HTML, an SVG chart and two buttons',
+        text: SERVICE_NODE_OUTLINE,
+      },
     },
     {
       title: 'The parts of an editor are included',
@@ -134,30 +160,30 @@ export class LandingComponent {
     },
   ];
 
-  protected readonly packages: PackageTile[] = [
+  protected readonly packages: Package[] = [
     {
       name: '@vflow/ui',
       text: 'Node cards, ports, groups and edges with light and dark themes, copied into your workspace.',
       link: '/packages/ui/overview',
-      icon: LucidePalette,
+      install: 'npx @vflow/cli ui',
     },
     {
       name: '@vflow/layout',
       text: 'Automatic layout with dagre, ELK and d3 behind one function.',
       link: '/packages/layout',
-      icon: LucideNetwork,
+      install: 'npm i @vflow/layout',
     },
     {
       name: '@vflow/routing',
       text: 'Edges that find their way around nodes.',
       link: '/packages/routing',
-      icon: LucideRoute,
+      install: 'npm i @vflow/routing',
     },
     {
       name: '@vflow/auto-size',
       text: 'Parent nodes that grow around their children while you drag.',
       link: '/packages/auto-size',
-      icon: LucideGroup,
+      install: 'npm i @vflow/auto-size',
     },
   ];
 
@@ -171,12 +197,11 @@ export class LandingComponent {
       value === null ? [] : [{ value: value ?? LOADING, label, link }];
 
     return [
-      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/artem-mangilev/ngx-vflow'),
       ...loaded(this.downloads(), 'Downloads a month', 'https://www.npmjs.com/package/ngx-vflow'),
-      { value: 'MIT', label: 'License' },
+      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/artem-mangilev/ngx-vflow'),
     ];
   });
-  protected readonly copied = signal(false);
+  protected readonly copyLabel = signal('Copy');
 
   constructor() {
     const http = inject(HttpClient);
@@ -224,10 +249,19 @@ export class LandingComponent {
     );
   }
 
-  protected copyInstallCommand(): void {
-    navigator.clipboard?.writeText(INSTALL_COMMAND).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 2000);
-    });
+  /** Without a clipboard, or when the browser refuses it, the command is selected for the reader's own copy key. */
+  protected copyInstallCommand(command: HTMLElement): void {
+    const say = (label: string) => {
+      this.copyLabel.set(label);
+      setTimeout(() => this.copyLabel.set('Copy'), 2000);
+    };
+
+    (navigator.clipboard?.writeText(INSTALL_COMMAND) ?? Promise.reject()).then(
+      () => say('Copied'),
+      () => {
+        getSelection()?.selectAllChildren(command);
+        say(/Mac|iP(hone|ad)/.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C');
+      },
+    );
   }
 }

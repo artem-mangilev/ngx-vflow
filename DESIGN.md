@@ -69,6 +69,11 @@ typography:
     fontWeight: 700
     lineHeight: 1
     letterSpacing: '-0.03em'
+  caption:
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: '0.8rem'
+    fontWeight: 400
+    lineHeight: 1.6
   mono:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
     fontSize: '14px'
@@ -95,7 +100,7 @@ components:
     height: '44px'
     padding: '0 20px'
   button-primary-hover:
-    backgroundColor: '{colors.brand}'
+    backgroundColor: '{colors.brand-ink}'
   button-secondary:
     backgroundColor: 'transparent'
     textColor: '{colors.doc-heading}'
@@ -117,13 +122,10 @@ components:
   nav-tab-active:
     backgroundColor: '{colors.doc-surface-strong}'
     textColor: '{colors.doc-heading}'
-  package-tile:
+  package-row:
     backgroundColor: 'transparent'
     textColor: '{colors.doc-muted}'
-    rounded: '{rounded.frame}'
-    padding: '20px'
-  package-tile-hover:
-    backgroundColor: '{colors.doc-surface}'
+    padding: '16px 0'
   demo-frame:
     backgroundColor: '{colors.canvas}'
     rounded: '{rounded.frame}'
@@ -169,7 +171,7 @@ There are three layers and each has one owner. The **shell** (navbar, sidebar, a
 - A neutral page in the system typeface, ruled by 1px hairlines, not by boxes.
 - Flat at rest: no blurred shadow on a node, ever.
 - One accent on the canvas, and it means interaction: selection, focus, a connection in progress.
-- Light and dark are equals; every part is checked in both.
+- Light and dark are equals; every part is checked in both, and the site follows the operating system until the reader picks one.
 
 ## Colors
 
@@ -177,10 +179,10 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Primary
 
-- **Deep Harbor Blue** (`brand-deep`): the primary button of the landing and the big numbers of the stats band in light. The darkest stop of the logo gradient.
-- **Workbench Blue** (`brand`): the middle of the logo; hover of the primary button, hover border of secondary buttons and tiles, focus outlines on the landing, the glyph in a package tile.
-- **Pale Sky** (`brand-pale`): the light stop of the logo in dark; the stat numbers and tile glyphs in dark. Never a fill behind text in light.
-- **Slate Ink** (`brand-ink`): the wordmark's color in light. An asset color, not a text color for the site.
+- **Deep Harbor Blue** (`brand-deep`): the primary button of the landing in light and the big numbers of the stats band in light. The darkest stop of the logo gradient.
+- **Workbench Blue** (`brand`): the middle of the logo; hover border of secondary buttons and showcase cards, focus outlines on the landing. Never a fill behind white text: that pair is 4.2:1.
+- **Pale Sky** (`brand-pale`): the light stop of the logo in dark; the primary button's fill and the stat numbers in dark. Never a fill behind text in light.
+- **Slate Ink** (`brand-ink`): the wordmark's color in light, the hover fill of the primary button in light and its text in dark. Not a text color for the page.
 
 ### Secondary
 
@@ -192,7 +194,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Neutral
 
-- **Page White** (`doc-page`), **Mist** (`doc-surface`), **Fog** (`doc-surface-strong`): the page, then raised quiet fills (install box, code blocks, hovered tile), then the active tab. Dark: `#18191d`, `#212326`, `#26282c`.
+- **Page White** (`doc-page`), **Mist** (`doc-surface`), **Fog** (`doc-surface-strong`): the page, then raised quiet fills (install box, code blocks), then the active tab. Dark: `#18191d`, `#212326`, `#26282c`.
 - **Hairline** (`doc-border`): every rule and frame on the site. Dark: `#2c2e31`.
 - **Heading Ink** (`doc-heading`), **Body Graphite** (`doc-text`), **Quiet Graphite** (`doc-muted`): headings; article text; landing paragraphs, captions, inactive tabs. Dark: `#f4f7fc`, `#cfd1d6`, `#96989d`.
 - **Link Blue** (`doc-link`): links in running text. Dark: `#81adfe`.
@@ -200,11 +202,11 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Named Rules
 
-**The Two Blues Rule.** Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection, and the accent never paints a button of the page.
+**The Two Blues Rule.** Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else.
 
 **The Meaning Rule.** Color inside a flow says something: a data type, a state, a kind of step. A demo is never tinted to look less gray.
 
-**The Both Themes Rule.** A color is chosen as a pair. If it holds 4.5:1 for text or 3:1 for a line in one theme only, it is not chosen.
+**The Both Themes Rule.** A color is chosen as a pair. If it holds 4.5:1 for text, or 3:1 for a mark that carries meaning (an edge, a port ring, an icon, a focus outline), in one theme only, it is not chosen. A hairline that only divides is exempt.
 
 ## Typography
 
@@ -223,6 +225,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 - **Body** (400, 16px/26px): article text. On the landing 17px/1.6 in Quiet Graphite; the hero lead is 1.15rem/1.5 and at most 26rem wide.
 - **Label** (500, 14px/20px): section tabs, sidebar items (600 when active), footer links at 0.9rem.
 - **Stat** (700, `clamp(1.75rem, 3vw, 2.25rem)`, tabular figures): the numbers band.
+- **Caption** (400, 0.8rem, Quiet Graphite): the line under a code block and the note under the install command.
 - **Mono** (400, 14px in text, 13px in code blocks, 0.95rem/600 for package names): commands, package names, inline code.
 
 Inside a node the text is the application's: `@vflow/ui` parts inherit typeface and size. The demos use 13px for a node's text and 12px for its meta.
@@ -235,7 +238,7 @@ Inside a node the text is the application's: `@vflow/ui` parts inherit typeface 
 
 ## Layout
 
-The landing is one centered column of at most 1080px with a 24px gutter (16px under 640px); the navbar is narrowed to the same edges. A section spans the window and draws a hairline under itself; its content sits in the column. Sections are two columns of 5 and 7 parts (5 and 6 in the hero) with a `clamp(32px, 5vw, 64px)` gap and `clamp(56px, 7vw, 96px)` of vertical padding; feature rows alternate sides, the flow always keeping the wide column. Text starts at the top of whatever is beside it. Under 900px everything is one column; tiles and showcase cards go to one column under 520px.
+The landing is one centered column of at most 1080px with a 24px gutter (16px under 640px); the navbar is narrowed to the same edges. A section spans the window and draws a hairline under itself; its content sits in the column. Sections are two columns of 5 and 7 parts (5 and 6 in the hero) with a `clamp(32px, 5vw, 64px)` gap and `clamp(56px, 7vw, 96px)` of vertical padding; feature rows alternate sides, the flow always keeping the wide column. Text starts at the top of whatever is beside it. Under 900px everything is one column; showcase cards go to one column under 520px. A scene too wide to read on a phone keeps its width under 600px and its frame scrolls sideways. The page ends as it begins, with the two buttons and the install command.
 
 The hero's canvas is the whole section: the copy is an island over it and the nodes open in the right column, but can be pushed anywhere.
 
@@ -262,14 +265,14 @@ Flat by default. Depth is stated by a step of lightness and a hairline: the canv
 
 ## Shapes
 
-Soft, not round. Corners are concentric: a control is 6px, and the surface that wraps it at one 4px unit is 10px. The page uses a slightly larger family: 8px for buttons, the install box and icon tiles; 12px for a docs demo pane; 14px for a landing frame or tile; 24px for the hero island. Ports are 8px circles with a 1.5px ring. Edges are 2px lines with round joins; a dash (`4 4` in demos, `6 6` in the hero) means "in progress" or "carrying a value". Every frame is a 1px hairline; nothing has a thick or one-sided border.
+Soft, not round. Corners are concentric: a control is 6px, and the surface that wraps it at one 4px unit is 10px. The page uses a slightly larger family: 8px for buttons, the install box and icon tiles; 12px for a docs demo pane; 14px for a landing frame; 24px for the hero island. Ports are 8px circles with a 1.5px ring. Edges are 2px lines with round joins; a dash (`4 4` in demos, `6 6` in the hero) means "in progress" or "carrying a value". Every frame and every rule between rows is a 1px hairline; nothing has a thick border, and no frame is drawn on one side only.
 
 ## Components
 
 ### Buttons
 
 - **Shape:** softly squared (8px), 44px tall, 20px side padding, 0.95rem/600.
-- **Primary:** Deep Harbor Blue fill, white text; hover lightens to Workbench Blue.
+- **Primary:** Deep Harbor Blue fill, white text; hover darkens to Slate Ink. In dark it is the lightest control on the page: Pale Sky fill, Slate Ink text, white on hover.
 - **Secondary:** no fill, Hairline border, Heading Ink text; hover turns the border Workbench Blue.
 - **Focus:** a 2px Workbench Blue outline at a 2px offset, on every interactive thing on the landing.
 - **Copy button:** text only (0.85rem, Quiet Graphite) inside the install box; hover fills Fog.
@@ -277,12 +280,12 @@ Soft, not round. Corners are concentric: a control is 6px, and the surface that 
 ### Cards / Containers
 
 - **Demo frame:** 14px corners, Hairline border, canvas fill, a flow inside and, optionally, its code flush under a hairline with a caption.
-- **Package tile:** 14px corners, Hairline border, 20px padding; a 36px icon tile (8px corners, brand at 12%) over the package name in mono and one sentence. Hover: Workbench Blue border and Mist fill.
-- **Showcase card:** a 16:10 screenshot (10px corners, Hairline border) over the project's name.
+- **Package row:** a ruled list, one link per row with a Hairline above it and 16px of vertical padding: the package name in mono with its install command in Caption mono at the other end, and one sentence under them. No icon, no fill. Hover: the name is underlined.
+- **Showcase card:** a 16:10 screenshot (10px corners, Hairline border) over the project's name and what it is. Hover: Workbench Blue border on the screenshot.
 
 ### Inputs / Fields
 
-- **Install box:** Mist fill, Hairline border, 8px corners; a mono command and the copy button.
+- **Install box:** Mist fill, Hairline border, 8px corners; a mono command and the copy button, with the Angular version it needs as a caption under it.
 - **Search, sidebar, table of contents, code blocks:** NgDoc's own, unchanged.
 
 ### Navigation
@@ -324,5 +327,5 @@ A flow fades in over 300ms with a strong ease-out (`cubic-bezier(0.23, 1, 0.32, 
 - **Don't** add color to a demo for decoration; color in a flow carries a type, a state or a role.
 - **Don't** add a palette, icon tile, badge or button to `@vflow/ui`; those are the consumer's design system.
 - **Don't** scale or translate nodes in an entrance animation.
-- **Don't** put on the landing what does not help someone decide to adopt (version tables, compatibility notes).
+- **Don't** put on the landing what does not help someone decide to adopt (version tables). The one line under the install command that names the Angular version it needs is the exception.
 - **Don't** restyle NgDoc's own parts (sidebar, search, code blocks); the shell stays the stock theme.

@@ -35,7 +35,7 @@ import { FlowStoreService } from './services/flow-store.service';
 
       <svg:g>
         <svg:path vuiEdge [attr.stroke-dasharray]="data.animated ? '8 4' : null">
-          @if (data.animated) {
+          @if (data.animated && motion) {
             <!-- The dashes move by one dash and one gap, so the loop has no seam. -->
             <svg:animate attributeName="stroke-dashoffset" values="0;-12" dur="1s" repeatCount="indefinite" />
           }
@@ -67,6 +67,10 @@ export class AllFeaturesDemoComponent {
 
   protected readonly background = SCENE_BACKGROUND;
 
+  /** The dashes stand still for a reader who asked for less motion. A server has no reader to ask. */
+  protected readonly motion =
+    typeof matchMedia !== 'function' || !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /** What to try, next to the parts it is about. */
   protected readonly notes: readonly Note[] = [
     {
@@ -84,8 +88,8 @@ export class AllFeaturesDemoComponent {
     {
       number: 3,
       text: 'A group moves its children and keeps them inside. Select it to resize it.',
-      point: { x: 750, y: 0 },
-      arrow: { side: 'below', width: 24, height: 28, path: 'M12 2 L12 24' },
+      point: { x: 750, y: 252 },
+      arrow: { side: 'above', width: 24, height: 28, path: 'M12 26 L12 4' },
     },
     {
       number: 4,

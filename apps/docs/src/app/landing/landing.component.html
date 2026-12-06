@@ -5,6 +5,44 @@
   The gutter is the side padding of the NgDoc navbar, so the column and the navbar share their edges at every width.
 -->
 <div class="font-doc text-[17px] leading-[1.6] text-doc-text [--lp-gutter:24px] max-[640px]:[--lp-gutter:16px]">
+  <!-- The way in, at the top of the page and again at its end. -->
+  <ng-template #actions>
+    <!-- The buttons set the width of this block, and the install box takes it: the two end at the same edge. -->
+    <div class="grid w-fit max-w-full gap-6 *:min-w-0">
+      <div class="flex flex-wrap gap-3">
+        <a
+          class="inline-flex h-11 items-center rounded-lg border border-brand-deep bg-brand-deep px-5 text-[0.95rem] font-semibold text-white no-underline transition-colors duration-150 hover:border-brand-ink hover:bg-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-brand-pale dark:bg-brand-pale dark:text-brand-ink dark:hover:border-white dark:hover:bg-white"
+          routerLink="/docs/getting-started/quickstart"
+          >Read the quickstart</a
+        >
+        <a
+          class="inline-flex h-11 items-center rounded-lg border border-doc-border px-5 text-[0.95rem] font-semibold text-doc-heading no-underline transition-colors duration-150 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          routerLink="/examples/feature-overview"
+          >See examples</a
+        >
+      </div>
+
+      <div class="grid gap-2 *:min-w-0">
+        <div
+          class="flex items-center justify-between gap-4 rounded-lg border border-doc-border bg-doc-base-1 p-1.5 pl-4">
+          <code
+            #command
+            class="min-w-0 overflow-x-auto font-doc-mono text-[0.88em] whitespace-nowrap text-doc-heading"
+            >{{ installCommand }}</code
+          >
+          <button
+            type="button"
+            class="h-8 min-w-18 flex-none cursor-pointer rounded-[5px] border-none bg-transparent px-2 font-[inherit] text-[0.85rem] leading-[inherit] text-doc-muted transition-colors duration-150 hover:bg-doc-base-2 max-[640px]:h-10 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            aria-live="polite"
+            (click)="copyInstallCommand(command)">
+            {{ copyLabel() }}
+          </button>
+        </div>
+        <p class="m-0 text-[0.8rem] text-doc-muted">Needs Angular 20 or later.</p>
+      </div>
+    </div>
+  </ng-template>
+
   <!--
     The copy and a working flow: the first thing on the page is the library in use. The canvas of the flow is the
     whole section, so a node can be moved anywhere in it. The copy is an island over the canvas: it blurs and dims
@@ -24,41 +62,13 @@
           class="m-0 text-[clamp(2.5rem,5.2vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance text-doc-heading">
           Connect your components
         </h1>
-        <p class="m-0 max-w-[26rem] text-[1.15rem] leading-[1.5] text-doc-muted">
-          <!-- The names have a hyphen, where a line would otherwise break. -->
-          <span class="whitespace-nowrap">ngx-vflow</span> is an Angular library for building
+        <p class="m-0 max-w-[26rem] text-[1.15rem] leading-[1.5] text-pretty text-doc-muted">
+          <!-- The name has a hyphen, where a line would otherwise break. -->
+          vflow is an Angular library for building
           <span class="whitespace-nowrap">node-based</span> editors and interactive diagrams.
         </p>
 
-        <!-- The buttons set the width of this block, and the install box takes it: the two end at the same edge. -->
-        <div class="grid w-fit max-w-full gap-6 *:min-w-0">
-          <div class="flex flex-wrap gap-3">
-            <a
-              class="inline-flex h-11 items-center rounded-lg border border-brand-deep bg-brand-deep px-5 text-[0.95rem] font-semibold text-white no-underline hover:border-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              routerLink="/docs/getting-started/quickstart"
-              >Read the quickstart</a
-            >
-            <a
-              class="inline-flex h-11 items-center rounded-lg border border-doc-border px-5 text-[0.95rem] font-semibold text-doc-heading no-underline hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              routerLink="/examples/feature-overview"
-              >See examples</a
-            >
-          </div>
-
-          <div
-            class="flex items-center justify-between gap-4 rounded-lg border border-doc-border bg-doc-base-1 p-1.5 pl-4">
-            <code class="min-w-0 overflow-x-auto font-doc-mono text-[0.88em] whitespace-nowrap text-doc-heading">{{
-              installCommand
-            }}</code>
-            <button
-              type="button"
-              class="h-8 min-w-18 flex-none cursor-pointer rounded-[5px] border-none bg-transparent font-[inherit] text-[0.85rem] leading-[inherit] text-doc-muted hover:bg-doc-base-2 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              aria-live="polite"
-              (click)="copyInstallCommand()">
-              {{ copied() ? 'Copied' : 'Copy' }}
-            </button>
-          </div>
-        </div>
+        <ng-container [ngTemplateOutlet]="actions" />
       </div>
 
       <!-- The room the flow is shown in until the reader moves it: the flow fits its nodes into this box. -->
@@ -71,7 +81,7 @@
     <!-- The flow comes after the copy in the document, so the copy is read and reached first. -->
     <div
       class="absolute inset-0"
-      role="region"
+      role="group"
       aria-label="Live example: two colors and an angle wired into a gradient. Pick a color, move the slider or rewire the nodes">
       <app-hero-flow [slot]="heroSlot" />
     </div>
@@ -79,15 +89,15 @@
 
   <!--
     The library in numbers, as a band under the hero: equal columns, each number centered in its own, so the row is
-    symmetric about the middle of the page. A number that is still loading keeps its place; one that could not be
-    loaded gives it to the others. On a screen too narrow for the row the last number takes a row of its own.
+    symmetric about the middle of the page. A number that is still loading keeps its place. One number alone is not
+    a band: when a service does not answer, the band is left out.
   -->
-  <section class="border-b border-b-doc-border" aria-label="ngx-vflow in numbers">
-    <div class="landing-width py-[clamp(28px,4vw,44px)]">
-      <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-7 p-0">
-        @for (stat of stats(); track stat.label) {
-          <li class="min-w-24 flex-1 text-center">
-            @if (stat.link) {
+  @if (stats().length > 1) {
+    <section class="border-b border-b-doc-border" aria-label="vflow in numbers">
+      <div class="landing-width py-[clamp(28px,4vw,44px)]">
+        <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-7 p-0">
+          @for (stat of stats(); track stat.label) {
+            <li class="min-w-24 flex-1 text-center">
               <a
                 class="group inline-grid justify-items-center gap-1.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                 target="_blank"
@@ -102,20 +112,12 @@
                   >{{ stat.label }}</span
                 >
               </a>
-            } @else {
-              <div class="grid justify-items-center gap-1.5">
-                <b
-                  class="text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-bold tracking-[-0.03em] text-brand-deep tabular-nums dark:text-brand-pale"
-                  >{{ stat.value }}</b
-                >
-                <span class="text-[0.9rem] text-doc-muted">{{ stat.label }}</span>
-              </div>
-            }
-          </li>
-        }
-      </ul>
-    </div>
-  </section>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  }
 
   @for (feature of features; track feature.title; let odd = $odd) {
     <section class="border-b border-b-doc-border">
@@ -143,19 +145,26 @@
             [class]="feature.wide ? 'min-[901px]:row-span-2' : ''">
             {{ feature.title }}
           </h2>
-          <p class="m-0 text-doc-muted">{{ feature.text }}</p>
+          <p class="m-0 text-pretty text-doc-muted">{{ feature.text }}</p>
           <a
-            class="justify-self-start font-semibold text-doc-link underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            class="justify-self-start font-semibold text-doc-link underline-offset-3 max-[640px]:py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             [routerLink]="feature.link"
             >{{ feature.linkText }}</a
           >
         </div>
 
-        <!-- The frame of the page around the flow, which is no taller than 520px. -->
+        <!--
+          The frame of the page around the flow, which is no taller than 520px. A wide scene does not fit a phone at
+          a size that can be read: there it keeps its width and the frame scrolls sideways.
+        -->
         <div
           class="min-w-0 overflow-hidden rounded-[14px] border border-doc-border bg-canvas"
-          [class.col-span-full]="feature.wide">
-          <div class="*:block! *:max-h-[520px]!" role="region" [attr.aria-label]="feature.demoLabel">
+          [class]="feature.wide ? 'col-span-full max-[600px]:overflow-x-auto' : ''">
+          <div
+            class="*:block! *:max-h-[520px]!"
+            role="group"
+            [class]="feature.wide ? 'max-[600px]:w-225' : ''"
+            [attr.aria-label]="feature.demoLabel">
             @defer (on viewport) {
               <ng-container *ngComponentOutlet="feature.demo" />
             } @placeholder {
@@ -189,7 +198,7 @@
                   <ng-container [ngTemplateOutlet]="plainCode" />
                 }
               </ng-doc-code>
-              <figcaption class="bg-(--ng-doc-code-background) px-5 pb-3.5 text-[0.8rem] text-doc-muted">
+              <figcaption class="bg-(--ng-doc-code-background) px-5 pt-1.5 pb-3.5 text-[0.8rem] text-doc-muted">
                 {{ code.caption }}
               </figcaption>
             </figure>
@@ -213,18 +222,21 @@
         </p>
       </div>
 
-      <!-- A tile is one link; the tiles of a row are equally tall. -->
-      <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 max-[520px]:grid-cols-1">
+      <!-- A row is one link: the name and its install command on one line, what the package does under them. -->
+      <ul class="m-0 list-none p-0">
         @for (item of packages; track item.name) {
-          <li class="grid">
+          <li class="border-t border-doc-border last:border-b">
             <a
-              class="grid content-start gap-3 rounded-[14px] border border-doc-border p-5 text-doc-muted no-underline hover:border-brand hover:bg-doc-base-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              class="group grid gap-1 py-4 text-doc-muted no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               [routerLink]="item.link">
-              <span class="grid size-9 place-items-center rounded-lg bg-brand/12 text-brand dark:text-brand-pale">
-                <svg [lucideIcon]="item.icon" [size]="20" [strokeWidth]="1.75" />
+              <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <code
+                  class="font-doc-mono text-[0.95rem] font-semibold text-doc-heading underline-offset-4 group-hover:underline">
+                  {{ item.name }}
+                </code>
+                <code class="font-doc-mono text-[0.8rem]">{{ item.install }}</code>
               </span>
-              <code class="font-doc-mono text-[0.95rem] font-semibold text-doc-heading">{{ item.name }}</code>
-              <span class="text-[0.95rem] leading-[1.5]">{{ item.text }}</span>
+              <span class="text-[0.95rem] leading-[1.5] text-pretty">{{ item.text }}</span>
             </a>
           </li>
         }
@@ -240,9 +252,9 @@
           class="m-0 text-[clamp(1.7rem,3vw,2.25rem)] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-doc-heading">
           Used in open source products
         </h2>
-        <p class="m-0 text-doc-muted">A few of the projects that build their editors and diagrams with ngx-vflow.</p>
+        <p class="m-0 text-doc-muted">A few of the projects that build their editors and diagrams with vflow.</p>
         <a
-          class="justify-self-start font-semibold text-doc-link underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          class="justify-self-start font-semibold text-doc-link underline-offset-3 max-[640px]:py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           routerLink="/showcase"
           >See the showcase</a
         >
@@ -252,16 +264,19 @@
         @for (project of projects; track project.name) {
           <li>
             <a
-              class="grid gap-3 font-semibold text-doc-heading no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              class="group grid gap-3 text-doc-muted no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
               target="_blank"
               rel="noreferrer"
               [href]="project.website">
               <img
-                class="block aspect-16/10 w-full rounded-[10px] border border-doc-border bg-doc-base-1 object-cover object-top-left"
+                class="block aspect-16/10 w-full rounded-[10px] border border-doc-border bg-doc-base-1 object-cover object-top-left transition-colors duration-150 group-hover:border-brand"
                 loading="lazy"
                 [src]="project.image"
                 [alt]="'Screenshot of ' + project.name" />
-              <span>{{ project.name }}</span>
+              <span class="grid gap-1">
+                <span class="font-semibold text-doc-heading">{{ project.name }}</span>
+                <span class="text-[0.95rem] leading-[1.5]">{{ project.description }}</span>
+              </span>
             </a>
           </li>
         }
@@ -269,9 +284,27 @@
     </div>
   </section>
 
+  <!-- The page ends where it began: with the way in. -->
+  <section class="border-b border-b-doc-border">
+    <div
+      class="landing-width grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-[clamp(32px,5vw,64px)] py-[clamp(56px,7vw,96px)] max-[900px]:grid-cols-1">
+      <div class="grid content-start gap-4 *:min-w-0">
+        <h2
+          class="m-0 text-[clamp(1.7rem,3vw,2.25rem)] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-doc-heading">
+          Build your first flow
+        </h2>
+        <p class="m-0 text-pretty text-doc-muted">
+          The quickstart takes about ten minutes: three nodes, an edge between two of them and handles that connect the
+          rest.
+        </p>
+      </div>
+      <ng-container [ngTemplateOutlet]="actions" />
+    </div>
+  </section>
+
   <footer class="landing-width flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-10 pb-14 text-[0.9rem]">
     <nav
-      class="flex flex-wrap gap-x-6 gap-y-2 *:text-doc-muted *:no-underline *:hover:text-doc-heading *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-brand"
+      class="flex flex-wrap gap-x-6 gap-y-2 *:text-doc-muted *:no-underline *:transition-colors *:duration-150 max-[640px]:gap-y-0 max-[640px]:*:py-2.5 *:hover:text-doc-heading *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-brand"
       aria-label="Footer">
       <a routerLink="/docs/getting-started/quickstart">Docs</a>
       <a routerLink="/examples/feature-overview">Examples</a>
@@ -280,6 +313,8 @@
       <a routerLink="/api">API reference</a>
       <a href="https://github.com/artem-mangilev/ngx-vflow" target="_blank" rel="noreferrer">GitHub</a>
       <a href="https://www.npmjs.com/package/ngx-vflow" target="_blank" rel="noreferrer">npm</a>
+      <a href="https://discord.gg/RavS5ydTJV" target="_blank" rel="noreferrer">Discord</a>
+      <a href="https://github.com/artem-mangilev/ngx-vflow/issues" target="_blank" rel="noreferrer">Issues</a>
     </nav>
     <p class="m-0 text-doc-muted">Released under the MIT license.</p>
   </footer>
