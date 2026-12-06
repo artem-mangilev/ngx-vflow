@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, forwardRef, signal, viewChild } from '@angular/core';
-import { DocsKit, SCENE_BACKGROUND } from '@docs/shared';
+import { DocsKit, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import {
   addEdges,
@@ -12,6 +12,7 @@ import {
   Edge,
   NodeDragEvent,
   Point,
+  provideVflow,
   removeElements,
   StaticEdge,
   Vflow,
@@ -46,12 +47,17 @@ const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
   imports: [Vflow, Vui, DocsKit],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Node components inject the map from here: they are created inside the flow, under this component.
-  providers: [{ provide: TeamBoard, useExisting: forwardRef(() => RelationshipsDemoComponent) }],
+  providers: [
+    provideVflow(withSceneSettings()),
+    { provide: TeamBoard, useExisting: forwardRef(() => RelationshipsDemoComponent) },
+  ],
   host: { class: 'block' },
   template: `
     <docs-demo framed role="region" aria-label="Relationships and metrics map demo">
       <!-- The scene fits by its width; the height leaves a band below the metric for the viewport controls. -->
-      <div class="h-145">
+      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.65 of its width)
+           plus a band above and below it for the viewport controls. -->
+      <div class="h-145 max-sm:h-[calc((100vw-4rem)*0.65+9rem)]">
         <vflow
           [nodes]="nodes"
           [edges]="edges()"

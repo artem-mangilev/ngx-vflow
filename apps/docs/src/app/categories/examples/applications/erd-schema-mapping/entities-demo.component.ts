@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DemoIconComponent, DocsKit, SCENE_BACKGROUND } from '@docs/shared';
+import { DemoIconComponent, DocsKit, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import {
   addEdges,
@@ -24,6 +24,7 @@ import {
   DeleteRequest,
   Edge,
   NodeWithDefaults,
+  provideVflow,
   StaticNode,
   Vflow,
   VflowComponent,
@@ -62,13 +63,16 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
 
 @Component({
   selector: 'app-ui-entities-demo',
+  providers: [provideVflow(withSceneSettings())],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <docs-demo framed role="region" aria-label="Entity relationships and field mapping demo">
       <!-- Tall enough for the two frames to fit at nearly their real size. -->
-      <div class="h-175">
+      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.93 of its width)
+           plus a band above and below it for the viewport controls. -->
+      <div class="h-175 max-sm:h-[calc((100vw-4rem)*0.93+9rem)]">
         <vflow
           [nodes]="nodes"
           [edges]="edges()"

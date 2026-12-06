@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DemoIconComponent, DocsKit } from '@docs/shared';
+import { DemoIconComponent, DocsKit, media } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import {
   addEdges,
@@ -52,11 +52,6 @@ const SWATCHES = [
   { name: 'Amber', value: '#ffc46b' },
   { name: 'Coral', value: '#ff7e6b' },
 ];
-
-/** Whether a media query matches. The prerender of the page has no screen: nothing matches there. */
-export function media(query: string): boolean {
-  return typeof matchMedia === 'function' && matchMedia(query).matches;
-}
 
 /** Degrees a second while the angle plays: one turn in half a minute. */
 const SPIN_SPEED = 12;

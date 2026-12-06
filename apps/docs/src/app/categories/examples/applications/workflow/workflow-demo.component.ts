@@ -1,7 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { DemoIconComponent, DemoIconName, DocsBadgeTone, DocsKit, SCENE_BACKGROUND } from '@docs/shared';
+import {
+  DemoIconComponent,
+  DemoIconName,
+  DocsBadgeTone,
+  DocsKit,
+  SCENE_BACKGROUND,
+  withSceneSettings,
+} from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { createEdges, createNodes, Vflow } from 'ngx-vflow';
+import { createEdges, createNodes, provideVflow, Vflow } from 'ngx-vflow';
 
 /** What a step is, shown by the color of its icon: where the process starts, a decision of a person, an action. */
 type StepKind = 'trigger' | 'review' | 'action';
@@ -25,6 +32,7 @@ const KIND_COLOR: Record<StepKind, string> = {
 
 @Component({
   selector: 'app-ui-workflow-demo',
+  providers: [provideVflow(withSceneSettings())],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -32,13 +40,14 @@ const KIND_COLOR: Record<StepKind, string> = {
       <!-- The process runs from the top down, so the scene is about as wide as the docs column and fits it at nearly
            its real size. It fits by its width, which leaves a band above and below the cards for the viewport
            controls. -->
-      <div class="h-185">
+      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.86 of its width)
+           plus a band above and below it for the viewport controls. -->
+      <div class="h-185 max-sm:h-[calc((100vw-4rem)*0.86+9rem)]">
         <vflow
           #flow
           [nodes]="nodes"
           [edges]="edges"
           [background]="background"
-          [minZoom]="0.5"
           [maxZoom]="2"
           (initialized)="flow.fitView({ maxZoom: 1 })">
           <article *vNode="let ctx of nodes" vuiNode class="w-[230px] text-[14px]" [attr.data-step]="ctx.node.id">

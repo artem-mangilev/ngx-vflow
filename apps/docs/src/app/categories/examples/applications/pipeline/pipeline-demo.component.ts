@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DemoIconComponent, DemoIconName, DocsKit, SCENE_BACKGROUND } from '@docs/shared';
+import { DemoIconComponent, DemoIconName, DocsKit, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import {
   addEdges,
@@ -21,6 +21,7 @@ import {
   DeleteRequest,
   Edge,
   NodeWithDefaults,
+  provideVflow,
   removeElements,
   Vflow,
   VflowComponent,
@@ -71,6 +72,7 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
 /** A small image editor: typed ports, previews that follow the wiring, native controls and a palette inside nodes. */
 @Component({
   selector: 'app-ui-pipeline-demo',
+  providers: [provideVflow(withSceneSettings())],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, PictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -78,7 +80,9 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
     <docs-demo framed role="region" aria-label="Image lab demo">
       <!-- Tall enough for the scene to fit by its width on every docs layout (the flow is at most 959px wide), which
            leaves the palette and the viewport controls a free band above and below the nodes. -->
-      <div class="h-175">
+      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.66 of its width)
+           plus a band above and below it for the viewport controls. -->
+      <div class="h-175 max-sm:h-[calc((100vw-4rem)*0.66+9rem)]">
         <vflow
           [nodes]="nodes()"
           [edges]="edges()"

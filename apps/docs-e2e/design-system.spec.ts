@@ -144,7 +144,8 @@ test.describe('workflow', () => {
       if (await zoomOut.isEnabled()) await zoomOut.click();
       await expect(zoomOut).toBeDisabled({ timeout: 500 });
     }).toPass();
-    await expect.poll(zoom).toBeCloseTo(0.5, 5);
+    // withSceneSettings: a phone fits the whole scene, so the floor is low.
+    await expect.poll(zoom).toBeCloseTo(0.2, 5);
     await fitView.click();
     await expect(zoomOut).toBeEnabled();
   });

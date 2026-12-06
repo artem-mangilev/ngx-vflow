@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DemoIconComponent, DocsKit, SCENE_BACKGROUND } from '@docs/shared';
+import { DemoIconComponent, DocsKit, media, SCENE_BACKGROUND } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import { createNodes, Vflow } from 'ngx-vflow';
-import { media } from './hero-flow.component';
 
 interface ServiceData {
   name: string;

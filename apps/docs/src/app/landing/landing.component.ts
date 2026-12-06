@@ -13,13 +13,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { media } from '@docs/shared';
 import { NgDocCodeComponent, NgDocCodeHighlighterDirective, NgDocHighlighterService } from '@ng-doc/app';
 import { provideVflow, withSettings } from 'ngx-vflow';
 import { timeout } from 'rxjs';
 import { AllFeaturesDemoComponent } from '../categories/examples/feature-overview/demo/all-features-demo.component';
 import { SHOWCASE_PROJECTS } from '../showcase/projects';
 import { FirstFlowComponent } from './first-flow.component';
-import { HeroFlowComponent, media } from './hero-flow.component';
+import { HeroFlowComponent } from './hero-flow.component';
 import { ServiceNodeFlowComponent } from './service-node-flow.component';
 
 interface Feature {
