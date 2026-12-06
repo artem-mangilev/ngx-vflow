@@ -60,13 +60,16 @@
     <app-section-sidebar ngDocCustomSidebar [section]="current" />
   }
 
-  <!-- The navbar hides its center slot on narrow screens; the same tabs then sit above the page. -->
+  <!--
+    The navbar hides its center slot on narrow screens; the same tabs then sit above the page. On a phone they are packed
+    tighter, so all five fit across 375px; narrower, the strip scrolls.
+  -->
   <nav
-    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border px-4 py-1 [@media(width<=1024px)]:flex"
+    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border px-4 py-1 [@media(width<=1024px)]:flex [@media(width<=520px)]:gap-0 [@media(width<=520px)]:px-2"
     aria-label="Sections">
     @for (tab of tabs; track tab.id) {
       <a
-        class="rounded-md px-3 py-3 text-(length:--ng-doc-text-sm-size) leading-5 font-medium whitespace-nowrap text-doc-muted no-underline hover:bg-doc-base-1 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-doc-primary aria-[current=page]:bg-doc-base-2 aria-[current=page]:text-doc-heading"
+        class="rounded-md px-3 py-3 [@media(width<=520px)]:px-1.5 text-(length:--ng-doc-text-sm-size) leading-5 font-medium whitespace-nowrap text-doc-muted no-underline hover:bg-doc-base-1 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-doc-primary aria-[current=page]:bg-doc-base-2 aria-[current=page]:text-doc-heading"
         [routerLink]="tab.link"
         [attr.aria-current]="activeTab() === tab.id ? 'page' : null">
         {{ tab.title }}

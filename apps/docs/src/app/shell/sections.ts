@@ -1,7 +1,7 @@
 import { NgDocNavigation } from '@ng-doc/app/interfaces';
 
 /** A top-level section of the site: a tab of the header with its own sidebar. */
-export type Section = 'docs' | 'examples' | 'packages';
+export type Section = 'docs' | 'examples' | 'packages' | 'blog';
 
 export interface SectionTab {
   title: string;
@@ -16,6 +16,7 @@ export const SECTION_TABS: SectionTab[] = [
   { id: 'examples', title: 'Examples', link: '/examples/feature-overview' },
   { id: 'packages', title: 'Packages', link: '/packages/ui/overview' },
   { id: 'showcase', title: 'Showcase', link: '/showcase' },
+  { id: 'blog', title: 'Blog', link: '/blog/v3' },
 ];
 
 /** Where the site is published. */
