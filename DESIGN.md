@@ -189,9 +189,9 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Primary
 
-- **Deep Harbor Blue** (`brand-deep`): the primary button of the landing in light and the big numbers of the stats band in light. The darkest stop of the logo gradient.
+- **Deep Harbor Blue** (`brand-deep`): the primary button of the landing, the big numbers of the stats band and the landing's own links, all in light. The darkest stop of the logo gradient.
 - **Workbench Blue** (`brand`): the middle of the logo; hover border of secondary buttons and showcase cards, focus outlines on the landing. Never a fill behind white text: that pair is 4.2:1.
-- **Pale Sky** (`brand-pale`): the light stop of the logo in dark; the primary button's fill and the stat numbers in dark. Never a fill behind text in light.
+- **Pale Sky** (`brand-pale`): the light stop of the logo in dark; the primary button's fill, the stat numbers and the landing's own links in dark. Never a fill behind text in light.
 - **Slate Ink** (`brand-ink`): the wordmark's color in light, the hover fill of the primary button in light and its text in dark. Not a text color for the page.
 
 ### Secondary
@@ -212,7 +212,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Named Rules
 
-**The Two Blues Rule.** Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else.
+**The Two Blues Rule.** Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else. A link that stands alone on the landing is a brand blue, so the page outside its flows has one family of blue.
 
 **The Meaning Rule.** Color inside a flow says something: a data type, a state, a kind of step. A demo is never tinted to look less gray.
 

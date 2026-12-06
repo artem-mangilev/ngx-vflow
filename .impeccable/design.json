@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T11:04:22+00:00",
+  "generatedAt": "2026-12-06T11:08:39+00:00",
   "title": "Design System: vflow",
   "extensions": {
     "colorMeta": {
@@ -491,7 +491,7 @@
     "rules": [
       {
         "name": "The Two Blues Rule",
-        "body": "Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else.",
+        "body": "Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else. A link that stands alone on the landing is a brand blue, so the page outside its flows has one family of blue.",
         "section": "colors"
       },
       {
