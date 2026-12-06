@@ -132,6 +132,8 @@ test.describe('workflow', () => {
       await expect(zoomIn).toBeDisabled({ timeout: 500 });
     }).toPass();
     await expect.poll(zoom).toBeCloseTo(2, 5);
+    // At a limit the button is aria-disabled, not disabled, so it keeps the focus it was pressed with.
+    await expect(zoomIn).toBeFocused();
     await fitView.click();
     await expect(zoomIn).toBeEnabled();
 

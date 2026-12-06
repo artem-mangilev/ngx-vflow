@@ -41,15 +41,13 @@ export abstract class TeamBoard {
 @Component({
   imports: [Vflow, Vui],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Drop feedback is the application's: the team under a dragged person, or a team without room. A nested team sits
-  // a step darker than its parent. The utilities are important because they replace colors the group part sets.
+  // Drop feedback is the application's: the team under a dragged person, or a team without room. The utilities are
+  // important because they replace colors the group part sets. A nested team sits a step darker than its parent
+  // by itself: the fill of the group part is translucent, so it adds up.
   template: `
     <div
       vuiGroup
       class="text-[14px] transition-colors data-[drop-target=full]:border-vui-danger! data-[drop-target=ok]:border-vui-accent! data-[drop-target=ok]:bg-[color-mix(in_oklab,var(--vui-surface-muted),var(--vui-accent)_10%)]!"
-      [class]="
-        ctx.node.parentId?.() ? 'bg-[color-mix(in_oklab,var(--vui-surface-muted),var(--vui-foreground)_4%)]!' : ''
-      "
       [attr.data-team]="ctx.node.id"
       [attr.data-drop-target]="dropTarget()"
       [vResizable]="ctx.selected()"

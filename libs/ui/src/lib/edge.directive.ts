@@ -1,9 +1,12 @@
 import { Directive } from '@angular/core';
 import { injectConnection, injectEdge } from 'ngx-vflow';
 
-/** The look of a line, which an edge and the connection in progress share. */
+/**
+ * The look of a line, which an edge and the connection in progress share. A selected line is also thicker: the accent
+ * and the resting color are equally light, so the color alone would not show the selection to everyone.
+ */
 const LINE = `fill-none stroke-2 [stroke-linejoin:round]
-  stroke-vui-muted [[data-v-selected]_&]:stroke-vui-accent
+  stroke-vui-muted [[data-v-selected]_&]:stroke-vui-accent [[data-v-selected]_&]:stroke-3
   forced-colors:stroke-[CanvasText] forced-colors:[[data-v-selected]_&]:stroke-[Highlight]`;
 
 /**

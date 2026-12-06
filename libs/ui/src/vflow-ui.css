@@ -18,7 +18,8 @@
  *
  * Colors are oklch values of the Tailwind palette, as in shadcn's zinc base with its blue theme: zinc neutrals and one
  * accent, `--vui-accent`, for selection, focus, the connection in progress and native controls. Light `--vui-muted`
- * sits a step darker than zinc-500, so secondary text keeps 4.5:1 on the group fill.
+ * sits between zinc-500 and zinc-600 and the group fill is 8% of it, so secondary text keeps 4.5:1 on a group and on
+ * a group nested in a group.
  */
 @layer base {
   :root {
@@ -29,15 +30,17 @@
   /*
    * Light is the default: copying this file into the application is the opt-in, so every flow takes the theme
    * without an attribute, as with shadcn's `:root` and `.dark`. `data-vui-theme='light'` forces light inside a dark
-   * scope; `data-vui-theme='dark'` switches any subtree, up to `<html>`.
+   * scope; `data-vui-theme='dark'` switches any subtree, up to `<html>`. An application that switches its dark mode
+   * with a class adds that class to the dark values and to the mapping below: `.dark, [data-vui-theme='dark']` and
+   * `:root, .dark, [data-vui-theme]`.
    */
   :root,
   [data-vui-theme='light'] {
     --vui-background: oklch(0.985 0 0);
     --vui-surface: oklch(1 0 0);
-    --vui-surface-muted: oklch(0.53 0.016 285.938 / 0.1);
+    --vui-surface-muted: oklch(0.5 0.016 285.938 / 0.08);
     --vui-foreground: oklch(0.141 0.005 285.823);
-    --vui-muted: oklch(0.53 0.016 285.938);
+    --vui-muted: oklch(0.5 0.016 285.938);
     --vui-border: oklch(0.92 0.004 286.32);
     --vui-accent: oklch(0.546 0.245 262.881);
     --vui-success: oklch(0.627 0.194 149.214);

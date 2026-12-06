@@ -71,6 +71,25 @@ all follow the scope.
 
 {{ NgDocActions.demo("ThemesDemoComponent", { container: false }) }}
 
+If the application already switches its dark mode with a class, as shadcn/ui and spartan do with `.dark`, add that
+class in your copy of `vflow-ui.css` to the dark values and to the block that sets the core tokens, and the flows
+follow the application without an attribute:
+
+```css
+.dark,
+[data-vui-theme='dark'] {
+  --vui-background: oklch(0.141 0.005 285.823);
+  /* … */
+}
+
+:root,
+.dark,
+[data-vui-theme] {
+  --v-background: var(--vui-background);
+  /* … */
+}
+```
+
 To restyle, override the theme roles on the scope, and the parts and the parts core draws change together:
 
 ```css

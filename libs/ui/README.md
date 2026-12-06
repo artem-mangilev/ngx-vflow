@@ -56,6 +56,8 @@ area sits inside the `<svg:g>` an edge template starts with. UI never changes ro
 The light theme is the default on `:root`, like shadcn's. Put `data-vui-theme="dark"` on the editor ancestor (any element,
 including `<html>`), or `data-vui-theme="light"` to force light inside a dark scope. A theme is a scope, as in shadcn:
 override its roles on `:root` or on an element with `data-vui-theme`, where the core tokens are resolved from them.
+An application that switches its dark mode with a class (`.dark`) adds it in its copy of `vflow-ui.css` to the dark
+values and to the block that sets the core tokens.
 
 - theme roles, read by the parts: `--vui-background`, `--vui-surface`, `--vui-surface-muted`, `--vui-foreground`,
   `--vui-muted`, `--vui-border`, `--vui-accent`, and the port validity tones `--vui-success`, `--vui-danger`;
