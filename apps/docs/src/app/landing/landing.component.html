@@ -287,21 +287,24 @@
     </div>
   </section>
 
-  <!-- The page ends where it began: with the way in. -->
+  <!--
+    The page ends where it began: the heading at the size of the headline, on a row of its own, then the way in on
+    the columns of the page. The section is the one with half as much room again above and below.
+  -->
   <section class="border-b border-b-doc-border">
-    <div
-      class="landing-width grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-[clamp(32px,5vw,64px)] py-[clamp(56px,7vw,96px)] max-[900px]:grid-cols-1">
-      <div class="grid content-start gap-4 *:min-w-0">
-        <h2
-          class="m-0 text-[clamp(1.7rem,3vw,2.25rem)] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-doc-heading">
-          Build your first flow
-        </h2>
-        <p class="m-0 text-pretty text-doc-muted">
+    <div class="landing-width grid gap-y-[clamp(28px,4vw,44px)] py-[clamp(84px,10.5vw,144px)]">
+      <h2
+        class="m-0 text-[clamp(2.5rem,5.2vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance text-doc-heading">
+        Build your first flow
+      </h2>
+      <div
+        class="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-x-[clamp(32px,5vw,64px)] gap-y-8 max-[900px]:grid-cols-1">
+        <p class="m-0 max-w-[26rem] text-[1.15rem] leading-[1.5] text-pretty text-doc-muted">
           The quickstart takes about ten minutes: three nodes, an edge between two of them and handles that connect the
           rest.
         </p>
+        <ng-container [ngTemplateOutlet]="actions" />
       </div>
-      <ng-container [ngTemplateOutlet]="actions" />
     </div>
   </section>
 

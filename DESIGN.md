@@ -218,7 +218,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 
 ### Hierarchy
 
-- **Display** (700, `clamp(2.5rem, 5.2vw, 3.5rem)`, 1.02, -0.04em): the landing headline only; balanced over two lines.
+- **Display** (700, `clamp(2.5rem, 5.2vw, 3.5rem)`, 1.02, -0.04em): the landing headline and the heading of its closing section, nowhere else; balanced when it takes two lines.
 - **Headline** (700, `clamp(1.7rem, 3vw, 2.25rem)`, 1.1, -0.03em): landing section titles.
 - **Title** (700, 34px/42px, -0.025em): the h1 of a docs page.
 - **Section** (600, 26px/34px, -0.015em): the h2 of a docs page.
@@ -238,7 +238,7 @@ Inside a node the text is the application's: `@vflow/ui` parts inherit typeface 
 
 ## Layout
 
-The landing is one centered column of at most 1080px with a 24px gutter (16px under 640px); the navbar is narrowed to the same edges. A section spans the window and draws a hairline under itself; its content sits in the column. Sections are two columns of 5 and 7 parts (5 and 6 in the hero) with a `clamp(32px, 5vw, 64px)` gap and `clamp(56px, 7vw, 96px)` of vertical padding. The heading is always in the left column and the flow in the wide one, so every heading starts at the same edge. The stats band is the one centered row: equal columns, each number centered in its own. The feature rows are one group: no hairline between them and one measure of vertical padding instead of two. Text starts at the top of whatever is beside it, and beside a flow taller than itself it stays in view under the navbar while the flow scrolls by. Code on the landing is shown whole; only the page scrolls. Under 900px everything is one column; showcase cards go to one column under 520px. A scene too wide to read on a phone keeps its width under 600px and its frame scrolls sideways. The page ends as it begins, with the two buttons and the install command.
+The landing is one centered column of at most 1080px with a 24px gutter (16px under 640px); the navbar is narrowed to the same edges. A section spans the window and draws a hairline under itself; its content sits in the column. Sections are two columns of 5 and 7 parts (5 and 6 in the hero) with a `clamp(32px, 5vw, 64px)` gap and `clamp(56px, 7vw, 96px)` of vertical padding. The heading is always in the left column and the flow in the wide one, so every heading starts at the same edge. The stats band is the one centered row: equal columns, each number centered in its own. The feature rows are one group: no hairline between them and one measure of vertical padding instead of two. Text starts at the top of whatever is beside it, and beside a flow taller than itself it stays in view under the navbar while the flow scrolls by. Code on the landing is shown whole; only the page scrolls. Under 900px everything is one column; showcase cards go to one column under 520px. A scene too wide to read on a phone keeps its width under 600px and its frame scrolls sideways. The page ends as it begins: the closing heading is set at Display size on a row of its own, with a lead paragraph in the left column and the two buttons and the install command in the wide one under it. That section alone has half as much vertical padding again (`clamp(84px, 10.5vw, 144px)`).
 
 The hero's canvas is the whole section: the copy is an island over it and the nodes open in the right column, but can be pushed anywhere.
 
