@@ -3,8 +3,9 @@
   page follows the light and dark themes of the documentation. A section spans the window and draws the rule under
   itself; its content sits in `landing-width`, a centered column of at most 1080px with `--lp-gutter` at the sides.
   The gutter is the side padding of the NgDoc navbar, so the column and the navbar share their edges at every width.
+  Text sizes are in rem, so the page follows the font size the reader has set in the browser.
 -->
-<div class="font-doc text-[17px] leading-[1.6] text-doc-text [--lp-gutter:24px] max-[640px]:[--lp-gutter:16px]">
+<div class="font-doc text-[1.0625rem] leading-[1.6] text-doc-text [--lp-gutter:24px] max-[640px]:[--lp-gutter:16px]">
   <!-- The way in, at the top of the page and again at its end. -->
   <ng-template #actions>
     <!-- The buttons set the width of this block, and the install box takes it: the two end at the same edge. -->
@@ -27,12 +28,12 @@
           class="flex items-center justify-between gap-4 rounded-lg border border-doc-border bg-doc-base-1 p-1.5 pl-4">
           <code
             #command
-            class="min-w-0 overflow-x-auto font-doc-mono text-[0.88em] whitespace-nowrap text-doc-heading"
+            class="min-w-0 overflow-x-auto font-doc-mono text-[0.95rem] whitespace-nowrap text-doc-heading"
             >{{ installCommand }}</code
           >
           <button
             type="button"
-            class="h-8 min-w-18 flex-none cursor-pointer rounded-[5px] border-none bg-transparent px-2 font-[inherit] text-[0.85rem] leading-[inherit] text-doc-muted transition-colors duration-150 hover:bg-doc-base-2 max-[640px]:h-10 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            class="h-8 min-w-18 flex-none cursor-pointer rounded-[5px] border-none bg-transparent px-2 font-[inherit] text-[0.95rem] leading-[inherit] text-doc-muted transition-colors duration-150 hover:bg-doc-base-2 max-[640px]:h-10 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             aria-live="polite"
             (click)="copyInstallCommand(command)">
             {{ copyLabel() }}
@@ -108,7 +109,7 @@
                   >{{ stat.value }}</b
                 >
                 <span
-                  class="text-[0.9rem] text-balance text-doc-muted underline decoration-[color-mix(in_oklab,currentColor_45%,transparent)] underline-offset-3 group-hover:decoration-current"
+                  class="text-[0.95rem] text-balance text-doc-muted underline decoration-[color-mix(in_oklab,currentColor_45%,transparent)] underline-offset-3 group-hover:decoration-current"
                   >{{ stat.label }}</span
                 >
               </a>
@@ -188,7 +189,7 @@
                   </div>
                 </ng-template>
                 <ng-doc-code
-                  class="[--ng-doc-code-border-radius:0] [--ng-doc-code-border:none] [--ng-doc-code-font-size:13px] [--ng-doc-code-line-numbers:none] [--ng-doc-code-margin:0] [--ng-doc-code-max-height:none]"
+                  class="[--ng-doc-code-border-radius:0] [--ng-doc-code-border:none] [--ng-doc-code-font-size:0.8125rem] [--ng-doc-code-line-numbers:none] [--ng-doc-code-margin:0] [--ng-doc-code-max-height:none]"
                   [copyButton]="false">
                   @defer (on viewport(codeBlock)) {
                     <!-- Empty until Shiki has loaded; highlighting is what starts the load. -->
@@ -273,7 +274,7 @@
                 [alt]="'Screenshot of ' + project.name" />
               <span class="grid gap-1">
                 <span class="font-semibold text-doc-heading">{{ project.name }}</span>
-                <span class="text-[0.95rem] leading-[1.5]">{{ project.description }}</span>
+                <span class="text-[0.95rem] leading-[1.5] text-pretty">{{ project.description }}</span>
               </span>
             </a>
           </li>
@@ -303,7 +304,7 @@
     </div>
   </section>
 
-  <footer class="landing-width flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-10 pb-14 text-[0.9rem]">
+  <footer class="landing-width flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-10 pb-14 text-[0.95rem]">
     <nav
       class="flex flex-wrap gap-x-6 gap-y-2 *:text-doc-muted *:no-underline *:transition-colors *:duration-150 max-[640px]:gap-y-0 max-[640px]:*:py-2.5 *:hover:text-doc-heading *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-brand"
       aria-label="Footer">

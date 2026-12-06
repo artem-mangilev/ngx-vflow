@@ -55,9 +55,19 @@ typography:
     lineHeight: '26px'
   body-landing:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: '17px'
+    fontSize: '1.0625rem'
     fontWeight: 400
     lineHeight: 1.6
+  lead:
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: '1.15rem'
+    fontWeight: 400
+    lineHeight: 1.5
+  secondary:
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: '0.95rem'
+    fontWeight: 400
+    lineHeight: 1.5
   label:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: '14px'
@@ -222,11 +232,13 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 - **Headline** (700, `clamp(1.7rem, 3vw, 2.25rem)`, 1.1, -0.03em): landing section titles.
 - **Title** (700, 34px/42px, -0.025em): the h1 of a docs page.
 - **Section** (600, 26px/34px, -0.015em): the h2 of a docs page.
-- **Body** (400, 16px/26px): article text. On the landing 17px/1.6 in Quiet Graphite; the hero lead is 1.15rem/1.5 and at most 26rem wide.
-- **Label** (500, 14px/20px): section tabs, sidebar items (600 when active), footer links at 0.9rem.
+- **Body** (400, 16px/26px): article text. On the landing 1.0625rem (17px)/1.6 in Quiet Graphite.
+- **Lead** (400, 1.15rem/1.5, at most 26rem wide, Quiet Graphite): the paragraph under a Display heading, in the hero and in the closing section.
+- **Secondary** (0.95rem; 600 for buttons and package names, 400/1.5 for descriptions): everything on the landing between body and caption: buttons, the install command, package and showcase descriptions, stat labels, footer links. The landing has no other size between Caption and Body.
+- **Label** (500, 14px/20px): section tabs and sidebar items (600 when active).
 - **Stat** (700, `clamp(1.75rem, 3vw, 2.25rem)`, tabular figures): the numbers band.
 - **Caption** (400, 0.8rem, Quiet Graphite): the line under a code block and the note under the install command.
-- **Mono** (400, 14px in text, 13px in code blocks, 0.95rem/600 for package names): commands, package names, inline code.
+- **Mono** (400, 14px in docs text, 0.8125rem in code blocks; on the landing 0.95rem for the install command and, at 600, package names, 0.8rem for the command of a package row): commands, package names, inline code.
 
 Inside a node the text is the application's: `@vflow/ui` parts inherit typeface and size. The demos use 13px for a node's text and 12px for its meta.
 
@@ -235,6 +247,8 @@ Inside a node the text is the application's: `@vflow/ui` parts inherit typeface 
 **The No Webfont Rule.** The site sets nothing but system stacks. Personality comes from the wordmark and from the flows.
 
 **The Tight Heads Rule.** Tracking tightens as size grows: -0.04em at display, -0.03em at headline, -0.025em at title, none at body.
+
+**The Rem Rule.** Text sizes on the landing are in rem, code blocks included, so the page follows the font size the reader has set in the browser. Text inside a flow stays in px: it belongs to the canvas, which has its own zoom.
 
 ## Layout
 

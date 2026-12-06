@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T10:49:42+00:00",
+  "generatedAt": "2026-12-06T11:04:22+00:00",
   "title": "Design System: vflow",
   "extensions": {
     "colorMeta": {
@@ -512,6 +512,11 @@
       {
         "name": "The Tight Heads Rule",
         "body": "Tracking tightens as size grows: -0.04em at display, -0.03em at headline, -0.025em at title, none at body.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rem Rule",
+        "body": "Text sizes on the landing are in rem, code blocks included, so the page follows the font size the reader has set in the browser. Text inside a flow stays in px: it belongs to the canvas, which has its own zoom.",
         "section": "typography"
       },
       {
