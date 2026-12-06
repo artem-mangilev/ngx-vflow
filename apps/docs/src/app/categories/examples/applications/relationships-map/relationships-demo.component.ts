@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, forwardRef, signal, viewChild } from '@angular/core';
 import { DocsKit, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
+import { avoidNodesCurve } from '@vflow/routing';
 import { Vui } from '@vflow/ui';
 import {
   addEdges,
@@ -17,6 +18,7 @@ import {
   StaticEdge,
   Vflow,
   VflowComponent,
+  withCurves,
 } from 'ngx-vflow';
 import {
   DropTarget,
@@ -48,7 +50,8 @@ const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Node components inject the map from here: they are created inside the flow, under this component.
   providers: [
-    provideVflow(withSceneSettings()),
+    // Edges route around the cards between their ends, so a person moved between teams never hides one.
+    provideVflow(withSceneSettings(), withCurves({ avoid: avoidNodesCurve })),
     { provide: TeamBoard, useExisting: forwardRef(() => RelationshipsDemoComponent) },
   ],
   host: { class: 'block' },
@@ -329,7 +332,7 @@ function relation(id: string, source: string, target: string, data: Relation): S
     id,
     source,
     target,
-    curve: 'bezier',
+    curve: 'avoid',
     markers: data.mutual || data.link ? {} : { end: {} },
     data,
   };

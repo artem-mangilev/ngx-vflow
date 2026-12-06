@@ -7,7 +7,7 @@ import { createEdges, createNodes, provideVflow, Vflow } from 'ngx-vflow';
 interface LongEntity {
   title: string;
   collapsed: boolean;
-  fields: { id: string; name: string; type: string }[];
+  fields: { id: string; name: string; type: string; key?: string }[];
 }
 
 /**
@@ -49,9 +49,9 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
               class="w-60 text-[14px]"
               [attr.data-entity]="ctx.node.id"
               [attr.data-collapsed]="ctx.data().collapsed">
+              <!-- The header of the tables above, with a disclosure button in front: the label ends where the type
+                   column does. -->
               <header vuiNodeHeader>
-                <span vuiTitle>{{ ctx.data().title }}</span>
-                <span vuiMeta>{{ ctx.data().fields.length }} fields</span>
                 <button
                   docsButton="plain"
                   small
@@ -64,6 +64,8 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
                   (click)="toggle(ctx.node.id)">
                   <app-demo-icon [name]="ctx.data().collapsed ? 'chevron-right' : 'chevron-down'" />
                 </button>
+                <span vuiTitle>{{ ctx.data().title }}</span>
+                <span vuiMeta>table</span>
                 <!-- Proxy handles keep the same IDs, so edges stay attached while rows are hidden. -->
                 @if (ctx.data().collapsed) {
                   @for (field of ctx.data().fields; track field.id) {
@@ -93,11 +95,12 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
                 <!-- A thin, translucent scrollbar through the WebKit pseudo-elements; other engines keep their own. The
                      transparent border of the thumb keeps it clear of the ports on the node side. -->
                 <div
-                  class="max-h-37.5 overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-3.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-4 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-vui-muted/40 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-vui-muted/70"
+                  class="max-h-[calc(4*35px-1px)] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-3.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-4 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-vui-muted/40 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-vui-muted/70"
                   vNoWheel
                   [attr.data-rows]="ctx.node.id">
                   @for (field of ctx.data().fields; track field.id) {
                     <div vuiRow [attr.data-field]="field.id">
+                      <span class="min-w-5.5 text-xs font-semibold text-vui-muted">{{ field.key }}</span>
                       <span vuiTitle>{{ field.name }}</span>
                       <span vuiMeta>{{ field.type }}</span>
                       <ng-container *ngTemplateOutlet="ports; context: { $implicit: field }" />
@@ -126,7 +129,7 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
 export class ScrollCollapseDemoComponent {
   protected readonly background = SCENE_BACKGROUND;
   protected readonly quietPort = QUIET_PORT;
-  /** Rows that fit in the scroll box: a longer table scrolls and gets a footer. */
+  /** Rows that fit in the scroll box, whole: a longer table scrolls and gets a footer. */
   protected readonly visibleRows = 4;
   protected readonly nodes = createNodes<LongEntity>([
     {
@@ -149,7 +152,12 @@ export class ScrollCollapseDemoComponent {
           ['updated-at', 'timestamp'],
           ['supplier-id', 'uuid'],
           ['status', 'text'],
-        ].map(([id, type]) => ({ id, name: id.replace('-', '_'), type })),
+        ].map(([id, type]) => ({
+          id,
+          name: id.replace('-', '_'),
+          type,
+          key: id === 'id' ? 'PK' : id.endsWith('-id') ? 'FK' : '',
+        })),
       },
     },
     {
@@ -160,7 +168,7 @@ export class ScrollCollapseDemoComponent {
         title: 'Supplier',
         collapsed: false,
         fields: [
-          { id: 'id', name: 'id', type: 'uuid' },
+          { id: 'id', name: 'id', type: 'uuid', key: 'PK' },
           { id: 'name', name: 'name', type: 'text' },
         ],
       },
@@ -173,7 +181,7 @@ export class ScrollCollapseDemoComponent {
         title: 'Brand',
         collapsed: false,
         fields: [
-          { id: 'id', name: 'id', type: 'uuid' },
+          { id: 'id', name: 'id', type: 'uuid', key: 'PK' },
           { id: 'name', name: 'name', type: 'text' },
         ],
       },

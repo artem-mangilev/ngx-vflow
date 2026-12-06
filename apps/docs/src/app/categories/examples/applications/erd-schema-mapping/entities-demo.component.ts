@@ -101,7 +101,8 @@ const FRAME_GAP = 48;
               <article vuiNode class="w-[250px] text-[14px]" [attr.data-entity]="ctx.node.id">
                 <header vuiNodeHeader>
                   <span vuiTitle>{{ ctx.data().title }}</span>
-                  <span vuiMeta>{{ ctx.data().category }}</span>
+                  <!-- Ends where the type column does: rows keep a column for their delete button (24px and a gap). -->
+                  <span vuiMeta class="me-8">{{ ctx.data().category }}</span>
                 </header>
                 <ng-template #ports let-field>
                   <span
@@ -144,10 +145,11 @@ const FRAME_GAP = 48;
                   }
                 </ng-template>
                 @if (ctx.data().fields.length > maxRows) {
-                  <!-- Seven rows, then the table scrolls; the wheel scrolls its rows instead of zooming the graph. Core
-                       keeps the endpoint of a row scrolled out of view on the border of this box. -->
+                  <!-- Seven whole rows (34px, and a 1px separator above each but the first), then the table scrolls;
+                       the wheel scrolls its rows instead of zooming the graph. Core keeps the endpoint of a row
+                       scrolled out of view on the border of this box. -->
                   <div
-                    class="max-h-[calc(7*33px-1px)] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-3.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-4 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-vui-muted/40 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-vui-muted/70"
+                    class="max-h-[calc(7*35px-1px)] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-3.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-4 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-vui-muted/40 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-vui-muted/70"
                     vNoWheel
                     [attr.data-rows]="ctx.node.id">
                     <ng-container *ngTemplateOutlet="rows" />
@@ -185,7 +187,7 @@ const FRAME_GAP = 48;
                 } @else {
                   <!-- A quiet last row of every table; it turns into the draft of a new field. -->
                   <button
-                    class="box-border flex w-full cursor-pointer items-center gap-1.5 rounded-b-vui-surface border-0 border-t border-solid border-vui-separator bg-transparent px-3 py-1.5 font-[inherit] text-[12px] leading-[inherit] text-vui-muted hover:bg-vui-surface-muted hover:text-vui-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vui-accent"
+                    class="box-border flex w-full cursor-pointer items-center gap-1.5 rounded-b-vui-surface border-0 border-t border-solid border-vui-separator bg-transparent px-3 py-1.5 font-[inherit] text-xs leading-[inherit] text-vui-muted hover:bg-vui-surface-muted hover:text-vui-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vui-accent"
                     vNoDrag
                     vNoSelect
                     type="button"

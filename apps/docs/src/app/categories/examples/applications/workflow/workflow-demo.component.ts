@@ -103,7 +103,9 @@ const KIND_COLOR: Record<StepKind, string> = {
                 [canAccept]="false"></span>
             }
             @if (ctx.selected()) {
-              <v-node-toolbar>
+              <!-- Edges enter a step from above, so the toolbar of a step with an incoming edge sits below it, clear
+                   of the edge and its label. -->
+              <v-node-toolbar [position]="entered.has(ctx.node.id) ? 'bottom' : 'top'">
                 <div vuiToolbar>
                   <button
                     docsButton="plain"
@@ -215,6 +217,8 @@ export class WorkflowDemoComponent {
       data: { start: 'Rejected' },
     },
   ]);
+  /** Steps an edge leads into. */
+  protected readonly entered = new Set(this.edges.map((edge) => edge.target));
 
   /** Application statuses follow the decision; the library only draws them. */
   protected statusOf(id: string): { tone: DocsBadgeTone; text: string } {
