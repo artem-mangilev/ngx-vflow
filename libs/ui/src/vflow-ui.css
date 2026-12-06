@@ -41,6 +41,7 @@
     --vui-background: oklch(0.985 0 0);
     --vui-surface: oklch(1 0 0);
     --vui-surface-muted: oklch(0.5 0.016 285.938 / 0.08);
+    --vui-shade: oklch(0.5 0.016 285.938 / 0.08);
     --vui-foreground: oklch(0.141 0.005 285.823);
     --vui-muted: oklch(0.5 0.016 285.938);
     --vui-line: oklch(0.552 0.016 285.938);
@@ -56,6 +57,8 @@
     --vui-background: oklch(0.141 0.005 285.823);
     --vui-surface: oklch(0.21 0.006 285.885);
     --vui-surface-muted: oklch(0.705 0.015 286.067 / 0.08);
+    /* Translucent and darker in both themes, so layers of it add up: each nested group a step darker. */
+    --vui-shade: oklch(0 0 0 / 0.2);
     --vui-foreground: oklch(0.985 0 0);
     --vui-muted: oklch(0.705 0.015 286.067);
     --vui-line: oklch(0.552 0.016 285.938);
@@ -104,6 +107,7 @@
 @theme inline {
   --color-vui-surface: var(--vui-surface);
   --color-vui-surface-muted: var(--vui-surface-muted);
+  --color-vui-shade: var(--vui-shade);
   --color-vui-foreground: var(--vui-foreground);
   --color-vui-muted: var(--vui-muted);
   --color-vui-line: var(--vui-line);

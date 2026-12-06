@@ -59,7 +59,7 @@ override its roles on `:root` or on an element with `data-vui-theme`, where the 
 An application that switches its dark mode with a class (`.dark`) adds it in its copy of `vflow-ui.css` to the dark
 values and to the block that sets the core tokens.
 
-- theme roles, read by the parts: `--vui-background`, `--vui-surface`, `--vui-surface-muted`, `--vui-foreground`,
+- theme roles, read by the parts: `--vui-background`, `--vui-surface`, `--vui-surface-muted`, `--vui-shade`, `--vui-foreground`,
   `--vui-muted`, `--vui-line`, `--vui-border`, `--vui-accent`, and the handle validity tones `--vui-success`, `--vui-danger`;
 - scales: `--vui-space`, `--vui-radius`;
 - elevation: `--vui-shadow-node`, `--vui-shadow-floating`;

@@ -12,7 +12,8 @@ type utilities.
 | Role                                         | Light / dark                              | Use                                                   |
 | -------------------------------------------- | ----------------------------------------- | ----------------------------------------------------- |
 | `--vui-background`                           | zinc-50 / zinc-950                        | The canvas                                            |
-| `--vui-surface`, `--vui-surface-muted`       | white / zinc-900; a translucent zinc fill | Cards, labels, toolbars; groups and hover             |
+| `--vui-surface`, `--vui-surface-muted`       | white / zinc-900; a translucent zinc fill | Cards, labels, toolbars; hover                        |
+| `--vui-shade`                                | translucent zinc / translucent black      | Groups: each nesting level a step darker              |
 | `--vui-foreground`, `--vui-muted`            | zinc-950 / zinc-50; muted at least 4.5:1  | Text                                                  |
 | `--vui-line`                                 | zinc-500 in both: at least 3:1 on a fill  | Edges, handle rings and the connection in progress    |
 | `--vui-border`                               | zinc-200 / zinc-800                       | Hairlines and background dots                         |

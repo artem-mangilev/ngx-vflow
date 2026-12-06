@@ -85,6 +85,7 @@ export class TokensDemoComponent {
     '--vui-background',
     '--vui-surface',
     '--vui-surface-muted',
+    '--vui-shade',
     '--vui-foreground',
     '--vui-muted',
     '--vui-line',
