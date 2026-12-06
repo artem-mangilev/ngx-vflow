@@ -66,15 +66,15 @@ const KIND_COLOR: Record<StepKind, string> = {
               @let status = statusOf(ctx.node.id);
               <span data-testid="status" [docsBadge]="status.tone">{{ status.text }}</span>
               @if (ctx.node.id === 'review') {
+                <!-- One button that turns into the way back, so the focus stays on it after the decision. -->
                 <button
-                  docsButton="primary"
                   class="ms-auto"
                   vNoDrag
                   vNoSelect
                   type="button"
-                  [disabled]="approved()"
-                  (click)="approved.set(true)">
-                  Approve
+                  [docsButton]="approved() ? 'plain' : 'primary'"
+                  (click)="approved.set(!approved())">
+                  {{ approved() ? 'Reset' : 'Approve' }}
                 </button>
               }
             </footer>

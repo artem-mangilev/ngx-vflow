@@ -14,6 +14,7 @@ import {
   addEdges,
   Connection,
   ConnectionSettings,
+  ConnectStartEvent,
   createEdge,
   createEdges,
   createNode,
@@ -47,10 +48,18 @@ const EXPORT = { width: 1200, height: 780 };
 /**
  * Port color by type is the application's; the library knows nothing about images. Only the idle look is recolored,
  * including the tone of the hover halo, so connection feedback (valid, invalid) keeps the library colors. The
- * utilities are important because they replace colors the port part sets for the same states.
+ * utilities are important because they replace colors the port part sets for the same states. While a connection is
+ * dragged, an idle port that cannot take it fades; one the pointer reaches still shows the refusal in full.
  */
 const TYPED_PORT = `data-[v-handle-state=idle]:[--vui-tone:var(--type)] data-[v-handle-state=idle]:border-(--type)!
-  data-[v-handle-state=idle]:data-[vui-connected]:bg-(--type)!`;
+  data-[v-handle-state=idle]:data-[vui-connected]:bg-(--type)!
+  data-faded:data-[v-handle-state=idle]:opacity-25 transition-[border-color,background-color,box-shadow,opacity]!`;
+
+/** The type colors again, for the legend: a port ring and the stroke of the edge that carries the type. */
+const TYPES: { type: PortType; name: string; color: string; dash: string | null }[] = [
+  { type: 'image', name: 'Image', color: 'var(--color-violet-500)', dash: null },
+  { type: 'number', name: 'Number', color: 'var(--color-green-600)', dash: '3 2' },
+];
 
 const PORT_COLOR: Record<PortType, string> = {
   image: `[--type:var(--color-violet-500)] ${TYPED_PORT}`,
@@ -88,6 +97,8 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
           [background]="background"
           [connection]="connection"
           (connect)="connect($event)"
+          (connectStart)="startConnect($event)"
+          (connectEnd)="dragged.set(null)"
           (deleteRequest)="remove($event)"
           (initialized)="flow().fitView({ maxZoom: 1 })">
           <ng-template let-ctx vNode [vNodeOf]="nodes()">
@@ -200,7 +211,8 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                     position="left"
                     [class]="portColor[port.type]"
                     [handleId]="'in:' + port.id"
-                    [vuiHandleConnected]="connected().has(ctx.node.id + '/in:' + port.id)"></span>
+                    [vuiHandleConnected]="connected().has(ctx.node.id + '/in:' + port.id)"
+                    [attr.data-faded]="faded(ctx.node.id, 'in', port.type) ? '' : null"></span>
                   <span>{{ port.name }}</span>
                   @if (port.id === 'amount') {
                     <!-- A connected number owns the amount: the row names it instead of offering a dead slider. -->
@@ -238,7 +250,8 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                     position="right"
                     [class]="portColor[port.type]"
                     [handleId]="'out:' + port.id"
-                    [vuiHandleConnected]="connected().has(ctx.node.id + '/out:' + port.id)"></span>
+                    [vuiHandleConnected]="connected().has(ctx.node.id + '/out:' + port.id)"
+                    [attr.data-faded]="faded(ctx.node.id, 'out', port.type) ? '' : null"></span>
                 </div>
               }
               @if (data.kind === 'output') {
@@ -259,12 +272,12 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
               }
             </article>
           </ng-template>
-          <!-- A number travels along a dashed edge. -->
+          <!-- A number travels along a dashed edge, and the connection dragged from a number port is dashed too. -->
           <svg:g *vEdge="let ctx">
             <svg:path vuiEdge [attr.stroke-dasharray]="ctx.data()?.type === 'number' ? '4 4' : null" />
           </svg:g>
           <ng-template vConnection>
-            <svg:path vuiConnection stroke-dasharray="4 4" />
+            <svg:path vuiConnection [attr.stroke-dasharray]="dragged()?.type === 'number' ? '4 4' : null" />
           </ng-template>
           <vui-controls vPanel="bottom-left" />
         </vflow>
@@ -279,6 +292,32 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
           <option value="blend">Blend</option>
           <option value="number">Number</option>
         </select>
+        <!-- Port color is the only cue on a port: the legend names it, beside the stroke its edges get. -->
+        <span class="mx-1 h-4 w-px bg-vui-border" aria-hidden="true"></span>
+        <ul class="m-0 flex list-none gap-3 p-0 pe-2 text-xs text-vui-muted" aria-label="Port types">
+          @for (item of types; track item.type) {
+            <li class="flex items-center gap-1.5">
+              <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">
+                <line
+                  x1="0"
+                  y1="4"
+                  x2="14"
+                  y2="4"
+                  stroke="var(--vui-line)"
+                  stroke-width="1.5"
+                  [attr.stroke-dasharray]="item.dash" />
+                <circle
+                  cx="17.5"
+                  cy="4"
+                  r="3.25"
+                  fill="var(--vui-surface)"
+                  stroke-width="1.5"
+                  [attr.stroke]="item.color" />
+              </svg>
+              {{ item.name }}
+            </li>
+          }
+        </ul>
       </div>
     </docs-demo>
   `,
@@ -292,6 +331,7 @@ export class PipelineDemoComponent {
   protected readonly exportSize = EXPORT;
   protected readonly kindColor = KIND_COLOR;
   protected readonly portColor = PORT_COLOR;
+  protected readonly types = TYPES;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private frame = 0;
 
@@ -373,6 +413,9 @@ export class PipelineDemoComponent {
     return pictures;
   });
 
+  /** The port a connection is dragged from, while it is dragged. */
+  protected readonly dragged = signal<{ node: string; side: 'in' | 'out'; type: PortType } | null>(null);
+
   /** Ports of the same type connect, and an edge may not close a cycle: the pictures are evaluated along the edges. */
   protected readonly connection: ConnectionSettings<NodeWithDefaults<LabData>> = {
     validator: ({ source, target }) => {
@@ -386,6 +429,20 @@ export class PipelineDemoComponent {
     inject(DestroyRef).onDestroy(() => {
       if (this.frame) cancelAnimationFrame(this.frame);
     });
+  }
+
+  protected startConnect({ node, handle }: ConnectStartEvent<NodeWithDefaults<LabData>>) {
+    const side = handle.type === 'target' ? 'in' : 'out';
+    const port = this.port(node.data(), side === 'in' ? 'inputs' : 'outputs', handle.id);
+    this.dragged.set(port ? { node: node.id, side, type: port.type } : null);
+  }
+
+  /** Whether a port cannot take the dragged connection: the validator's rules, read before the pointer gets there. */
+  protected faded(node: string, side: 'in' | 'out', type: PortType) {
+    const from = this.dragged();
+    if (!from) return false;
+    if (from.side === side || from.type !== type) return true;
+    return from.side === 'out' ? this.reaches(node, from.node) : this.reaches(from.node, node);
   }
 
   /** An input takes one edge: a new connection replaces the old one. */

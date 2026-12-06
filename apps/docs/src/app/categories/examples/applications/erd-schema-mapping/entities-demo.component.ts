@@ -167,7 +167,8 @@ const FRAME_GAP = 48;
                       vNoDrag
                       placeholder="field_name"
                       [attr.aria-label]="'Name of the new field of ' + ctx.data().title"
-                      [attr.aria-invalid]="draftError()"
+                      [attr.aria-invalid]="!!draftError()"
+                      [attr.aria-describedby]="draftError() ? 'draft-error-' + ctx.node.id : null"
                       [value]="draft()!.name"
                       (input)="editDraft({ name: $any($event.target).value })"
                       (keydown.enter)="commitDraft()"
@@ -184,6 +185,15 @@ const FRAME_GAP = 48;
                       }
                     </select>
                   </div>
+                  @if (draftError(); as error) {
+                    <!-- Read out once when it appears, and again with the name field it describes. -->
+                    <p
+                      class="m-0 px-vui-3 pb-vui-2 text-xs text-vui-danger"
+                      role="alert"
+                      [id]="'draft-error-' + ctx.node.id">
+                      {{ error }}
+                    </p>
+                  }
                 } @else {
                   <!-- A quiet last row of every table; it turns into the draft of a new field. -->
                   <button
@@ -243,8 +253,8 @@ export class EntitiesDemoComponent {
 
   /** The field being added: one table at a time. */
   protected readonly draft = signal<{ entity: string; name: string; type: string } | null>(null);
-  /** The draft name is empty or taken. */
-  protected readonly draftError = signal(false);
+  /** Why the draft cannot be added: its name is empty or taken. */
+  protected readonly draftError = signal<string | null>(null);
   /** The height a frame was created with: its minimum. */
   private readonly frameHeight: Record<string, number> = { relationships: 274, mapping: 242 };
   /** The first measured height of every table, which its frame's growth is counted from. */
@@ -326,7 +336,7 @@ export class EntitiesDemoComponent {
 
   protected startDraft(entity: string) {
     this.draft.set({ entity, name: '', type: 'text' });
-    this.draftError.set(false);
+    this.draftError.set(null);
     afterNextRender(() => this.host.querySelector<HTMLInputElement>('[data-draft] input')?.focus(), {
       injector: this.injector,
     });
@@ -334,7 +344,7 @@ export class EntitiesDemoComponent {
 
   protected editDraft(change: { name?: string; type?: string }) {
     this.draft.update((draft) => draft && { ...draft, ...change });
-    this.draftError.set(false);
+    this.draftError.set(null);
   }
 
   /** Adds the field with an ID made from its name; the new row gets its own ports, ready to connect. */
@@ -344,11 +354,11 @@ export class EntitiesDemoComponent {
     const name = draft.name.trim().replace(/\s+/g, '_');
     const node = this.nodes.find((entity) => entity.id === draft.entity)!;
     const data = node.data();
-    if (data.kind !== 'entity' || !name || data.fields.some((field) => field.name === name)) {
-      this.draftError.set(true);
-      return;
-    }
+    // Names that differ only in case or punctuation make the same ID, and so the same ports: taken as well.
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (data.kind !== 'entity') return;
+    if (!name) return this.draftError.set('Enter a name');
+    if (data.fields.some((field) => field.id === id)) return this.draftError.set('Name already used');
     node.data.set({ ...data, fields: [...data.fields, { id, name, type: draft.type, key: '' }] });
     this.draft.set(null);
     // A long table scrolls to its new last row.
@@ -363,7 +373,7 @@ export class EntitiesDemoComponent {
 
   protected cancelDraft() {
     this.draft.set(null);
-    this.draftError.set(false);
+    this.draftError.set(null);
   }
 
   /** Delete removes the selected connections; tables and frames stay. */

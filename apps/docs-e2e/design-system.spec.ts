@@ -78,7 +78,6 @@ test.describe('workflow', () => {
     await page.keyboard.press('Enter');
 
     await expect(status('review')).toHaveText('Approved');
-    await expect(approve).toBeDisabled();
     await expect(status('paid')).toHaveText('Scheduled');
     await expect(status('fix')).toHaveText('Not needed');
     await expect(taken).toHaveCount(2);
@@ -87,6 +86,14 @@ test.describe('workflow', () => {
     await expect(skipped).toHaveCSS('stroke-dasharray', '4px, 4px');
     await expect(skipped).toHaveCSS('opacity', '0.45');
     await expect(demo.locator('[data-label="Rejected"]')).toHaveAttribute('data-state', 'skipped');
+
+    // The decision can be taken back: the button becomes Reset and keeps the focus.
+    const reset = demo.getByRole('button', { name: 'Reset', exact: true });
+    await expect(reset).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(status('review')).toHaveText('Waiting');
+    await expect(status('fix')).toHaveText('Missing PO');
+    await expect(approve).toBeFocused();
   });
 
   test('a selected edge takes the selection color over its process state', async ({ page }) => {
@@ -281,12 +288,26 @@ test.describe('image lab', () => {
 
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
+    // While a number is dragged, the image ports fade and the number inputs stay; the connection is dashed like a
+    // number edge.
+    await page.mouse.move(from.x + 40, from.y + 40, { steps: 4 });
+    await expect(blendB).toHaveCSS('opacity', '0.25');
+    await expect(demo.locator('[data-stage="blur"] [data-port="amount"] [data-v-handle]')).toHaveCSS('opacity', '1');
+    await expect(demo.locator('path[vuiConnection]')).toHaveAttribute('stroke-dasharray', '4 4');
+    // The port the pointer reaches shows the refusal in full.
     await page.mouse.move(to.x, to.y, { steps: 12 });
     await expect(blendB).toHaveAttribute('data-v-handle-state', 'invalid');
+    await expect(blendB).toHaveCSS('opacity', '1');
     await page.mouse.up();
 
     await expect(blendB).toHaveAttribute('data-v-handle-state', 'idle');
     await expect(demo.locator('[data-v-edge]')).toHaveCount(6);
+    await expect(demo.locator('[data-faded]')).toHaveCount(0);
+  });
+
+  test('the palette names the port types', async ({ page }) => {
+    const legend = page.locator('app-ui-pipeline-demo').getByRole('list', { name: 'Port types' });
+    await expect(legend.getByRole('listitem')).toHaveText(['Image', 'Number']);
   });
 
   test('an input takes one edge: wiring the photo into B replaces the texture branch', async ({ page }) => {
@@ -688,11 +709,19 @@ test.describe('ERD', () => {
     const name = order.getByLabel('Name of the new field of Order', { exact: true });
 
     await order.getByRole('button', { name: 'Add a field to Order', exact: true }).click();
-    await name.fill('total');
+    // A name that differs only in case would get the ID, and so the ports, of the existing field.
+    await name.fill('Total');
     await name.press('Enter');
 
     await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveAccessibleDescription('Name already used');
     await expect(order.locator('[vuiRow][data-field]')).toHaveCount(3);
+
+    // Typing clears the error; an empty name has its own.
+    await name.fill('');
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+    await name.press('Enter');
+    await expect(name).toHaveAccessibleDescription('Enter a name');
   });
 
   test('Escape drops the draft of a new field', async ({ page }) => {
