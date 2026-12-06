@@ -61,6 +61,10 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
   data-[v-handle-clipped]:pointer-events-none data-[v-handle-clipped]:size-1
   forced-colors:opacity-100!`;
 
+const FRAME_WIDTH = 728;
+/** Between the two frames: enough to read them as two groups, no more. */
+const FRAME_GAP = 48;
+
 @Component({
   selector: 'app-ui-entities-demo',
   providers: [provideVflow(withSceneSettings())],
@@ -69,10 +73,10 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
   host: { class: 'block' },
   template: `
     <docs-demo framed role="region" aria-label="Entity relationships and field mapping demo">
-      <!-- Tall enough for the two frames to fit at nearly their real size. -->
-      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.93 of its width)
-           plus a band above and below it for the viewport controls. -->
-      <div class="h-175 max-sm:h-[calc((100vw-4rem)*0.93+9rem)]">
+      <!-- Tall enough for the two frames to fit at nearly their real size with a band under them for the viewport
+           controls. On a phone the frame is as tall as the scene there (0.76 of its width) plus that band above and
+           below. -->
+      <div class="h-170 max-sm:h-[calc((100vw-4rem)*0.76+9rem)]">
         <vflow
           [nodes]="nodes"
           [edges]="edges()"
@@ -240,12 +244,17 @@ export class EntitiesDemoComponent {
   /** The draft name is empty or taken. */
   protected readonly draftError = signal(false);
   /** The height a frame was created with: its minimum. */
-  private readonly frameHeight: Record<string, number> = { relationships: 266, mapping: 234 };
+  private readonly frameHeight: Record<string, number> = { relationships: 274, mapping: 242 };
   /** The first measured height of every table, which its frame's growth is counted from. */
   private readonly tableHeight: Record<string, number> = {};
   protected readonly nodes = createNodes([
     frame('relationships', { x: 0, y: 0 }, 'Relationships', this.frameHeight['relationships']),
-    frame('mapping', { x: 0, y: 446 }, 'Field mapping', this.frameHeight['mapping']),
+    frame(
+      'mapping',
+      { x: 0, y: this.frameHeight['relationships'] + FRAME_GAP },
+      'Field mapping',
+      this.frameHeight['mapping'],
+    ),
     entity('customer', 'relationships', { x: 24, y: 56 }, 'Customer', 'table', [
       ['id', 'id', 'uuid', 'PK'],
       ['email', 'email', 'text'],
@@ -395,6 +404,13 @@ export class EntitiesDemoComponent {
           if (frame.height!() !== height) frame.height!.set(height);
         });
       }
+      // Field mapping keeps its distance under Relationships as Relationships grows, unless it was moved aside.
+      untracked(() => {
+        const [above, below] = ['relationships', 'mapping'].map((id) => this.nodes.find((node) => node.id === id)!);
+        const top = above.point().y + above.height!() + FRAME_GAP;
+        const under = Math.abs(below.point().x - above.point().x) < FRAME_WIDTH;
+        if (under && below.point().y < top) below.point.set({ ...below.point(), y: top });
+      });
     });
   }
 
@@ -408,7 +424,7 @@ export class EntitiesDemoComponent {
 }
 
 function frame(id: string, point: { x: number; y: number }, title: string, height: number): StaticNode<FrameData> {
-  return { id, point, width: 728, height, ariaLabel: title, data: { kind: 'frame', title } };
+  return { id, point, width: FRAME_WIDTH, height, ariaLabel: title, data: { kind: 'frame', title } };
 }
 
 function entity(

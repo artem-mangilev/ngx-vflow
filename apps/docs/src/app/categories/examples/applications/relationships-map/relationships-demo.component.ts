@@ -54,10 +54,9 @@ const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
   host: { class: 'block' },
   template: `
     <docs-demo framed role="region" aria-label="Relationships and metrics map demo">
-      <!-- The scene fits by its width; the height leaves a band below the metric for the viewport controls. -->
-      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.65 of its width)
-           plus a band above and below it for the viewport controls. -->
-      <div class="h-145 max-sm:h-[calc((100vw-4rem)*0.65+9rem)]">
+      <!-- The scene fits by its width; the height leaves a band below the metric for the viewport controls. On a
+           phone the frame is as tall as the scene there (0.9 of its width) plus that band above and below. -->
+      <div class="h-190 max-sm:h-[calc((100vw-4rem)*0.9+9rem)]">
         <vflow
           [nodes]="nodes"
           [edges]="edges()"
@@ -93,18 +92,21 @@ export class RelationshipsDemoComponent implements TeamBoard {
   protected readonly background = SCENE_BACKGROUND;
   /** Every kind of node is its own component; the demo tells them apart by `component`, not by data. */
   protected readonly nodes = createNodes([
-    team('platform', { x: 0, y: 0 }, 606, 510, 'Platform'),
-    // A team inside a team: its point is relative to Platform, and it stays inside it like any child.
-    team('infra', { x: 16, y: 260 }, 574, 234, 'Infra', 'platform'),
-    team('growth', { x: 726, y: 0 }, 400, 510, 'Growth'),
+    // Platform has room for one more person beside Ana; its bottom inset keeps the metric link clear of Infra.
+    team('platform', { x: 0, y: 0 }, 532, 558, 'Platform'),
+    // A team inside a team: its point is relative to Platform, and it stays inside it like any child. Two people fill
+    // it, with room between them for the label of their relation.
+    team('infra', { x: 16, y: 284 }, 500, 234, 'Infra', 'platform'),
+    // One column, two people: full. The gap to Platform fits the label of the edge between the teams.
+    team('growth', { x: 692, y: 0 }, 202, 558, 'Growth'),
     person('ana', { x: 16, y: 52 }, 'platform', 'Ana Lima', 'Lead', 'AL', '#2563eb', 14),
     person('ben', { x: 16, y: 52 }, 'infra', 'Ben Osei', 'Engineer', 'BO', '#047857', 9),
-    person('eli', { x: 388, y: 52 }, 'infra', 'Eli Park', 'SRE', 'EP', '#4d7c0f', 5),
+    person('eli', { x: 314, y: 52 }, 'infra', 'Eli Park', 'SRE', 'EP', '#4d7c0f', 5),
     person('chi', { x: 16, y: 52 }, 'growth', 'Chi Nguyen', 'Engineer', 'CN', '#c2410c', 6),
-    person('dea', { x: 214, y: 280 }, 'growth', 'Dea Rossi', 'Analyst', 'DR', '#7e22ce', 11),
+    person('dea', { x: 16, y: 280 }, 'growth', 'Dea Rossi', 'Analyst', 'DR', '#7e22ce', 11),
     {
       id: 'deploys',
-      point: { x: 0, y: 560 },
+      point: { x: 0, y: 606 },
       ariaLabel: 'Deploys per week metric',
       component: MetricNodeComponent,
       data: {
@@ -116,7 +118,7 @@ export class RelationshipsDemoComponent implements TeamBoard {
     },
     {
       id: 'note',
-      point: { x: 576, y: 560 },
+      point: { x: 692, y: 606 },
       ariaLabel: 'Note',
       component: NoteNodeComponent,
       data: { text: 'Q3 focus: fewer handoffs between the two teams.' },

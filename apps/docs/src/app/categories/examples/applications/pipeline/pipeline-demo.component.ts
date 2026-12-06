@@ -78,11 +78,10 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
   host: { class: 'block' },
   template: `
     <docs-demo framed role="region" aria-label="Image lab demo">
-      <!-- Tall enough for the scene to fit by its width on every docs layout (the flow is at most 959px wide), which
-           leaves the palette and the viewport controls a free band above and below the nodes. -->
-      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.66 of its width)
-           plus a band above and below it for the viewport controls. -->
-      <div class="h-175 max-sm:h-[calc((100vw-4rem)*0.66+9rem)]">
+      <!-- Tall enough for the scene to fit by its width on every docs layout, which leaves the palette and the
+           viewport controls a free band above and below the nodes. On a phone the frame is as tall as the scene there
+           (0.9 of its width) plus those bands. -->
+      <div class="h-190 max-sm:h-[calc((100vw-4rem)*0.9+9rem)]">
         <vflow
           [nodes]="nodes()"
           [edges]="edges()"
@@ -97,7 +96,7 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
             <article
               vuiNode
               class="text-[13px]"
-              [class]="data.kind === 'output' ? 'w-80' : 'w-55'"
+              [class]="data.kind === 'output' ? 'w-60' : 'w-45'"
               [attr.data-stage]="ctx.node.id">
               <header vuiNodeHeader>
                 <span docsNodeIcon tile [class]="kindColor[data.kind]"><app-demo-icon [name]="icon(data)" /></span>
@@ -153,7 +152,7 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                     class="grid aspect-20/13 place-items-center overflow-hidden rounded-vui-control bg-vui-surface-muted"
                     [attr.data-preview]="ctx.node.id">
                     @if (pictures().get(ctx.node.id); as picture) {
-                      <app-picture [picture]="picture" [width]="data.kind === 'output' ? 296 : 196" />
+                      <app-picture [picture]="picture" [width]="data.kind === 'output' ? 216 : 156" />
                     } @else {
                       <span vuiMeta>Connect an image</span>
                     }
@@ -194,7 +193,7 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                 }
               </div>
               @for (port of ports(data).inputs; track port.id) {
-                <div vuiRow [attr.data-port]="port.id">
+                <div vuiRow [class]="port.id === 'amount' ? 'gap-1!' : ''" [attr.data-port]="port.id">
                   <span
                     vuiHandle
                     handleType="target"
@@ -206,7 +205,9 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
                   @if (port.id === 'amount') {
                     <!-- A connected number owns the amount: the row names it instead of offering a dead slider. -->
                     @if (amountSource(ctx.node.id); as source) {
-                      <span vuiMeta class="flex-1 text-end" data-testid="linked">from {{ source }}</span>
+                      <span vuiMeta class="flex-1 text-end whitespace-nowrap" data-testid="linked"
+                        >from {{ source }}</span
+                      >
                     } @else {
                       <input
                         docsRange
@@ -296,13 +297,14 @@ export class PipelineDemoComponent {
 
   protected readonly nodes = signal(
     createNodes<LabData>([
-      lab('wave', { x: 0, y: 0 }, { kind: 'number', value: 0.25, playing: false }),
-      lab('photo', { x: 0, y: 170 }, source('Photo', 'sunset')),
-      lab('texture', { x: 0, y: 520 }, source('Texture', 'bokeh')),
-      lab('hue', { x: 300, y: 120 }, { kind: 'filter', fn: 'hue', amount: 0.25 }),
-      lab('blur', { x: 300, y: 500 }, { kind: 'filter', fn: 'blur', amount: 0.3 }),
-      lab('blend', { x: 600, y: 300 }, { kind: 'blend', mode: 'screen' }),
-      lab('output', { x: 900, y: 250 }, { kind: 'output' }),
+      // Four columns 232 apart; every input sits level with the output that feeds it, so the image edges run straight.
+      lab('photo', { x: 0, y: 0 }, source('Photo', 'sunset')),
+      lab('wave', { x: 0, y: 305 }, { kind: 'number', value: 0.25, playing: false }),
+      lab('texture', { x: 0, y: 506 }, source('Texture', 'bokeh')),
+      lab('hue', { x: 232, y: 54 }, { kind: 'filter', fn: 'hue', amount: 0.25 }),
+      lab('blur', { x: 232, y: 560 }, { kind: 'filter', fn: 'blur', amount: 0.3 }),
+      lab('blend', { x: 464, y: 309 }, { kind: 'blend', mode: 'screen' }),
+      lab('output', { x: 696, y: 392 }, { kind: 'output' }),
     ]),
   );
   protected readonly edges = signal<Edge[]>(

@@ -255,7 +255,7 @@ test.describe('image lab', () => {
 
     await node.getByLabel('Blur amount', { exact: true }).fill('0.8');
 
-    await expect.poll(() => filterOf(demo, 'blur')).toBe('blur(7.8px)');
+    await expect.poll(() => filterOf(demo, 'blur')).toBe('blur(6.2px)');
     expect(await node.boundingBox()).toEqual(start);
   });
 
@@ -351,10 +351,18 @@ test.describe('relationships map', () => {
     );
   }
 
-  /** Moves Dea from Growth into Infra, which fills Infra. */
-  async function moveDeaToInfra(page: Page, demo: Locator) {
-    await drag(page, person(demo, 'Dea Rossi').locator('header'), team(demo, 'infra'), 15);
-    await expect(members(demo, 'infra')).toHaveText('3 people');
+  /** Moves Dea from Growth into Platform, beside Ana: the one free spot there. */
+  async function moveDeaToPlatform(page: Page, demo: Locator) {
+    const platform = (await team(demo, 'platform').boundingBox())!;
+    const ana = (await person(demo, 'Ana Lima').boundingBox())!;
+    // Right of Ana, above Infra.
+    await drag(
+      page,
+      person(demo, 'Dea Rossi').locator('header'),
+      { x: platform.x + platform.width - 40, y: ana.y + 20 },
+      15,
+    );
+    await expect(members(demo, 'platform')).toHaveText('4 people');
   }
 
   test('floating edges meet teams on their facing sides and mutual relations have no arrowhead', async ({ page }) => {
@@ -395,15 +403,18 @@ test.describe('relationships map', () => {
     await expect(members(demo, 'infra')).toHaveText('2 people');
     await expect(members(demo, 'growth')).toHaveText('2 people');
 
-    await moveDeaToInfra(page, demo);
+    await moveDeaToPlatform(page, demo);
 
-    await expect(members(demo, 'platform')).toHaveText('4 people');
+    await expect(members(demo, 'infra')).toHaveText('2 people');
     await expect(members(demo, 'growth')).toHaveText('1 person');
-    await expect.poll(() => overflow(demo, 'Dea Rossi', 'infra')).toBeLessThanOrEqual(0.5);
-    // Between Ben and Eli, over neither.
+    await expect.poll(() => overflow(demo, 'Dea Rossi', 'platform')).toBeLessThanOrEqual(0.5);
+    // Beside Ana, over neither Ana nor Infra.
     const dea = (await person(demo, 'Dea Rossi').boundingBox())!;
-    for (const name of ['Ben Osei', 'Eli Park']) {
-      const other = (await person(demo, name).boundingBox())!;
+    for (const [name, locator] of [
+      ['Ana Lima', person(demo, 'Ana Lima')],
+      ['Infra', team(demo, 'infra')],
+    ] as const) {
+      const other = (await locator.boundingBox())!;
       const overlaps =
         dea.x < other.x + other.width &&
         other.x < dea.x + dea.width &&
@@ -415,7 +426,7 @@ test.describe('relationships map', () => {
 
   test('a team without room shows it during the drag and refuses the drop', async ({ page }) => {
     const demo = page.locator('app-ui-relationships-demo');
-    await moveDeaToInfra(page, demo);
+    // Infra is full with Ben and Eli.
     const chi = person(demo, 'Chi Nguyen');
     const before = (await chi.boundingBox())!;
     const from = await center(chi.locator('header'));
@@ -428,8 +439,8 @@ test.describe('relationships map', () => {
     await page.mouse.up();
 
     // The person returns where they were.
-    await expect(members(demo, 'growth')).toHaveText('1 person');
-    await expect(members(demo, 'infra')).toHaveText('3 people');
+    await expect(members(demo, 'growth')).toHaveText('2 people');
+    await expect(members(demo, 'infra')).toHaveText('2 people');
     await expect.poll(async () => (await chi.boundingBox())!.x).toBeCloseTo(before.x, 0);
   });
 
@@ -456,7 +467,7 @@ test.describe('relationships map', () => {
 
   test('Delete removes a selected connection', async ({ page }) => {
     const demo = page.locator('app-ui-relationships-demo');
-    const point = await pathPoint(edgePath(demo, 'ben-eli'), 0.25);
+    const point = await pathPoint(edgePath(demo, 'ben-eli'), 0.1);
 
     await page.mouse.click(point.x, point.y);
     await expect(demo.locator('[data-v-edge="ben-eli"]')).toHaveAttribute('data-v-selected', '');
@@ -468,7 +479,7 @@ test.describe('relationships map', () => {
   test('a selected team resizes and cannot shrink past its members', async ({ page }) => {
     const demo = page.locator('app-ui-relationships-demo');
     // Growth keeps one member, which leaves it room to shrink.
-    await moveDeaToInfra(page, demo);
+    await moveDeaToPlatform(page, demo);
     await team(demo, 'growth').locator('header').click();
     const handle = demo.locator('[data-v-resize-control=handle][data-v-resize-control-position=bottom-right]');
     await expect(handle).toHaveCount(1);
@@ -476,7 +487,8 @@ test.describe('relationships map', () => {
 
     await drag(page, handle, { x: before.x + 20, y: before.y + 20 }, 15);
 
-    await expect.poll(async () => (await team(demo, 'growth').boundingBox())!.width).toBeLessThan(before.width - 20);
+    // One column is as narrow as a card: Growth shrinks in height.
+    await expect.poll(async () => (await team(demo, 'growth').boundingBox())!.height).toBeLessThan(before.height - 20);
     expect(await overflow(demo, 'Chi Nguyen', 'growth')).toBeLessThanOrEqual(0.5);
   });
 });
