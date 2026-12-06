@@ -8,15 +8,15 @@ Play the Number node to drive the hue with a wave.
 
 {{ NgDocActions.demo("PipelineDemoComponent", { container: false }) }}
 
-```typescript file="./pipeline-demo.component.ts"
+```typescript group="pipeline" name="pipeline-demo.component.ts" file="./pipeline-demo.component.ts"
 
 ```
 
-```typescript file="./image-lab.ts"
+```typescript group="pipeline" name="image-lab.ts" file="./image-lab.ts"
 
 ```
 
-```typescript file="./picture.component.ts"
+```typescript group="pipeline" name="picture.component.ts" file="./picture.component.ts"
 
 ```
 

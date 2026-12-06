@@ -33,7 +33,7 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <docs-demo framed role="region" aria-label="Scroll and collapse experiment">
+    <docs-demo framed role="region" aria-label="Scroll and collapse demo">
       <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.57 of its width)
            plus a band above and below it for the viewport controls. -->
       <div class="h-105 max-sm:h-[calc((100vw-4rem)*0.57+9rem)]">

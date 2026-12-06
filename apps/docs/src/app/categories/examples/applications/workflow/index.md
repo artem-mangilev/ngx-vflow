@@ -1,7 +1,7 @@
 Cards, headers, footers, status badges, edge labels and a node toolbar all use consumer DOM. Approve is an
 ordinary native button inside a node: the decision updates the statuses and shows on the graph, where the approved
-branch is taken and the other one is ruled out. This recipe displays application state and does not execute a
-workflow.
+branch is taken and the other one is ruled out; Reset takes the decision back. This recipe displays application state
+and does not execute a workflow.
 
 {{ NgDocActions.demo("WorkflowDemoComponent", { container: false }) }}
 
