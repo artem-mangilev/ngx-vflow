@@ -233,7 +233,7 @@ A neutral page, a neutral canvas, and two small families of blue that never mix:
 - **Title** (700, 34px/42px, -0.025em): the h1 of a docs page.
 - **Section** (600, 26px/34px, -0.015em): the h2 of a docs page.
 - **Body** (400, 16px/26px): article text. On the landing 1.0625rem (17px)/1.6 in Quiet Graphite.
-- **Lead** (400, 1.15rem/1.5, at most 26rem wide, Quiet Graphite): the paragraph under a Display heading, in the hero and in the closing section.
+- **Lead** (400, 1.15rem/1.5, at most 26rem wide, Quiet Graphite): the paragraph under a Display heading, in the hero and in the closing section. In the hero its first word, the name vflow, is 600 in Heading Ink: the one place the page says what the product is called in text.
 - **Secondary** (0.95rem; 600 for buttons and package names, 400/1.5 for descriptions): everything on the landing between body and caption: buttons, the install command, package and showcase descriptions, stat labels, footer links. The landing has no other size between Caption and Body.
 - **Label** (500, 14px/20px): section tabs and sidebar items (600 when active).
 - **Stat** (700, `clamp(1.75rem, 3vw, 2.25rem)`, tabular figures): the numbers band.
