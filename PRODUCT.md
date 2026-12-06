@@ -14,7 +14,7 @@ Developers comparing Angular flow libraries reach the same site, but the design 
 
 ## Product Purpose
 
-vflow (npm package `ngx-vflow`) is an Angular library for building node-based editors and interactive diagrams. It gives an Angular app a canvas with nodes, edges and handles plus the editing behaviour such an editor needs, so a team writes its domain nodes instead of the graph engine. Success is a developer getting a working editor from a short template and then shaping every node to their own product without fighting the library.
+vflow is a set of Angular libraries for building node-based editors and interactive diagrams: the core, npm package `ngx-vflow`, and the `@vflow/*` packages around it. The core gives an Angular app a canvas with nodes, edges and handles plus the editing behaviour such an editor needs, so a team writes its domain nodes instead of the graph engine. Success is a developer getting a working editor from a short template and then shaping every node to their own product without fighting the library.
 
 ## Positioning
 
