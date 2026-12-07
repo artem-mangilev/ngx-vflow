@@ -49,7 +49,7 @@ import { NodeMeasureDirective } from '../../directives/node-measure.directive';
   host: {
     '[attr.data-v-node]': 'model().rawNode.id',
     // Also while the selection box covers it: the box shows what a release will select.
-    '[attr.data-v-selected]': "model().selected() || model().preselected() ? '' : null",
+    '[attr.data-v-selected]': 'selectedAttr()',
     '(focusin)': 'model().focused.set(true)',
     '(focusout)': 'model().focused.set(false)',
     // Clicks from the presentation bubble here; a drag or a resize suppresses the click that follows it.
@@ -71,6 +71,10 @@ export class NodeComponent implements OnInit, OnDestroy {
   protected readonly connectionActive = this.connection.active;
 
   public model = input.required<NodeModel>();
+
+  // One read of `model` per host binding: reading it again after another signal costs a walk of every producer of the
+  // graph list's consumer, O(n²) over a first render.
+  protected readonly selectedAttr = computed(() => (this.model().selected() || this.model().preselected() ? '' : null));
 
   /**
    * An explicit size goes to the `[vResizable]` element when one exists, so its CSS min/max, padding and border

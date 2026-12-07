@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   EmbeddedViewRef,
+  computed,
   effect,
   Injector,
   Renderer2,
@@ -53,7 +54,7 @@ function leadingGroup(view: EmbeddedViewRef<unknown>): Element | null {
   host: {
     '[attr.data-v-edge]': 'model().edge.id',
     // Also while the selection box covers it: the box shows what a release will select.
-    '[attr.data-v-selected]': "model().selected() || model().preselected() ? '' : null",
+    '[attr.data-v-selected]': 'selectedAttr()',
     '(focusin)': 'model().focused.set(true)',
     '(focusout)': 'model().focused.set(false)',
     // Clicks from the interaction stroke and from presentation elements bubble here.
@@ -75,6 +76,10 @@ export class EdgeComponent {
   private connection = inject(ConnectionService);
 
   public model = input.required<EdgeModel>();
+
+  // One read of `model` per host binding: reading it again after another signal costs a walk of every producer of the
+  // graph list's consumer, O(n²) over a first render.
+  protected readonly selectedAttr = computed(() => (this.model().selected() || this.model().preselected() ? '' : null));
 
   public edgeTemplate = input<TemplateRef<EdgeContext>>();
 
