@@ -16,7 +16,7 @@ export function ensureNgxVflow(tree: Tree): GeneratorCallback | undefined {
   if (Number(majorOf(existing) ?? Infinity) < Number(majorOf(cli))) {
     throw new Error(
       `The vflow UI parts need ngx-vflow ${majorOf(cli)}, and this workspace has ngx-vflow ${existing}. ` +
-        'Update ngx-vflow first; see the migration guide at https://www.ngx-vflow.org.',
+        'Update ngx-vflow first; see the migration guide at https://www.ngx-vflow.org/docs/getting-started/migration.',
     );
   }
   return undefined;
