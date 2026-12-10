@@ -127,3 +127,54 @@ test('clicks a node although the pointer moves during the press, and the node ke
   await expect(node).toHaveAttribute('data-v-selected', '');
   expect(await node.boundingBox()).toEqual(before);
 });
+
+test('reconnects the end of an edge to a handle of another node', async ({ page }) => {
+  await page.goto('/docs/handles/connections');
+  const flow = page.locator('vflow').filter({ has: page.locator('[data-v-node="orders"]') });
+  await flow.scrollIntoViewIfNeeded();
+  const edge = flow.locator('[data-v-edge]:not([data-v-edge="returns-support"])');
+  const support = flow.locator('[data-v-node="support"] [data-v-handle-type="target"]');
+  // Both ends of Orders → Billing can be dragged. The end of the line is grabbed just before its tip: the tip itself
+  // lies on the rim of the port of Billing, which takes the press and starts a new connection.
+  const end = await pathPoint(flow.locator('[data-v-edge="orders-billing"] [data-v-interactive-edge]'), 0.97);
+
+  await drag(page, end, support, 10);
+
+  await expect(flow.locator('[data-v-edge]')).toHaveCount(2);
+  await expect(async () => {
+    const tip = await pathPoint(edge.locator('[data-v-interactive-edge]'), 1);
+    const handle = await center(support);
+    expect(Math.hypot(tip.x - handle.x, tip.y - handle.y)).toBeLessThan(8);
+  }).toPass();
+});
+
+test.describe('multi-selection', () => {
+  // Mod is Meta on a Mac and Control elsewhere, read from the user agent; Chromium on a Mac turns Control+click into a
+  // context click. The browser claims the platform it runs on, so `ControlOrMeta` is the key the library expects.
+  test.use({
+    userAgent:
+      process.platform === 'darwin'
+        ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+        : undefined,
+  });
+
+  test('a click with the multi-selection key adds a node to the selection, a plain click replaces it', async ({
+    page,
+  }) => {
+    await page.goto('/docs/interactions/selection');
+    const flow = page.locator('vflow').filter({ has: page.locator('[data-v-node="published"]') });
+    await flow.scrollIntoViewIfNeeded();
+    const node = (id: string) => flow.locator(`[data-v-node="${id}"]`);
+    const selected = flow.locator('[data-v-node][data-v-selected]');
+
+    await node('draft').click();
+    await node('review').click({ modifiers: ['ControlOrMeta'] });
+    await expect(selected).toHaveCount(2);
+    await expect(node('draft')).toHaveAttribute('data-v-selected', '');
+    await expect(node('review')).toHaveAttribute('data-v-selected', '');
+
+    await node('published').click();
+    await expect(selected).toHaveCount(1);
+    await expect(node('published')).toHaveAttribute('data-v-selected', '');
+  });
+});
