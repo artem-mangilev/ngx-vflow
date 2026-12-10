@@ -1,116 +1,117 @@
-> Draft. Lines marked TODO are still open.
+<style>
+  .post-author { display: flex; align-items: center; gap: 12px; margin: 16px 0 24px; }
+  .post-author img { width: 40px; height: 40px; border-radius: 50%; }
+  .post-author-name { display: block; font-weight: 600; color: var(--ng-doc-heading-color); }
+  .post-author time { display: block; font-size: 0.875em; color: var(--ng-doc-text-muted); }
+</style>
 
-vflow 3.0 is out. It is no longer one library but three layers: a headless core, a UI kit and extensions. Nodes are
-plain HTML now instead of HTML wrapped in SVG `foreignObject`, so a node can hold any CSS and any component, in every
-browser. The core has no dependencies beyond Angular and rxjs, pan and zoom on large graphs are orders of magnitude
-faster, and the whole flow can be used from the keyboard.
+<div class="post-author">
+  <img src="https://github.com/artem-mangilev.png?size=80" alt="" width="40" height="40" />
+  <div>
+    <span class="post-author-name">Artem Mangilev</span>
+    <time datetime="2026-12-10">December 10, 2026</time>
+  </div>
+</div>
 
-3.0 needs Angular 20 or later. The [migration guide](/docs/getting-started/migration) lists every breaking change.
+3.0 started small: I wanted to fix a few old bugs in Safari. But the more I dug, the more things I found that just
+didn't feel right anymore. In the end I rewrote almost the whole library, and even added a few new ones.
 
-## Why a major release
+## A brand new renderer
 
-In 2.x the whole flow was one SVG element, and every HTML node lived inside a `foreignObject`. Browsers treat
-`foreignObject` as a corner case, and most of the bugs reported against vflow came from there: nodes drawn in the
-wrong place in Safari, a rendering glitch in Chrome patched with a magic number, and a wrapper that had to be resized by
-hand whenever the content of a node changed.
+In 2.x the whole flow was one big SVG, and every node was HTML put inside it with `foreignObject`. It was handy:
+nodes and edges lived in the same coordinates, and one transform moved and zoomed everything.
 
-3.0 drops it. Nodes, edge labels and toolbars are ordinary HTML in a layer that the viewport moves with a CSS
-transform; SVG is left only for what it is good at, the edges and the connection line. What works on a page now works
-inside a node, with no list of exceptions per browser.
+But Safari never liked it. Use positioning, a transform or an animation inside a node, and Safari would draw it in the
+wrong place. Some of you even kept a simpler version of your nodes just for Safari.
 
-Fixing this meant touching every part of the library, so we took the chance to fix the rest of its foundations at
-the same time. That is what the rest of this post is about.
+In 3.0 `foreignObject` is gone. Nodes are plain HTML now, and SVG is used only where it makes sense: for edges, the
+connection line, the background and the minimap. If something works on a regular page, it now works inside a node
+too. In every browser.
 
-## Headless core, UI kit, extensions
+## Zero dependencies
 
-vflow 3.0 is a set of packages with one core:
+vflow used d3 for pan, zoom and drag from the very beginning. Over time it started to get in the way. `d3-zoom` alone
+brings eight more d3 packages with it. And d3 handles mouse and touch in its own way, so it was hard to make it play
+nice with nodes, handles and resizing.
 
-- **Headless core**, `ngx-vflow`. The graph, the viewport, gestures, connections, selection and accessibility. It
-  draws nothing: every node and edge is your template or your component. It also no longer breaks when loaded in
-  Node.js, so an application with server rendering or prerendering builds and runs. Rendering a flow on the server is
-  not there yet.
-- **UI kit**, [`@vflow/ui`](/packages/ui/overview). Ready nodes, ports, edges and canvas controls for when you do not
-  want to draw your own. In the way of shadcn/ui, [`@vflow/cli`](/packages/cli) copies them into your app, and from
-  then on the code is yours to change.
-- **Extensions**. [`@vflow/layout`](/packages/layout) arranges a graph with dagre, ELK, d3-force or d3-hierarchy,
-  [`@vflow/routing`](/packages/routing) draws edges around nodes, and [`@vflow/auto-size`](/packages/auto-size) grows
-  groups around their children. They are built on the public API of the core, and you install only the ones you need.
+So I replaced it with my own gestures built on Pointer Events. Pan, zoom, pinch, drag, connect and resize now all work
+the same way, with a mouse, a finger or a pen. Try zooming with the wheel and see how smooth it is. And the core now
+needs nothing but Angular and rxjs.
 
-The split keeps the core small and stable, and lets everything around it move at its own pace.
+## A truly headless core
 
-## Dependency-free
+As I said, vflow is now a family of libraries. `ngx-vflow` is still the core, but it doesn't draw default nodes and
+edges anymore. Every node and edge is your own template or component. Sounds like more work? Not really, because...
 
-2.x needed `d3-zoom`, `d3-drag` and `d3-selection` with their types to pan, zoom and drag. 3.0 needs nothing beyond
-Angular and rxjs.
+## vflow now has its own Tailwind-based UI kit
 
-The reason was not only the install size. d3 listened to mouse and touch events separately from the rest of the
-library, and it owned the DOM it listened on, so gestures could not easily cooperate with nodes, handles and resize
-controls. 3.0 has one gesture layer on Pointer Events for everything: panning, zooming, pinching, dragging nodes,
-connecting and resizing. Touch and pen now work everywhere, connections included, and parts of a node can opt out of
-gestures with attributes such as `vNoDrag` and `vNoPan`.
+Yes, vflow now has its own [UI kit](/packages/ui/overview), so you get a nice-looking flow right away. I know what
+you're thinking: "Nice is a matter of taste, and I don't want to fight someone else's styles." You won't have to.
+[`@vflow/cli`](/packages/cli) copies the kit right into your project. The code is yours, so change whatever you want
+once the defaults stop working for you. You'll need Tailwind CSS v4 for it.
 
-## It is faster
+## Official extensions
 
-We compared 2.7 and 3.0 on the same graph of HTML nodes, without virtualization, in production builds (medians of
-five runs, headless Chromium on an M1 Pro):
+Some things are great to have in a flow, but they're too big for the core or need extra dependencies. That's what
+extensions are for. Here's what you can use today, and there's more to come:
 
-|                                          | 2.7     | 3.0     |
-| ---------------------------------------- | ------- | ------- |
-| Panning 5000 nodes, script time          | 62 s    | 56 ms   |
-| Panning 5000 nodes, frames over 50 ms    | 121     | 0       |
-| Panning 10000 nodes, script time         | 73 s    | 49 ms   |
-| Zooming out over 5000 nodes, script time | 21 s    | 0.2 s   |
-| App bundle, gzip                         | 90.5 KB | 82.8 KB |
-
-Most of the gain comes from keeping the work of a frame proportional to what is on screen, not to the size of the
-graph.
-
-Virtualization changed too. In 2.x it removed nodes outside the viewport from the page and showed a canvas preview
-during gestures. In 3.0 nodes stay mounted and keep their state; nodes outside the viewport are hidden, and the ones
-to show are found through a spatial index, so a pan only touches the nodes entering and leaving the view.
-
-> TODO: the first load of a large graph is slower in 3.0 (10000 nodes: 4.8 s in 2.7, 12.7 s in 3.0). The cause is
-> being investigated; this section changes with the result.
+- [`@vflow/routing`](/packages/routing): edges that go around nodes instead of through them.
+- [`@vflow/auto-size`](/packages/auto-size): groups that grow with their children. Drag a child past the edge of its
+  group, and the group grows to fit it. It can also shrink back.
+- [`@vflow/layout`](/packages/layout): automatic layout with dagre, ELK, d3-force or d3-hierarchy. Pass the options
+  the engine understands, and the extension takes care of the rest, even animating the nodes into place.
 
 ## Accessibility
 
-Every node and edge can be reached and used from the keyboard. Entities have accessible names and instructions for
-screen readers, focus is clearly visible, and when a focused node is deleted, focus returns to the page instead of
-getting lost. See [Accessibility](/docs/interactions/accessibility).
+Let's be honest: 2.x had no accessibility at all. 3.0 changes that. You can now use the whole flow with just a
+keyboard, and screen readers understand it too.
 
-## New APIs
+- **Focus.** Press Tab to move through nodes and edges.
+- **Keyboard.** Select, move, delete, pan and zoom without a mouse. You can change any shortcut.
+- **Screen readers.** They read out each node and edge: its name, whether it's selected and which keys work on it.
+- **Announcements.** Keyboard actions are spoken out loud, like "Draft selected" or "Zoom 120%".
+- **Translation.** All labels can be translated with `withAccessibility()`.
 
-The most useful additions, by area:
+Connecting and resizing still need a mouse for now. More in
+[Accessibility](/docs/interactions/accessibility).
 
-- **Setup.** `provideVflow()` with features such as `withSettings()`, `withShortcuts()` and `withAccessibility()`
-  configures every flow of an app or a route in one place. See [Configuration](/docs/getting-started/configuration).
-- **Viewport.** `setCenter()`, `zoomIn()`, `zoomOut()` and `fitView()` animate; `vPanel` pins content to a corner of
-  the flow and `vPortal` places your own content on the canvas. See [Viewport control](/docs/viewport/viewport-control).
-- **Geometry.** `getNodeRect()`, `getNodesAtPoint()`, `getIntersectingNodes()` and conversions between screen and flow
-  coordinates. See [Geometry utilities](/docs/graph/geometry-utilities).
-- **Graph operations.** `addNodes()`, `removeElements()`, `reparentNodes()`, `reconnectEdges()`, `getIncomers()` and
-  `getOutgoers()` for the common edits and queries. See [Graph operations](/docs/graph/graph-operations).
-- **Connections.** Any element becomes a handle with `vHandle`; one validator receives both ends of a connection with
-  their nodes. See [Connections](/docs/handles/connections).
+## What else is new
 
-Types are stricter as well: the data of nodes and edges is inferred where you create them and carried through the
-flow, its events and its templates.
-
-## Documentation
-
-The documentation was rewritten along with the library, and its pages are now prerendered at build time, so they
-open faster.
+- **Configuration in one place.** Set up all your flows at once with `provideVflow()`: for the whole app, a route or
+  a component. [Configuration](/docs/getting-started/configuration)
+- **A smarter alignment helper.** Nodes now snap while you drag them: to other nodes, to equal gaps and to straight
+  edges. [Alignment helper](/docs/viewport/snapping)
+- **Your own content.** Pin controls to a corner with `vPanel`, or put notes right on the canvas with `vPortal`.
+  [Panel](/docs/viewport/panel), [Content on the canvas](/docs/viewport/portal)
+- **A new minimap.** Style it with CSS, and click or drag on it to move around. [Minimap](/docs/viewport/minimap)
+- **Handles anywhere.** Any element can be a handle, even a whole node. [Handles](/docs/handles/handles)
+- **Graph operations and geometry.** Ready-made helpers for common edits and for finding where things are.
+  [Graph operations](/docs/graph/graph-operations), [Geometry utilities](/docs/graph/geometry-utilities)
+- **Edge components.** Edges can be components now, just like nodes.
+  [Edge components](/docs/edges/rendering#edge-components)
+- **A graph you can save as JSON.** Register components and curves by key, and your nodes and edges become plain
+  data. [Persisting a graph](/examples/recipes/persisting-graph)
 
 ## Upgrading
 
-Update Angular to version 20, 21 or 22 and remove the d3 packages. Every input of the flow is now a signal input, and
-the library runs without zone.js. Work through the [migration guide](/docs/getting-started/migration) from top to
-bottom: templates and components first, then inputs, then events.
+3.0 is a big release, so yes, upgrading will take some work. Here's what to expect:
 
-> TODO: a rough estimate of the effort for a typical app.
+- You'll need Angular 20 or later.
+- Remove the d3 packages. vflow doesn't need them anymore.
+- Selectors and classes got new names with the `v` prefix, like `vNode` instead of `nodeHtml`.
+- The core doesn't draw nodes and edges anymore. Write your own, or take them from the UI kit.
 
-## What comes next
+The [migration guide](/docs/getting-started/migration) lists every breaking change, mostly as simple "old → new"
+tables. Go through it from top to bottom, and you'll be fine.
 
-> TODO: plans after 3.0, thanks to contributors and issue reporters.
+## What's next
 
-Questions and bug reports are welcome on [GitHub](https://github.com/artem-mangilev/ngx-vflow).
+3.0 is just the start. Here's what I'm working on next:
+
+- a BPMN extension, for building BPMN diagrams on top of vflow;
+- an extension for creating nodes by drag and drop;
+- a code playground in the docs, so you can try things right on the page.
+
+A big thank you to everyone who reported bugs, sent pull requests and kept using vflow while I was rewriting it.
+Give 3.0 a try, and if something breaks or feels wrong, tell me on [GitHub](https://github.com/artem-mangilev/ngx-vflow).
+And if vflow saves you time, you can support its development on [Patreon](https://www.patreon.com/ArtemMangilev).
