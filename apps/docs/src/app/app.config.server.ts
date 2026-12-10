@@ -8,5 +8,7 @@ import { appConfig } from './app.config';
  * render is written into the page for the hydration that `main.ts` turns on when it finds that state.
  */
 export const serverConfig: ApplicationConfig = mergeApplicationConfig(appConfig, {
-  providers: [provideServerRendering(), provideClientHydration(withNoIncrementalHydration())],
+  // Hydration first: its HTTP transfer cache must see a request before the server makes its URL absolute, or the
+  // browser, which asks for the relative URL, never finds the response the render carried over.
+  providers: [provideClientHydration(withNoIncrementalHydration()), provideServerRendering()],
 });

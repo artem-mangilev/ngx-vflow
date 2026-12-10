@@ -12,6 +12,7 @@ import {
   provideSearchEngine,
 } from '@ng-doc/app';
 import { NG_DOC_ROUTING, provideNgDocContext } from '@ng-doc/generated';
+import { NG_REQUEST_BASE_PATH } from '@ng-doc/ui-kit/tokens';
 import { LazyHighlighterService } from './shell/lazy-highlighter.service';
 import { SECTION_TABS } from './shell/sections';
 
@@ -25,6 +26,9 @@ export const appConfig: ApplicationConfig = {
     providePageSkeleton(NG_DOC_DEFAULT_PAGE_SKELETON),
     provideMainPageProcessor(NG_DOC_DEFAULT_PAGE_PROCESSORS),
     provideHttpClient(),
+    // NgDoc asks for its JSON with '/' on the server and '' in the browser: the URLs differ, so the browser misses the
+    // response the prerender carried over, and the API list empties while it loads again. One base for both.
+    { provide: NG_REQUEST_BASE_PATH, useValue: '/' },
     provideRouter(
       [
         {
