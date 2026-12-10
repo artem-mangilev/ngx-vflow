@@ -8,6 +8,7 @@ Use Node 24 (`nvm use`), pnpm (`corepack enable`) and `pnpm install`.
 
 - `libs/ngx-vflow`: engine; `libs/routing`, `libs/auto-size`, `libs/layout`: extension packages.
 - `libs/ui`: optional `@vflow/ui` design system (Tailwind CSS 4).
+- `libs/cli`: `@vflow/cli`, the `ui` generator that copies `@vflow/ui` and the `agents` command.
 - `apps/docs`: NgDoc application; `apps/docs-e2e`: Playwright tests.
 
 The workspace has two Angular versions and one lockfile. Every project declares what it needs in its own
@@ -43,6 +44,8 @@ no Angular CLI workspace.
 `release` project tag): they always share one version and one `v{version}` tag. Nx picks the bump from conventional
 commits since the last tag (`feat!:` or `BREAKING CHANGE:` is major). `@vflow/ui` is never published.
 
+- `libs/ngx-vflow/README.md` is the npm page of `ngx-vflow`: a copy of the root `README.md` with absolute links and
+  the light cover only. Change both together.
 - `pnpm release:dry-run` previews versions, manifests and the changelog locally.
 - GitHub Actions → `release` on `main`: run with `dry_run=true`, check the packages, then again with
   `dry_run=false`. It needs the `NPM_TOKEN` secret with publish rights in the `@vflow` scope.
