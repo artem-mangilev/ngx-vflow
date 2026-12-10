@@ -87,12 +87,15 @@ export class FlowComponent {
 
 ## Compatibility
 
-| ngx-vflow   | Angular   |
-| ----------- | --------- |
-| v3.x (next) | v20.0.0+  |
-| v2.x        | v19.2.17+ |
-| v1.x        | v17.3.12+ |
-| v0.x        | v16.2.0+  |
+| ngx-vflow | Angular   |
+| --------- | --------- |
+| v3.x      | v20.0.0+  |
+| v2.x      | v19.2.17+ |
+| v1.x      | v17.3.12+ |
+| v0.x      | v16.2.0+  |
+
+Coming from 2.x? The [migration guide](https://www.ngx-vflow.org/docs/getting-started/migration) lists every
+breaking change. 2.x stays on npm as `ngx-vflow@2`.
 
 ## Community
 
