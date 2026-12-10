@@ -34,12 +34,12 @@ export const appConfig: ApplicationConfig = {
         {
           path: '',
           pathMatch: 'full',
-          title: 'ngx-vflow — Angular library for node-based flows and diagrams',
+          title: 'vflow — Angular libraries for node-based editors and diagrams',
           loadComponent: () => import('./landing/landing.component').then((m) => m.LandingComponent),
         },
         {
           path: 'showcase',
-          title: 'Showcase — ngx-vflow',
+          title: 'Showcase — vflow',
           loadComponent: () => import('./showcase/showcase.component').then((m) => m.ShowcaseComponent),
         },
         // A section has no page of its own: its address opens the first page of the section.

@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/npm/l/ngx-vflow?color=3282b8)](https://github.com/artem-mangilev/ngx-vflow/blob/main/LICENSE)
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/RavS5ydTJV)
 
-**ngx-vflow is an Angular library for building node-based editors and interactive diagrams.**
+**vflow is a set of Angular libraries for building node-based editors and interactive diagrams.**
 
 [Quickstart](https://www.ngx-vflow.org/docs/getting-started/quickstart) ·
 [Docs](https://www.ngx-vflow.org/) ·
