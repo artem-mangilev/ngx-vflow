@@ -76,13 +76,14 @@ export class FlowComponent {
 
 ## Packages
 
-| Package                                                            |                                                          |
-| ------------------------------------------------------------------ | -------------------------------------------------------- |
-| [`ngx-vflow`](https://www.ngx-vflow.org/)                          | The engine: canvas, nodes, edges, handles, interactions  |
-| [`@vflow/ui`](https://www.ngx-vflow.org/packages/ui/overview)      | Styled parts copied into your app by `npx @vflow/cli ui` |
-| [`@vflow/routing`](https://www.ngx-vflow.org/packages/routing)     | Edges that route around nodes                            |
-| [`@vflow/layout`](https://www.ngx-vflow.org/packages/layout)       | Automatic layouts: dagre, ELK, d3-force                  |
-| [`@vflow/auto-size`](https://www.ngx-vflow.org/packages/auto-size) | Parent nodes that grow around their children             |
+| Package                                                            |                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [`ngx-vflow`](https://www.ngx-vflow.org/)                          | The engine: canvas, nodes, edges, handles, interactions                            |
+| [`@vflow/ui`](https://www.ngx-vflow.org/packages/ui/overview)      | Styled parts copied into your app by `npx @vflow/cli ui`                           |
+| [`@vflow/cli`](https://www.ngx-vflow.org/packages/cli)             | `npx` commands: `ui` copies `@vflow/ui`, `agents` points coding agents at the docs |
+| [`@vflow/routing`](https://www.ngx-vflow.org/packages/routing)     | Edges that route around nodes                                                      |
+| [`@vflow/layout`](https://www.ngx-vflow.org/packages/layout)       | Automatic layouts: dagre, ELK, d3-hierarchy, d3-force                              |
+| [`@vflow/auto-size`](https://www.ngx-vflow.org/packages/auto-size) | Parent nodes that grow around their children                                       |
 
 ## Compatibility
 
