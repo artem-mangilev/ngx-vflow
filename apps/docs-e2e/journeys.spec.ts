@@ -85,3 +85,31 @@ test.describe('connection validation', () => {
     await expect(to).toHaveAttribute('data-v-handle-state', 'idle');
   });
 });
+
+test('Tab moves from node to node and on to the edges, and Enter selects the focused edge', async ({ page }) => {
+  await page.goto('/docs/interactions/deleting');
+  const flow = page.locator('vflow').first();
+  await flow.scrollIntoViewIfNeeded();
+  const order = flow.locator('[data-v-node="order"]');
+  await order.focus();
+
+  // Every node and every edge of the graph is one stop, in the order of the graph: the nodes, then the edges.
+  const stops: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    stops.push(
+      await page.evaluate(
+        () =>
+          document.activeElement?.getAttribute('data-v-node') ??
+          document.activeElement?.closest('[data-v-edge]')?.getAttribute('data-v-edge') ??
+          '',
+      ),
+    );
+  }
+  expect(stops.slice(0, 3)).toEqual(['invoice', 'shipment', 'delivery']);
+  expect(stops.slice(3, 6).sort()).toEqual(['order-invoice', 'order-shipment', 'shipment-delivery']);
+
+  const edge = flow.locator(`[data-v-edge="${stops[5]}"]`);
+  await page.keyboard.press('Enter');
+  await expect(edge).toHaveAttribute('data-v-selected', '');
+});
