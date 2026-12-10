@@ -1,10 +1,10 @@
-<img alt="vflow: two color nodes and an angle node wired into a gradient node" src="https://raw.githubusercontent.com/artem-mangilev/ngx-vflow/main/.github/readme/cover-light.png">
+<img alt="vflow: two color nodes and an angle node wired into a gradient node" src="https://raw.githubusercontent.com/vflowjs/vflow/main/.github/readme/cover-light.png">
 
 <div align="center">
 
 [![npm version](https://img.shields.io/npm/v/ngx-vflow?color=3282b8)](https://www.npmjs.com/package/ngx-vflow)
 [![npm downloads](https://img.shields.io/npm/dm/ngx-vflow?color=3282b8)](https://www.npmjs.com/package/ngx-vflow)
-[![License](https://img.shields.io/npm/l/ngx-vflow?color=3282b8)](https://github.com/artem-mangilev/ngx-vflow/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/ngx-vflow?color=3282b8)](https://github.com/vflowjs/vflow/blob/main/LICENSE)
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/RavS5ydTJV)
 
 **vflow is a set of Angular libraries for building node-based editors and interactive diagrams.**
@@ -97,8 +97,8 @@ breaking change. 2.x stays on npm as `ngx-vflow@2`.
 ## Community
 
 Questions go to [Discord](https://discord.gg/RavS5ydTJV), bugs and ideas to
-[GitHub Issues](https://github.com/artem-mangilev/ngx-vflow/issues). To work on the library itself, see
-[CONTRIBUTING.md](https://github.com/artem-mangilev/ngx-vflow/blob/main/CONTRIBUTING.md).
+[GitHub Issues](https://github.com/vflowjs/vflow/issues). To work on the library itself, see
+[CONTRIBUTING.md](https://github.com/vflowjs/vflow/blob/main/CONTRIBUTING.md).
 
 ## License
 

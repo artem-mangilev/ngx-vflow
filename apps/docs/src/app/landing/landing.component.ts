@@ -199,7 +199,7 @@ export class LandingComponent {
 
     return [
       ...loaded(this.downloads(), 'Downloads a month', 'https://www.npmjs.com/package/ngx-vflow'),
-      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/artem-mangilev/ngx-vflow'),
+      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/vflowjs/vflow'),
     ];
   });
   protected readonly copyLabel = signal('Copy');
@@ -236,12 +236,7 @@ export class LandingComponent {
         });
     };
 
-    load(
-      'https://api.github.com/repos/artem-mangilev/ngx-vflow',
-      (body) => body['stargazers_count'],
-      this.stars,
-      STARS,
-    );
+    load('https://api.github.com/repos/vflowjs/vflow', (body) => body['stargazers_count'], this.stars, STARS);
     load(
       'https://api.npmjs.org/downloads/point/last-month/ngx-vflow',
       (body) => body['downloads'],

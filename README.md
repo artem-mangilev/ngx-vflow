@@ -100,7 +100,7 @@ breaking change. 2.x stays on npm as `ngx-vflow@2`.
 ## Community
 
 Questions go to [Discord](https://discord.gg/RavS5ydTJV), bugs and ideas to
-[GitHub Issues](https://github.com/artem-mangilev/ngx-vflow/issues). To work on the library itself, see
+[GitHub Issues](https://github.com/vflowjs/vflow/issues). To work on the library itself, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

@@ -113,5 +113,5 @@ tables. Go through it from top to bottom, and you'll be fine.
 - a code playground in the docs, so you can try things right on the page.
 
 A big thank you to everyone who reported bugs, sent pull requests and kept using vflow while I was rewriting it.
-Give 3.0 a try, and if something breaks or feels wrong, tell me on [GitHub](https://github.com/artem-mangilev/ngx-vflow).
+Give 3.0 a try, and if something breaks or feels wrong, tell me on [GitHub](https://github.com/vflowjs/vflow).
 And if vflow saves you time, you can support its development on [Patreon](https://www.patreon.com/ArtemMangilev).

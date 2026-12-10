@@ -1,6 +1,6 @@
 # Contributing
 
-Bugs and ideas go to [GitHub Issues](https://github.com/artem-mangilev/ngx-vflow/issues), questions to [Discord](https://discord.gg/RavS5ydTJV).
+Bugs and ideas go to [GitHub Issues](https://github.com/vflowjs/vflow/issues), questions to [Discord](https://discord.gg/RavS5ydTJV).
 
 ## Development
 

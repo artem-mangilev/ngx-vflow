@@ -2,7 +2,7 @@ import { NgDocConfiguration } from '@ng-doc/builder';
 
 const config: NgDocConfiguration = {
   repoConfig: {
-    url: 'https://github.com/artem-mangilev/ngx-vflow',
+    url: 'https://github.com/vflowjs/vflow',
     mainBranch: 'main',
     releaseBranch: 'main',
   },

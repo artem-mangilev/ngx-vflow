@@ -13,11 +13,7 @@ import { SHOWCASE_PROJECTS } from './projects';
         </h1>
         <p class="m-0 text-[17px] leading-[1.6] text-doc-muted">
           Projects that build their editors and diagrams with ngx-vflow. To add yours,
-          <a
-            class="text-doc-link"
-            href="https://github.com/artem-mangilev/ngx-vflow/issues/new"
-            target="_blank"
-            rel="noreferrer"
+          <a class="text-doc-link" href="https://github.com/vflowjs/vflow/issues/new" target="_blank" rel="noreferrer"
             >open an issue</a
           >
           with a link and a screenshot.

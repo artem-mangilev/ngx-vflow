@@ -1,6 +1,6 @@
 # @vflow/cli
 
-Copies the [ngx-vflow](https://github.com/artem-mangilev/ngx-vflow) UI parts and their tokens into your workspace,
+Copies the [ngx-vflow](https://github.com/vflowjs/vflow) UI parts and their tokens into your workspace,
 in the way of shadcn/ui: the code becomes yours to edit. Runs in Angular CLI and Nx workspaces.
 
 ## `ui`

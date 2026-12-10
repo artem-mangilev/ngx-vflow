@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/artem-mangilev/ngx-vflow",
+    "url": "https://github.com/vflowjs/vflow",
     "directory": "libs/ui"
   },
   "peerDependencies": {
