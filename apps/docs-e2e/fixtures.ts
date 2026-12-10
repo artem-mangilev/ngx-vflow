@@ -21,6 +21,15 @@ export const test = base.extend<Options>({
     page.on('pageerror', (error) => record(error.message));
     page.on('console', (message) => message.type() === 'error' && record(message.text()));
 
+    // The landing asks GitHub and npm for its numbers; shared CI runners exhaust GitHub's unauthenticated limit,
+    // and the 403 reaches the console. No test reads the numbers, so the services are never asked.
+    await page.route(/^https:\/\/api\.(github\.com|npmjs\.org)\//, (route) =>
+      route.fulfill({
+        json: { stargazers_count: 1000, downloads: 10000 },
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+
     // A prerendered page is replaced by the application in the browser: a locator resolved against the server copy
     // goes stale. Every flow has had its first layout once none is initializing.
     const goto = page.goto.bind(page);
