@@ -31,7 +31,7 @@
 ```bash
 npm i ngx-vflow
 
-# optional design system
+# optional design system, needs Tailwind CSS 4
 npx @vflow/cli ui
 ```
 
