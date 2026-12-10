@@ -8,6 +8,7 @@ import { DeleteRequest } from '../../interfaces/delete-request.interface';
 import { KeyboardShortcuts } from '../../types/keyboard-shortcuts.type';
 import { provideVflow } from '../../features/feature';
 import { withShortcuts } from '../../features/with-shortcuts';
+import { whenInitialized } from './initialized.testing';
 
 @Injectable({ providedIn: 'root' })
 class Preferences {
@@ -37,7 +38,7 @@ describe('keys of vflow through withShortcuts', () => {
     host = fixture.componentInstance;
     fixture.detectChanges();
     const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     fixture.detectChanges();
     await fixture.whenStable();
   }

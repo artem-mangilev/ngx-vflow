@@ -4,6 +4,7 @@ import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { createNodes } from '../../interfaces/node.interface';
 import { dispatchMouse, dispatchPointer } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -27,7 +28,7 @@ describe('a destroyed flow', () => {
   beforeEach(async () => {
     fixture = TestBed.createComponent(DestroyHostComponent);
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     await fixture.whenStable();
     // An exception in an event listener does not reach the dispatcher; the window reports it.
     errors = [];

@@ -8,6 +8,7 @@ import { NodePositionChange } from '../../types/node-change.type';
 import { dispatchMouse } from '../../gestures/pointer-events.testing';
 import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   template: `<vflow style="width: 400px; height: 300px" [nodes]="nodes" />`,
@@ -140,7 +141,7 @@ class DragHostComponent {
 async function render<T>(fixture: ComponentFixture<T>) {
   fixture.detectChanges();
   const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-  await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+  await whenInitialized(flow);
   await update(fixture);
   return fixture;
 }

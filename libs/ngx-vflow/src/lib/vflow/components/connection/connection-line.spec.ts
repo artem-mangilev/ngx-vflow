@@ -6,6 +6,7 @@ import { createNodes } from '../../interfaces/node.interface';
 import { ConnectionSettings } from '../../interfaces/connection-settings.interface';
 import { dispatchMouse, dispatchPointer } from '../../gestures/pointer-events.testing';
 import { injectConnection } from '../../utils/inject-connection';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 /** Draws the connection it injects: the template binds nothing. */
 @Directive({
@@ -62,7 +63,7 @@ describe('connection line', () => {
     configure(fixture.componentInstance);
     root = fixture.nativeElement;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     await stable();
     pane = root.querySelector('.v-pane')!.getBoundingClientRect();
   }

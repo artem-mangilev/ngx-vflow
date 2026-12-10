@@ -7,6 +7,7 @@ import { PortalLayer } from '../../services/portal.service';
 import { injectNode } from '../../utils/inject-node';
 import { pointerDrag } from '../../gestures/pointer-events.testing';
 import { VflowComponent } from '../vflow/vflow.component';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 /** A node component that declares content outside its own box. */
 @Component({
@@ -84,7 +85,7 @@ describe('vPortal', () => {
     root = fixture.nativeElement;
     document.body.append(root);
     fixture.detectChanges();
-    await new Promise<void>((resolve) => host.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(host.flow());
     await settle();
   });
 

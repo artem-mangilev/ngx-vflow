@@ -8,6 +8,7 @@ import { SelectionBoxMode } from '../../types/selection-box-mode.type';
 import { provideVflow } from '../../features/feature';
 import { withShortcuts } from '../../features/with-shortcuts';
 import { dispatchPointer } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -50,7 +51,7 @@ describe('selection box', () => {
     fixture.componentInstance.mode.set(mode);
     root = fixture.nativeElement;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     await stable();
     pane = root.querySelector('.v-pane')!;
   }

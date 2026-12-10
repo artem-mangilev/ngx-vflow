@@ -13,6 +13,7 @@ import {
 } from '../../public-directives/template.directive';
 import { VflowHandleDirective } from '../../public-directives/handle.directive';
 import { injectEdge } from '../../utils/inject-edge';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 /** Label points the curves of this spec give every edge, so the expected label positions are known numbers. */
 const POINTS = {
@@ -165,7 +166,7 @@ describe('Edge labels declared inside edge presentations', () => {
     root = fixture.nativeElement;
     fixture.detectChanges();
     flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     await update();
   });
 

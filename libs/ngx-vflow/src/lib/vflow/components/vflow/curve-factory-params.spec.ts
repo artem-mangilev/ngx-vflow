@@ -6,6 +6,7 @@ import { createEdges } from '../../interfaces/edge.interface';
 import { createNodes } from '../../interfaces/node.interface';
 import { CurveFactory, CurveFactoryParams } from '../../interfaces/curve-factory.interface';
 import { Vflow } from '../../vflow';
+import { whenInitialized } from './initialized.testing';
 
 /** Content-sized cards: their size is measured, not written into the node. */
 @Component({
@@ -46,7 +47,7 @@ describe('curve factory parameters', () => {
     fixture.componentInstance.edges().forEach((edge) => edge.curve.set(curve));
     fixture.detectChanges();
     const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     await update(fixture);
     return fixture;
   }

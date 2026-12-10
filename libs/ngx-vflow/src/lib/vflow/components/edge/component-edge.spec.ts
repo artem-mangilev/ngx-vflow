@@ -9,6 +9,7 @@ import { AnyComponentNodeEvent } from '../../interfaces/component-node-event.int
 import { VflowEdgeTemplateDirective, VflowNodeTemplateDirective } from '../../public-directives/template.directive';
 import { VflowHandleDirective } from '../../public-directives/handle.directive';
 import { injectEdge } from '../../utils/inject-edge';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
@@ -16,7 +17,7 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 async function render<T>(fixture: ComponentFixture<T>) {
   fixture.detectChanges();
   const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-  await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+  await whenInitialized(flow);
   fixture.detectChanges();
   await fixture.whenStable();
 }

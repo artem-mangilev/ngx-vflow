@@ -6,6 +6,7 @@ import { createNodes } from '../../interfaces/node.interface';
 import { createEdges } from '../../interfaces/edge.interface';
 import { ReconnectEvent } from '../../interfaces/connection-events.interface';
 import { dispatchMouse } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -47,7 +48,7 @@ describe('reconnection from the source end of an edge', () => {
     fixture = TestBed.createComponent(ReconnectionHostComponent);
     root = fixture.nativeElement;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     await stable();
   });
 

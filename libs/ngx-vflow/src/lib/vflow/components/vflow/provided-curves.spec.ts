@@ -9,6 +9,7 @@ import { CurveFactory } from '../../interfaces/curve-factory.interface';
 import { BuiltInCurve, CurveKey } from '../../interfaces/curves.interface';
 import { provideVflow } from '../../features/feature';
 import { withCurves } from '../../features/with-curves';
+import { whenInitialized } from './initialized.testing';
 
 const horizontal: CurveFactory = ({ sourcePoint, targetPoint }) => ({
   path: `M ${sourcePoint.x} ${sourcePoint.y} H ${targetPoint.x} V ${targetPoint.y}`,
@@ -48,7 +49,7 @@ describe('curves of vflow through withCurves', () => {
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     fixture.detectChanges();
     await fixture.whenStable();
   }

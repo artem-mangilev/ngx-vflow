@@ -48,8 +48,9 @@ user sees:
 <vflow #flow [nodes]="nodes" [edges]="edges" (initialized)="flow.fitView()" />
 ```
 
-An empty graph completes the first layout too; fit nodes that load later when they arrive. A subscription made after
-the emission does not receive it, so code that asks later whether the flow is ready keeps a flag:
+An empty graph completes the first layout too; fit nodes that load later when they arrive. It can be emitted in the
+first change detection of the flow, so listen in the template or subscribe in a constructor: a subscription made
+after the emission does not receive it, and code that asks later whether the flow is ready keeps a flag:
 `(initialized)="ready.set(true)"`.
 
 ## Show a node

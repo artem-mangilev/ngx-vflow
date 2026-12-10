@@ -4,6 +4,7 @@ import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { createNodes } from '../../interfaces/node.interface';
 import { dispatchPointer, pointerDrag } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -27,7 +28,7 @@ describe('two flows on one page', () => {
     fixture = TestBed.createComponent(TwoFlowsHostComponent);
     fixture.detectChanges();
     const flows = fixture.componentInstance.flows();
-    await Promise.all(flows.map((flow) => new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()))));
+    await Promise.all(flows.map(whenInitialized));
     await fixture.whenStable();
     roots = Array.from(fixture.nativeElement.querySelectorAll('vflow'));
   });

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Vflow } from '../../vflow';
 import { createNodes } from '../../interfaces/node.interface';
 import { VflowComponent } from './vflow.component';
+import { whenInitialized } from './initialized.testing';
 
 /** An overlay of the application, like viewport controls: it drives the flow it is placed in. */
 @Component({
@@ -38,7 +39,7 @@ describe('content of the flow', () => {
     fixture = TestBed.createComponent(HostComponent);
     document.body.append(fixture.nativeElement);
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     root = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-v-root]')!;
     element = root.querySelector<HTMLElement>('app-zoom-button')!;
   });

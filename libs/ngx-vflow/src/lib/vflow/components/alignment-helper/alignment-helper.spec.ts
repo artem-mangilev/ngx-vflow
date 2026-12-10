@@ -5,6 +5,7 @@ import { VflowComponent } from '../vflow/vflow.component';
 import { createNodes } from '../../interfaces/node.interface';
 import { AlignmentHelperSettings } from '../../interfaces/alignment-helper-settings.interface';
 import { dispatchMouse } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -36,7 +37,7 @@ describe('alignment helper', () => {
     fixture.componentInstance.alignmentHelper.set(alignmentHelper);
     root = fixture.nativeElement;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => fixture.componentInstance.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(fixture.componentInstance.flow());
     await stable();
   }
 

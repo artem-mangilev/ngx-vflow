@@ -6,6 +6,7 @@ import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { NodeChange, NodePositionChange } from '../../types/node-change.type';
 import { EdgeChange, EdgeDetachedChange } from '../../types/edge-change.type';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -61,7 +62,7 @@ describe('change outputs of the flow', () => {
     const fixture = TestBed.createComponent(ChangesHostComponent);
     const host = fixture.componentInstance;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => host.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(host.flow());
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 
     const stable = async () => {

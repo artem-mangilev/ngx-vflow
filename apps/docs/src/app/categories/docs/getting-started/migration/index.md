@@ -356,8 +356,8 @@ Rules:
   `Promise<boolean>`: `true` when the target is reached, `false` when nothing changed or another call or a gesture
   interrupted it. Consecutive calls compose.
 - `FitViewOptions` has `minZoom` and `maxZoom` for one call.
-- `(initialized)` is emitted once, after the first layout, including for an empty graph. A late subscriber does not
-  receive it. Replace `effect(() => flow.initialized() && flow.fitView())` with `(initialized)="flow.fitView()"`.
+- `(initialized)` is emitted once, after the first layout, including for an empty graph, and can be emitted in the
+  first change detection of the flow. A late subscriber does not receive it: listen in the template. Replace `effect(() => flow.initialized() && flow.fitView())` with `(initialized)="flow.fitView()"`.
 - `(viewportChangeEnd)` is new: it emits when a gesture or a programmatic change ends.
 - `VflowComponent<N, E>` is generic. `$event` of drag and connection outputs, `getNodesAtPoint()`,
   `getIntersectingNodes()` and `detachedEdges()` carry the application's node and edge types. In code:

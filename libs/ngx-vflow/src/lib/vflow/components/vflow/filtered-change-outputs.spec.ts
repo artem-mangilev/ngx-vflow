@@ -6,6 +6,7 @@ import { createNodes } from '../../interfaces/node.interface';
 import { createEdges } from '../../interfaces/edge.interface';
 import { NodeSelectedChange, NodeSizeChange } from '../../types/node-change.type';
 import { EdgeChange } from '../../types/edge-change.type';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   imports: [Vflow],
@@ -46,7 +47,7 @@ describe('filtered change outputs', () => {
     fixture = TestBed.createComponent(FilteredOutputsHostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();
-    await new Promise<void>((resolve) => host.flow().initialized.subscribe(() => resolve()));
+    await whenInitialized(host.flow());
     await fixture.whenStable();
 
     const [a] = host.nodes;

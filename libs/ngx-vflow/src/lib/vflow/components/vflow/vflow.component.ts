@@ -467,7 +467,8 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    * such as `(initialized)="flow.fitView()"`, is the first viewport the user sees. A directive on the flow element
    * may hold it back with a `VFLOW_INITIALIZATION_GATE`, for example until a layout has placed the nodes.
    *
-   * A subscription made after the emission does not receive it; keep a flag, such as
+   * It can be emitted in the first change detection of the flow, so listen in the template or subscribe in a
+   * constructor. A subscription made after the emission does not receive it; keep a flag, such as
    * `(initialized)="ready.set(true)"`, to know later whether the flow is ready. A DOM without layout, such as jsdom,
    * never emits it.
    */

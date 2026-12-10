@@ -14,6 +14,7 @@ import {
   ReconnectStartEvent,
 } from '../../interfaces/connection-events.interface';
 import { dispatchMouse, dispatchPointer } from '../../gestures/pointer-events.testing';
+import { whenInitialized } from './initialized.testing';
 
 @Component({
   template: `<div style="width: 100px; height: 40px">
@@ -79,7 +80,7 @@ describe('connection outputs', () => {
     host.edges.set(edges);
     fixture.detectChanges();
     const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     await update();
   }
 

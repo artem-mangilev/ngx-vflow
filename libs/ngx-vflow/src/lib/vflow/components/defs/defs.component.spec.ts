@@ -10,6 +10,7 @@ import {
   VflowNodeTemplateDirective,
 } from '../../public-directives/template.directive';
 import { VflowHandleDirective } from '../../public-directives/handle.directive';
+import { whenInitialized } from '../vflow/initialized.testing';
 
 @Component({
   template: `<vflow
@@ -73,7 +74,7 @@ describe('Flow defs', () => {
     root = fixture.nativeElement;
     fixture.detectChanges();
     const flow = fixture.debugElement.query(By.directive(VflowComponent)).componentInstance as VflowComponent;
-    await new Promise<void>((resolve) => flow.initialized.subscribe(() => resolve()));
+    await whenInitialized(flow);
     await update();
   });
 
