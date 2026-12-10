@@ -34,8 +34,17 @@ function tree(dir) {
 }
 
 const route = (dir) => relative(categories, dir);
+const markdown = (page) => read(join(page.dir, field(page.source, 'mdFile') ?? 'index.md'));
 const pages = new Set();
-const collect = (nodes) => nodes.forEach((n) => (n.page ? pages.add(route(n.dir)) : collect(n.children)));
+/** NgDoc keyword of a page (`keyword:` in its front matter) → the page, for `*Keyword` links. */
+const keywords = new Map();
+const collect = (nodes) =>
+  nodes.forEach((n) => {
+    if (!n.page) return collect(n.children);
+    pages.add(route(n.dir));
+    const keyword = markdown(n).match(/^---\n[\s\S]*?^keyword:\s*['"]?(\w+)/m)?.[1];
+    if (keyword) keywords.set(keyword, n);
+  });
 const sections = tree(categories);
 collect(sections);
 
@@ -66,7 +75,8 @@ function render(page) {
   const ref = `references/${route(page.dir)}.md`;
   const demos = localImports(join(page.dir, 'ng-doc.page.ts'));
   const seen = new Set();
-  const md = read(join(page.dir, field(page.source, 'mdFile') ?? 'index.md'))
+  const md = markdown(page)
+    .replace(/^---\n[\s\S]*?\n---\n+/, '')
     .replace(/^\{%\s*(end)?raw\s*%\}\n\n?/gm, '')
     .replace(/\{\{\s*NgDocActions\.demo(?:Pane)?\("(\w+)".*?\}\}/g, (match, name) => {
       const file = demos.get(name);
@@ -76,7 +86,13 @@ function render(page) {
     // Links to other pages point at their references; anything else stays a link to the site.
     .replace(/\]\(\/([\w/-]+)(#[\w-]+)?\)/g, (match, path, hash = '') =>
       pages.has(path) ? `](${relative(dirname(ref), `references/${path}.md`)}${hash})` : `](${site}/${path}${hash})`,
-    );
+    )
+    // `*Keyword` in inline code is an NgDoc link to the page with that keyword; `*vNode` and the like are directives.
+    .replace(/`\*([A-Z]\w*)`/g, (match, keyword) => {
+      const target = keywords.get(keyword);
+      if (!target) throw new Error(`${route(page.dir)}: unknown NgDoc keyword ${keyword}`);
+      return `[${target.title}](${relative(dirname(ref), `references/${route(target.dir)}.md`)})`;
+    });
   if (/NgDocActions|\{%/.test(md)) throw new Error(`${ref}: NgDoc markup left`);
   const file = join(out, ref);
   mkdirSync(dirname(file), { recursive: true });
@@ -99,7 +115,8 @@ function entry(page, { ref, md }) {
 }
 
 function index(nodes, depth) {
-  return nodes
+  // Pages before subsections: a page listed after a subsection would read as part of it.
+  return [...nodes.filter((node) => node.page), ...nodes.filter((node) => !node.page)]
     .map((node) =>
       node.page
         ? entry(node, render(node))
