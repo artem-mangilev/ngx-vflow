@@ -22,6 +22,8 @@ import { observeSignal } from '../utils/signals/observe-signal';
 import { entitySnapshot } from '../utils/signals/entity-snapshot';
 import { forwardSignal } from '../utils/signals/forward-signal';
 import { FlowRegistriesService } from '../services/flow-registries.service';
+import { extendedComputed } from '../utils/signals/extended-computed';
+import { FlowRenderingService } from '../services/flow-rendering.service';
 
 const LABEL_POSITIONS: EdgeLabelPosition[] = ['start', 'center', 'end'];
 
@@ -37,6 +39,7 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
   private readonly flowEntitiesService = inject(FlowEntitiesService);
   private readonly settingsService = inject(FlowSettingsService);
   private readonly registries = inject(FlowRegistriesService);
+  private readonly hasLayout = inject(FlowRenderingService).hasLayout;
 
   /**
    * The application's object as of the last edges array. Optional signals are read through it, so a signal the
@@ -134,13 +137,19 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
     return (source.hasMeasurement() && !this.sourceHandle()) || (target.hasMeasurement() && !this.targetHandle());
   });
 
-  public readonly path = computed<CurveLayout>(() => {
+  public readonly path = extendedComputed<CurveLayout>((previous) => {
     const source = this.sourceHandle();
     const target = this.targetHandle();
 
     // TODO: don't like this
     if (!source || !target) {
       return { path: '' };
+    }
+
+    // A hidden edge waiting for its endpoints keeps its last path: before the first measurement the geometry is a
+    // guess that is thrown away, and a node restored from culling is measured again before it is painted.
+    if (this.hasLayout && !this.isReady()) {
+      return previous ?? { path: '' };
     }
 
     return resolveCurve(this.registries.curve(this.curve()), this.getPathFactoryParams(source, target));

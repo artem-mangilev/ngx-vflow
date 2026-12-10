@@ -121,7 +121,7 @@ export class HandleModel {
   public readonly hasBox = signal(true);
 
   /** The last measurement; `null` until the first one, and again after {@link reset}. */
-  private readonly boxes = signal<HandleBoxes | null>(null);
+  private readonly boxes = signal<HandleBoxes | null>(null, { equal: sameBoxes });
 
   /** `auto` or `center`: the point is resolved per edge on the node, the element is only the surface. */
   public readonly dynamic = computed(() => {
@@ -168,10 +168,10 @@ export class HandleModel {
   });
 
   /** Where the `auto` layout puts the element center, relative to the containing block of the element. */
-  public readonly layoutStyles = computed(() => this.geometry().layoutStyles);
+  public readonly layoutStyles = computed(() => this.geometry().layoutStyles, { equal: sameLayoutStyles });
 
   /** Connection point relative to the node origin, in flow units; the node center for a dynamic position. */
-  public readonly localPoint = computed(() => this.geometry().localPoint);
+  public readonly localPoint = computed(() => this.geometry().localPoint, { equal: samePoint });
 
   /** Scrolled out of view inside the node: the row of an `auto` handle, or the element of a `manual` one. */
   public readonly clipped = computed(() => this.geometry().clipped);
@@ -397,4 +397,39 @@ function computeAutoGeometry({
         localPoint: { x: anchorX + offset.x, y: node.height + handle.height / 2 + offset.y },
       };
   }
+}
+
+/** Two measurements with the same numbers: a re-measurement that found nothing moved changes no geometry. */
+function sameBoxes(a: HandleBoxes | null, b: HandleBoxes | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    sameBox(a.handle, b.handle) &&
+    sameBox(a.anchor, b.anchor) &&
+    samePoint(a.origin, b.origin) &&
+    sameClip(a.anchorClip, b.anchorClip) &&
+    sameClip(a.handleClip, b.handleClip)
+  );
+}
+
+function sameBox(a: Box, b: Box): boolean {
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+}
+
+function sameClip(a: Clip | null, b: Clip | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom;
+}
+
+function samePoint(a: Point | null, b: Point | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.x === b.x && a.y === b.y;
+}
+
+function sameLayoutStyles(a: HandleLayoutStyles | null, b: HandleLayoutStyles | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.top === b.top && a.left === b.left;
 }

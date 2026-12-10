@@ -25,6 +25,7 @@ export class NodeHandlesControllerDirective {
   private readonly viewportService = inject(ViewportService);
   private readonly flowRenderingService = inject(FlowRenderingService);
   private readonly observedElements = new Set<Element>();
+  private observeStructure: (() => void) | null = null;
   private destroyed = false;
   private readonly resizeCallback = () => this.scheduleSync();
   private readonly sync = () => this.measureHandles();
@@ -43,7 +44,11 @@ export class NodeHandlesControllerDirective {
     // zone.js in happy-dom replaces MutationObserver with a class without methods; that DOM has no layout to sync.
     const created = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(this.resizeCallback);
     const structure = typeof created?.observe === 'function' ? created : undefined;
-    structure?.observe(this.host, { childList: true, subtree: true });
+    // From the first measurement on: content rendered before it is in that measurement.
+    this.observeStructure = () => {
+      structure?.observe(this.host, { childList: true, subtree: true });
+      this.observeStructure = null;
+    };
 
     // A list that scrolls inside the node moves its handles the same way. A scroll event does not bubble, so it is
     // caught on its way down to the list.
@@ -106,6 +111,7 @@ export class NodeHandlesControllerDirective {
       this.viewportService.readableViewport().zoom,
     );
     const measurements = handles.map((handle) => handle.measure(context));
+    this.observeStructure?.();
 
     handles.forEach((handle, index) => handle.applyMeasurement(measurements[index]));
   }
