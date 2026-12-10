@@ -1,34 +1,60 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import {
-  DemoIconComponent,
-  DemoIconName,
-  DocsBadgeTone,
-  DocsKit,
-  SCENE_BACKGROUND,
-  withSceneSettings,
-} from '@docs/shared';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { DemoIconComponent, DemoIconName, DocsKit, media, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { createEdges, createNodes, provideVflow, Vflow } from 'ngx-vflow';
+import { Connection, createEdge, createEdges, createNodes, DeleteRequest, Edge, provideVflow, Vflow } from 'ngx-vflow';
 
-/** What a step is, shown by the color of its icon: where the process starts, a decision of a person, an action. */
-type StepKind = 'trigger' | 'review' | 'action';
+/** What a step does, shown by the color of its icon tile. */
+type StepKind = 'webhook' | 'condition' | 'alert' | 'tracker' | 'email' | 'delay' | 'survey';
 
 interface StepData {
   title: string;
   kind: StepKind;
+  /** The service or kind of step, under the title. */
+  service: string;
   icon: DemoIconName;
-  description: string;
 }
 
-/** Where an edge stands in the process: done, still open, or a branch the decision ruled out. */
-type EdgeState = 'taken' | 'open' | 'skipped';
+/** Where a step stands in the current run. */
+type StepStatus = 'idle' | 'running' | 'done' | 'skipped';
 
-/** The kind of a step is the color of its icon tile, the application's own: the parts ship no palette. */
+/** Where an edge stands in the current run, read from the steps at its ends. */
+type EdgeState = 'idle' | 'running' | 'done' | 'skipped';
+
+/** The color of a kind is the application's own: the parts ship no palette. */
 const KIND_COLOR: Record<StepKind, string> = {
-  trigger: '[--icon-color:var(--color-cyan-600)]',
-  review: '[--icon-color:var(--color-violet-500)]',
-  action: '[--icon-color:var(--color-teal-600)]',
+  webhook: '[--icon-color:var(--color-amber-500)]',
+  condition: '[--icon-color:var(--color-violet-500)]',
+  alert: '[--icon-color:var(--color-rose-500)]',
+  tracker: '[--icon-color:var(--color-sky-500)]',
+  email: '[--icon-color:var(--color-fuchsia-500)]',
+  delay: '[--icon-color:var(--color-orange-500)]',
+  survey: '[--icon-color:var(--color-teal-500)]',
 };
+
+const STATUS_LABEL: Record<StepStatus, string> = {
+  idle: 'Waiting',
+  running: 'Running',
+  done: 'Done',
+  skipped: 'Skipped',
+};
+
+/** The condition step and its branches: each branch is a row with an exit of its own. */
+const CONDITION = 'priority';
+const BRANCHES = [
+  { id: 'urgent', name: 'Urgent' },
+  { id: 'normal', name: 'Normal' },
+] as const;
+type Branch = (typeof BRANCHES)[number]['id'];
+
+/** The tickets that start the runs, one after another, so both branches run. */
+const TICKETS: readonly { from: string; priority: Branch }[] = [
+  { from: 'mila@shop.io', priority: 'urgent' },
+  { from: 'jon@shop.io', priority: 'normal' },
+];
+
+const STEP_MS = 900;
+/** How long a finished run stays on screen before the next ticket. */
+const HOLD_MS = 1800;
 
 @Component({
   selector: 'app-ui-workflow-demo',
@@ -36,128 +62,121 @@ const KIND_COLOR: Record<StepKind, string> = {
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <docs-demo framed role="region" aria-label="Approval workflow demo">
-      <!-- The process runs from the top down, so the scene is about as wide as the docs column and fits it at nearly
-           its real size. It fits by its width, which leaves a band above and below the cards for the viewport
-           controls. -->
-      <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.86 of its width)
-           plus a band above and below it for the viewport controls. -->
-      <div class="h-185 max-sm:h-[calc((100vw-4rem)*0.86+9rem)]">
+    <docs-demo framed role="region" aria-label="Workflow automation demo">
+      <!-- The scene is about four times as wide as it is tall and fits by its width, which leaves a band above and below
+           it for the panels. On a phone the frame is as tall as the scene there (0.3 of its width) plus those bands. -->
+      <div class="h-80 max-sm:h-[calc((100vw-4rem)*0.3+9rem)]">
         <vflow
           #flow
           [nodes]="nodes"
-          [edges]="edges"
+          [edges]="edges()"
           [background]="background"
           [maxZoom]="2"
-          (initialized)="flow.fitView({ maxZoom: 1 })">
-          <article *vNode="let ctx of nodes" vuiNode class="w-[230px] text-[14px]" [attr.data-step]="ctx.node.id">
-            <header vuiNodeHeader>
-              <span docsNodeIcon tile [class]="kindColor[ctx.data().kind]">
-                <app-demo-icon [name]="ctx.data().icon" />
+          (connect)="connect($event)"
+          (deleteRequest)="remove($event)"
+          (initialized)="flow.fitView({ maxZoom: 1 }); start()">
+          <article
+            *vNode="let ctx of nodes"
+            vuiNode
+            class="w-48 text-[13px] transition-shadow data-[status=running]:border-vui-accent data-[status=running]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--vui-accent)_30%,transparent)]"
+            [attr.data-step]="ctx.node.id"
+            [attr.data-status]="statusOf(ctx.node.id)">
+            @let data = ctx.data();
+            @let status = statusOf(ctx.node.id);
+            <header vuiNodeHeader class="last:border-b-0">
+              <span docsNodeIcon tile [class]="kindColor[data.kind]"><app-demo-icon [name]="data.icon" /></span>
+              <span vuiTitle class="flex flex-col">
+                <span>{{ data.title }}</span>
+                <span vuiMeta>{{ data.service }}</span>
               </span>
-              <span vuiTitle>{{ ctx.data().title }}</span>
-            </header>
-            <div class="p-vui-3">
-              <p class="m-0 min-h-[2lh] text-vui-muted">{{ ctx.data().description }}</p>
-            </div>
-            <!-- As tall as a footer with a button, so every card has the same height and straight edges stay
-                 straight. -->
-            <footer vuiNodeFooter class="min-h-[calc(28px+var(--vui-space)*6+1px)]">
-              @let status = statusOf(ctx.node.id);
-              <span data-testid="status" [docsBadge]="status.tone">{{ status.text }}</span>
-              @if (ctx.node.id === 'review') {
-                <!-- One button that turns into the way back, so the focus stays on it after the decision. -->
-                <button
-                  class="ms-auto"
-                  vNoDrag
-                  vNoSelect
-                  type="button"
-                  [docsButton]="approved() ? 'plain' : 'primary'"
-                  (click)="approved.set(!approved())">
-                  {{ approved() ? 'Reset' : 'Approve' }}
-                </button>
+              <!-- The status of the step in the current run: a ring, a spinner, a check or a dash. -->
+              <!-- A strut puts the status on the first line of the title, as the icon is. -->
+              <span class="demo-strut inline-flex min-h-[1lh] flex-none items-center">
+                <span
+                  role="img"
+                  class="box-border flex size-4 flex-none items-center justify-center rounded-full border-[1.5px] border-solid border-vui-line text-white data-[status=done]:border-vui-success data-[status=done]:bg-vui-success data-[status=running]:animate-spin data-[status=running]:border-vui-accent data-[status=running]:border-t-transparent data-[status=skipped]:border-dashed"
+                  data-testid="status"
+                  [attr.data-status]="status"
+                  [attr.aria-label]="statusLabel[status]">
+                  @if (status === 'done') {
+                    <svg
+                      aria-hidden="true"
+                      width="10"
+                      height="10"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M3 8.5l3 3 7-7" />
+                    </svg>
+                  }
+                </span>
+              </span>
+              @if (ctx.node.id !== 'ticket') {
+                <span
+                  vuiHandle
+                  handleType="target"
+                  position="left"
+                  [vuiHandleConnected]="connected().has(ctx.node.id)"></span>
               }
-            </footer>
-            <!-- Display only: plain core handles anchor the edges, with no port drawn under the arrowheads. -->
-            @if (ctx.node.id !== 'received') {
-              <span vHandle handleType="target" position="top" [canStart]="false" [canAccept]="false"></span>
+              @if (data.kind !== 'condition') {
+                <span
+                  vuiHandle
+                  handleType="source"
+                  position="right"
+                  [vuiHandleConnected]="connected().has(ctx.node.id + '/')"></span>
+              }
+            </header>
+            @if (data.kind === 'webhook') {
+              <!-- The payload of the ticket that started the current run. -->
+              <div class="p-vui-2">
+                <code
+                  class="block rounded-vui-control bg-vui-surface-muted px-vui-2 py-vui-1 font-mono text-xs text-vui-muted"
+                  >{{ ticket().from }} · <b class="text-vui-foreground">{{ branchName(ticket().priority) }}</b></code
+                >
+              </div>
             }
-            @if (ctx.node.id === 'received') {
-              <span vHandle handleType="source" position="bottom" [canStart]="false" [canAccept]="false"></span>
-            }
-            @if (ctx.node.id === 'review') {
-              <!-- One exit per branch, one on each side: a branch starts apart and its condition sits at its start. -->
-              <span
-                vHandle
-                handleType="source"
-                position="left"
-                handleId="approved"
-                [canStart]="false"
-                [canAccept]="false"></span>
-              <span
-                vHandle
-                handleType="source"
-                position="right"
-                handleId="changes"
-                [canStart]="false"
-                [canAccept]="false"></span>
-            }
-            @if (ctx.selected()) {
-              <!-- Edges enter a step from above, so the toolbar of a step with an incoming edge sits below it, clear
-                   of the edge and its label. -->
-              <v-node-toolbar [position]="entered.has(ctx.node.id) ? 'bottom' : 'top'">
-                <div vuiToolbar>
-                  <button
-                    docsButton="plain"
-                    small
-                    vNoDrag
-                    vNoSelect
-                    type="button"
-                    [attr.aria-label]="'Zoom to ' + ctx.data().title"
-                    (click)="flow.fitView({ nodes: [ctx.node.id], padding: 0.5 })">
-                    Zoom to node
-                  </button>
+            @if (data.kind === 'condition') {
+              @for (branch of branches; track branch.id) {
+                <!-- The branch the run took is in the foreground once the condition has run. -->
+                <div
+                  vuiRow
+                  class="min-h-7 justify-end text-xs text-vui-muted data-taken:font-semibold data-taken:text-vui-foreground"
+                  [attr.data-branch]="branch.id"
+                  [attr.data-taken]="status === 'done' && ticket().priority === branch.id ? '' : null">
+                  {{ branch.name }}
+                  <span
+                    vuiHandle
+                    handleType="source"
+                    position="right"
+                    [handleId]="branch.id"
+                    [vuiHandleConnected]="connected().has(ctx.node.id + '/' + branch.id)"></span>
                 </div>
-              </v-node-toolbar>
+              }
             }
           </article>
-          <ng-template let-ctx vEdge>
-            @let state = edgeState(ctx.edge.id);
-            <svg:g>
-              <!-- The process state is the application's own, drawn by utilities keyed on its attribute; a selected
-                   edge keeps the library color. -->
-              <svg:path
-                vuiEdge
-                class="data-[state=taken]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=skipped]:not-[[data-v-selected]_*]:opacity-45 data-[state=skipped]:not-[[data-v-selected]_*]:[stroke-dasharray:4_4]"
-                [attr.data-state]="state" />
-            </svg:g>
-            <!-- On a ruled-out branch only the text fades: the label keeps its opaque surface over the dashed line. -->
-            @if (ctx.data()?.start; as text) {
-              <span
-                *vEdgeLabel="'start'"
-                vuiEdgeLabel
-                class="data-[state=skipped]:text-vui-muted"
-                [attr.data-label]="text"
-                [attr.data-state]="state"
-                >{{ text }}</span
-              >
-            }
-            @if (ctx.data()?.center; as text) {
-              <span
-                *vEdgeLabel
-                vuiEdgeLabel
-                class="data-[state=skipped]:text-vui-muted"
-                [attr.data-label]="text"
-                [attr.data-state]="state"
-                >{{ text }}</span
-              >
-            }
-            @if (ctx.data()?.end; as text) {
-              <span *vEdgeLabel="'end'" vuiEdgeLabel vuiMeta [attr.data-label]="text" [attr.data-state]="state">{{
-                text
-              }}</span>
-            }
-          </ng-template>
+          <svg:g *vEdge="let ctx">
+            @let state = edgeState(ctx.edge);
+            <!-- The run is the application's own state, drawn by utilities keyed on its attribute; a selected edge
+                 keeps the library color. -->
+            <svg:path
+              vuiEdge
+              class="data-[state=done]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=running]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=skipped]:opacity-45 data-[state=idle]:stroke-1 data-[state=skipped]:stroke-1"
+              [attr.stroke-dasharray]="state === 'running' ? '6 6' : state === 'skipped' ? '4 4' : null"
+              [attr.data-state]="state">
+              @if (state === 'running') {
+                <svg:animate attributeName="stroke-dashoffset" values="12;0" dur="0.6s" repeatCount="indefinite" />
+              }
+            </svg:path>
+          </svg:g>
+          <div vuiToolbar vPanel="top-left">
+            <!-- Runs repeat, so they can be paused. -->
+            <button docsButton="plain" small type="button" (click)="toggle()">
+              <app-demo-icon [name]="playing() ? 'pause' : 'play'" /> {{ playing() ? 'Pause' : 'Run' }}
+            </button>
+          </div>
           <vui-controls vPanel="bottom-left" />
         </vflow>
       </div>
@@ -165,90 +184,151 @@ const KIND_COLOR: Record<StepKind, string> = {
   `,
 })
 export class WorkflowDemoComponent {
-  protected readonly approved = signal(false);
   protected readonly background = SCENE_BACKGROUND;
   protected readonly kindColor = KIND_COLOR;
-  protected readonly nodes = createNodes<StepData>([
-    step('received', { x: 265, y: 0 }, 'trigger', 'Invoice received', 'arrow-down', 'A new invoice from the supplier.'),
-    step('review', { x: 265, y: 236 }, 'review', 'Finance review', 'search', 'Check the amount and approve payment.'),
-    step(
-      'paid',
-      { x: 0, y: 472 },
-      'action',
-      'Schedule payment',
-      'arrow-right',
-      'Send the approved invoice to accounting.',
-    ),
-    step(
-      'fix',
-      { x: 530, y: 472 },
-      'action',
-      'Request correction',
-      'alert',
-      'The supplier must provide a purchase order.',
-    ),
-  ]);
-  protected readonly edges = createEdges([
-    {
-      id: 'received-review',
-      source: 'received',
-      target: 'review',
-      curve: 'smooth-step',
-      markers: { end: {} },
-      // Labels at the start, center and end of an edge follow its geometry.
-      data: { center: '€12,400' },
-    },
-    {
-      id: 'review-paid',
-      source: 'review',
-      sourceHandle: 'approved',
-      target: 'paid',
-      curve: 'smooth-step',
-      markers: { end: {} },
-      data: { start: 'Approved', end: 'within 1 day' },
-    },
-    {
-      id: 'review-fix',
-      source: 'review',
-      sourceHandle: 'changes',
-      target: 'fix',
-      curve: 'smooth-step',
-      markers: { end: {} },
-      data: { start: 'Rejected' },
-    },
-  ]);
-  /** Steps an edge leads into. */
-  protected readonly entered = new Set(this.edges.map((edge) => edge.target));
+  protected readonly statusLabel = STATUS_LABEL;
+  protected readonly branches = BRANCHES;
 
-  /** Application statuses follow the decision; the library only draws them. */
-  protected statusOf(id: string): { tone: DocsBadgeTone; text: string } {
-    const approved = this.approved();
-    switch (id) {
-      case 'received':
-        return { tone: 'success', text: 'Complete' };
-      case 'review':
-        return approved ? { tone: 'success', text: 'Approved' } : { tone: 'warning', text: 'Waiting' };
-      case 'paid':
-        return approved ? { tone: 'info', text: 'Scheduled' } : { tone: 'neutral', text: 'Pending' };
-      default:
-        return approved ? { tone: 'neutral', text: 'Not needed' } : { tone: 'danger', text: 'Missing PO' };
-    }
+  // Columns 240 apart, wide enough for the turns of a step edge. The trigger and the condition share a header line,
+  // and the normal exit is level with the step it leads to, so those edges run straight.
+  protected readonly nodes = createNodes<StepData>([
+    step('ticket', { x: 0, y: 120 }, 'Ticket opened', 'webhook', 'Webhook', 'bolt'),
+    step(CONDITION, { x: 240, y: 120 }, 'Which priority?', 'condition', 'Condition', 'branch'),
+    step('page', { x: 480, y: 0 }, 'Page on-call', 'alert', 'Alert', 'bell'),
+    step('incident', { x: 480, y: 90 }, 'Open incident', 'tracker', 'Tracker', 'flag'),
+    step('reply', { x: 480, y: 202 }, 'Send auto-reply', 'email', 'Email', 'mail'),
+    step('wait', { x: 720, y: 202 }, 'Wait 1 day', 'delay', 'Delay', 'clock'),
+    step('rating', { x: 960, y: 202 }, 'Ask for a rating', 'survey', 'Survey', 'star'),
+  ]);
+  protected readonly edges = signal<Edge[]>(
+    createEdges([
+      wire('ticket', CONDITION),
+      wire(CONDITION, 'page', 'urgent'),
+      wire(CONDITION, 'incident', 'urgent'),
+      wire(CONDITION, 'reply', 'normal'),
+      wire('reply', 'wait'),
+      wire('wait', 'rating'),
+    ]),
+  );
+
+  /** `${target}` and `${source}/${sourceHandle}` of every edge, for the filled ports. */
+  protected readonly connected = computed(
+    () => new Set(this.edges().flatMap((edge) => [edge.target, `${edge.source}/${edge.sourceHandle ?? ''}`])),
+  );
+
+  /** How many runs have started; the ticket of a run alternates. */
+  protected readonly run = signal(0);
+  protected readonly ticket = computed(() => TICKETS[this.run() % TICKETS.length]);
+  protected readonly status = signal<ReadonlyMap<string, StepStatus>>(new Map());
+  protected readonly playing = signal(false);
+
+  private route = plan([], 'urgent');
+  private step = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  protected edgeState(id: string): EdgeState {
-    if (id === 'received-review') return 'taken';
-    if (!this.approved()) return 'open';
-    return id === 'review-paid' ? 'taken' : 'skipped';
+  /** Runs start by themselves once the flow is on screen, unless the reader asked for less motion. */
+  protected start() {
+    if (!media('(prefers-reduced-motion: reduce)')) this.toggle();
+  }
+
+  protected toggle() {
+    clearTimeout(this.timer);
+    this.playing.update((playing) => !playing);
+    if (this.playing()) this.tick();
+  }
+
+  protected statusOf(id: string): StepStatus {
+    return this.status().get(id) ?? 'idle';
+  }
+
+  protected branchName(id: Branch) {
+    return BRANCHES.find((branch) => branch.id === id)!.name;
+  }
+
+  protected edgeState(edge: Edge): EdgeState {
+    const from = this.statusOf(edge.source);
+    const to = this.statusOf(edge.target);
+    if (from === 'skipped' || to === 'skipped' || (from === 'done' && !taken(edge, this.ticket().priority))) {
+      return 'skipped';
+    }
+    return from === 'done' && (to === 'running' || to === 'done') ? to : 'idle';
+  }
+
+  /** A new edge is part of the next run: the run follows the edges. */
+  protected connect(connection: Connection) {
+    this.edges.update((edges) => [
+      ...edges,
+      createEdge({ ...connection, id: crypto.randomUUID(), curve: 'smooth-step' }),
+    ]);
+  }
+
+  /** Delete removes selected edges; the steps stay. */
+  protected remove({ edgeIds }: DeleteRequest) {
+    this.edges.update((edges) => edges.filter((edge) => !edgeIds.includes(edge.id)));
+  }
+
+  /**
+   * One step of the run: the steps of the previous level are done, those of the next one run. Once the condition is
+   * done, every step the run will not reach is skipped. A finished run holds, then the next ticket starts.
+   */
+  private tick() {
+    if (this.step > this.route.levels.length) {
+      this.run.update((run) => run + 1);
+      this.step = 0;
+    }
+    if (this.step === 0) this.route = plan(this.edges(), this.ticket().priority);
+    const { levels, reached } = this.route;
+    const step = this.step++;
+
+    this.status.update((previous) => {
+      const next = new Map(step === 0 ? [] : previous);
+      for (const id of levels[step - 1] ?? []) next.set(id, 'done');
+      for (const id of levels[step] ?? []) next.set(id, 'running');
+      if (levels[step - 1]?.includes(CONDITION)) {
+        for (const node of this.nodes) if (!reached.has(node.id)) next.set(node.id, 'skipped');
+      }
+      return next;
+    });
+    this.timer = setTimeout(() => this.tick(), step === levels.length ? HOLD_MS : STEP_MS);
+  }
+}
+
+/** Whether an edge is on the branch the ticket takes: only the exits of the condition choose. */
+function taken(edge: Edge, branch: Branch) {
+  return edge.source !== CONDITION || edge.sourceHandle === branch;
+}
+
+/** The steps a ticket reaches, level by level from the trigger along the edges it takes. */
+function plan(edges: Edge[], branch: Branch) {
+  const levels = [['ticket']];
+  const reached = new Set(levels[0]);
+  for (;;) {
+    const next = new Set<string>();
+    for (const edge of edges) {
+      if (levels.at(-1)!.includes(edge.source) && taken(edge, branch) && !reached.has(edge.target))
+        next.add(edge.target);
+    }
+    if (!next.size) return { levels, reached };
+    next.forEach((id) => reached.add(id));
+    levels.push([...next]);
   }
 }
 
 function step(
   id: string,
   point: { x: number; y: number },
-  kind: StepKind,
   title: string,
+  kind: StepKind,
+  service: string,
   icon: DemoIconName,
-  description: string,
 ) {
-  return { id, point, ariaLabel: title, data: { title, kind, icon, description } };
+  return { id, point, ariaLabel: title, data: { title, kind, service, icon } };
+}
+
+function wire(source: string, target: string, sourceHandle?: Branch) {
+  return { id: `${source}-${target}`, source, target, sourceHandle, curve: 'smooth-step' as const };
 }

@@ -32,92 +32,120 @@ async function portRim(port: Locator, side: 'left' | 'right'): Promise<Point> {
 }
 
 test.describe('workflow', () => {
+  /** The status of a step in the current run. */
+  const status = (demo: Locator, id: string) => demo.locator(`[data-v-node="${id}"] [data-testid="status"]`);
+  /** The drawn line of an edge, which carries its run state. */
+  const line = (demo: Locator, id: string) => demo.locator(`[data-v-edge="${id}"] path[data-state]`);
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/examples/applications/workflow');
   });
 
-  test('the nodes are the consumer markup, with one header each and the same height', async ({ page }) => {
+  test('the steps are the consumer markup, and the condition has one exit per branch', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
-    await expect(demo.locator('[data-v-node]')).toHaveCount(4);
-    await expect(demo.locator('[data-v-edge]')).toHaveCount(3);
-    await expect(demo.locator('[data-label]')).toHaveCount(4);
+    await expect(demo.locator('[data-v-node]')).toHaveCount(7);
+    await expect(demo.locator('[data-v-edge]')).toHaveCount(6);
     // Directives style the consumer article and header, without injecting wrapper elements.
-    await expect(demo.locator('article > header')).toHaveCount(4);
-    // Every card is as tall as the one with a button, so the straight edge between them has no step.
-    const heights = await demo
-      .locator('[data-v-node]')
-      .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
-    expect(new Set(heights).size).toBe(1);
+    await expect(demo.locator('article > header')).toHaveCount(7);
+    const condition = demo.locator('[data-v-node="priority"]');
+    await expect(condition.locator('[data-branch] [data-v-handle-type="source"]')).toHaveCount(2);
+    // The normal exit is level with the step it leads to: the edge between them is straight.
+    const normal = await center(condition.locator('[data-branch="normal"] [data-v-handle]'));
+    const reply = await center(demo.locator('[data-v-node="reply"] [data-v-handle-type="target"]'));
+    expect(Math.abs(normal.y - reply.y)).toBeLessThan(1);
   });
 
-  test('a selected node shows its toolbar and keeps its status', async ({ page }) => {
+  test('runs alternate between the branches and draw where every step stands', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
-    const review = demo.locator('[data-v-node="review"]');
+    const slow = { timeout: 15_000 };
 
-    await review.locator('header').click();
-
-    await expect(review).toHaveAttribute('data-v-selected', '');
-    await expect(review.getByTestId('status')).toHaveText('Waiting');
-    await expect(demo.getByRole('button', { name: 'Zoom to Finance review', exact: true })).toBeVisible();
-  });
-
-  test('approving the review updates the statuses and draws the decision on the edges', async ({ page }) => {
-    const demo = page.locator('app-ui-workflow-demo');
-    const status = (id: string) => demo.locator(`[data-v-node="${id}"]`).getByTestId('status');
-    const taken = demo.locator('[data-v-edge] path[data-state="taken"]');
-    await expect(status('paid')).toHaveText('Pending');
-    await expect(status('fix')).toHaveText('Missing PO');
-    await expect(taken).toHaveCount(1);
-    // The state is drawn, not only declared: a taken edge has another stroke than an open one.
-    const open = demo.locator('[data-v-edge="review-paid"] path[data-state]');
-    expect(await style(taken, 'stroke')).not.toBe(await style(open, 'stroke'));
-
-    // A status is presentation only: the node keeps its action enabled.
-    const approve = demo.getByRole('button', { name: 'Approve', exact: true });
-    await approve.focus();
-    await page.keyboard.press('Enter');
-
-    await expect(status('review')).toHaveText('Approved');
-    await expect(status('paid')).toHaveText('Scheduled');
-    await expect(status('fix')).toHaveText('Not needed');
-    await expect(taken).toHaveCount(2);
-    const skipped = demo.locator('[data-v-edge="review-fix"] path[data-state]');
+    // The first ticket is urgent: both urgent steps run, the normal branch is ruled out.
+    await expect(demo.locator('code')).toContainText('Urgent');
+    await expect(status(demo, 'page')).toHaveAttribute('data-status', 'done', slow);
+    await expect(status(demo, 'incident')).toHaveAttribute('data-status', 'done');
+    await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
+    await expect(status(demo, 'page')).toHaveAccessibleName('Done');
+    await expect(demo.locator('[data-branch="urgent"]')).toHaveAttribute('data-taken', '');
+    // The state is drawn, not only declared: a finished edge has another stroke than an idle one.
+    await expect(line(demo, 'priority-page')).toHaveAttribute('data-state', 'done');
+    const skipped = line(demo, 'priority-reply');
     await expect(skipped).toHaveAttribute('data-state', 'skipped');
     await expect(skipped).toHaveCSS('stroke-dasharray', '4px, 4px');
     await expect(skipped).toHaveCSS('opacity', '0.45');
-    await expect(demo.locator('[data-label="Rejected"]')).toHaveAttribute('data-state', 'skipped');
+    expect(await style(line(demo, 'priority-page'), 'stroke')).not.toBe(await style(skipped, 'stroke'));
 
-    // The decision can be taken back: the button becomes Reset and keeps the focus.
-    const reset = demo.getByRole('button', { name: 'Reset', exact: true });
-    await expect(reset).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(status('review')).toHaveText('Waiting');
-    await expect(status('fix')).toHaveText('Missing PO');
-    await expect(approve).toBeFocused();
+    // The next ticket takes the other branch.
+    await expect(demo.locator('code')).toContainText('Normal', slow);
+    await expect(status(demo, 'rating')).toHaveAttribute('data-status', 'done', slow);
+    await expect(status(demo, 'page')).toHaveAttribute('data-status', 'skipped');
   });
 
-  test('a selected edge takes the selection color over its process state', async ({ page }) => {
+  test('pause holds the run where it is', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
-    await demo.getByRole('button', { name: 'Approve', exact: true }).click();
-    const edge = demo.locator('[data-v-edge="review-paid"]');
-    const path = edge.locator('path[data-state="taken"]');
-    const stroke = await style(path, 'stroke');
+    await expect(status(demo, 'ticket')).not.toHaveAttribute('data-status', 'idle');
 
-    // The approved branch is long enough to click between its labels, which sit at its start and its end.
-    const middle = await pathPoint(edgePath(demo, 'review-paid'), 0.5);
-    await page.mouse.click(middle.x, middle.y);
+    await demo.getByRole('button', { name: 'Pause', exact: true }).click();
 
-    await expect(edge).toHaveAttribute('data-v-selected', '');
-    await expect.poll(() => style(path, 'stroke')).not.toBe(stroke);
+    const run = demo.getByRole('button', { name: 'Run', exact: true });
+    await expect(run).toBeVisible();
+    const states = () =>
+      demo.locator('[data-testid="status"]').evaluateAll((all) => all.map((s) => s.dataset['status']));
+    const paused = await states();
+    await page.waitForTimeout(2000);
+    expect(await states()).toEqual(paused);
   });
 
-  test('the dark docs theme changes the colors of nodes, and an edge keeps the line color of both themes', async ({
+  test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('runs wait for Run, and a new connection is part of the next run', async ({ page }) => {
+      const demo = page.locator('app-ui-workflow-demo');
+      const run = demo.getByRole('button', { name: 'Run', exact: true });
+      await expect(run).toBeVisible();
+      await page.waitForTimeout(1500);
+      await expect(status(demo, 'ticket')).toHaveAttribute('data-status', 'idle');
+
+      // The urgent branch does not reach the rating step, until an urgent step leads to it.
+      await demo.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await drag(
+        page,
+        demo.locator('[data-v-node="incident"] [data-v-handle-type="source"]'),
+        demo.locator('[data-v-node="rating"] [data-v-handle-type="target"]'),
+      );
+      await expect(demo.locator('[data-v-edge]')).toHaveCount(7);
+
+      await run.click();
+
+      await expect(status(demo, 'rating')).toHaveAttribute('data-status', 'done', { timeout: 10_000 });
+      await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
+    });
+
+    test('a selected edge takes the selection color over its run state', async ({ page }) => {
+      const demo = page.locator('app-ui-workflow-demo');
+      await demo.getByRole('button', { name: 'Run', exact: true }).click();
+      const edge = demo.locator('[data-v-edge="priority-page"]');
+      await expect(line(demo, 'priority-page')).toHaveAttribute('data-state', 'done', { timeout: 10_000 });
+      await demo.getByRole('button', { name: 'Pause', exact: true }).click();
+      const stroke = await style(line(demo, 'priority-page'), 'stroke');
+
+      await demo.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      // Both urgent edges share their vertical run: the last leg, into the step, is this edge's own.
+      const leg = await pathPoint(edgePath(demo, 'priority-page'), 0.95);
+      await page.mouse.click(leg.x, leg.y);
+
+      await expect(edge).toHaveAttribute('data-v-selected', '');
+      await expect.poll(() => style(line(demo, 'priority-page'), 'stroke')).not.toBe(stroke);
+    });
+  });
+
+  test('the dark docs theme changes the colors of steps, and an idle edge keeps the line color of both themes', async ({
     page,
   }) => {
     const demo = page.locator('app-ui-workflow-demo');
+    await demo.getByRole('button', { name: 'Pause', exact: true }).click();
     await setDocsTheme(page, 'light');
-    const card = demo.locator('[data-v-node="review"] article');
-    const path = demo.locator('[data-v-edge="review-fix"] path[data-state]');
+    const card = demo.locator('[data-v-node="wait"] article');
+    const path = demo.locator('[data-v-edge="wait-rating"] path[data-state]');
     const light = { card: await style(card, 'background-color'), edge: await style(path, 'stroke') };
 
     await setDocsTheme(page, 'dark');
@@ -155,46 +183,6 @@ test.describe('workflow', () => {
     await expect.poll(zoom).toBeCloseTo(0.2, 5);
     await fitView.click();
     await expect(zoomOut).toBeEnabled();
-  });
-
-  test('edge labels at the start, center and end sit on their edge and move with a dragged node', async ({ page }) => {
-    const demo = page.locator('app-ui-workflow-demo');
-    const labels: [string, string][] = [
-      ['€12,400', 'received-review'],
-      ['Approved', 'review-paid'],
-      ['within 1 day', 'review-paid'],
-      ['Rejected', 'review-fix'],
-    ];
-    /** How far the center of each label is from the path of its edge. */
-    const offEdge = () =>
-      demo.evaluate((root, labels) => {
-        return labels.map(([name, id]) => {
-          const edge = root.querySelector<SVGPathElement>(`[data-v-edge="${id}"] [data-v-interactive-edge]`)!;
-          const matrix = edge.getScreenCTM()!;
-          const total = edge.getTotalLength();
-          const rect = root.querySelector(`[data-label="${name}"]`)!.getBoundingClientRect();
-          const middle = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-          let best = Infinity;
-          for (let length = 0; length <= total; length += 2) {
-            const point = edge.getPointAtLength(length).matrixTransform(matrix);
-            best = Math.min(best, Math.hypot(point.x - middle.x, point.y - middle.y));
-          }
-          return best;
-        });
-      }, labels);
-    await expect.poll(async () => Math.max(...(await offEdge()))).toBeLessThan(2);
-    const approved = demo.locator('[data-label="Approved"]');
-    const before = (await approved.boundingBox())!;
-
-    // Center the node: the docs header is sticky and would cover an element scrolled to the top edge.
-    const paid = demo.locator('[data-v-node="paid"]');
-    await paid.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-    const header = await center(paid.locator('header'));
-    await drag(page, header, { x: header.x + 60, y: header.y + 90 });
-
-    // The labels of the edge into the dragged node move with it and stay on its path.
-    await expect.poll(async () => (await approved.boundingBox())!.y).not.toBeCloseTo(before.y, 0);
-    await expect.poll(async () => Math.max(...(await offEdge()))).toBeLessThan(2);
   });
 });
 

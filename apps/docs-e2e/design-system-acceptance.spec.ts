@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 
 const pages = [
-  ['workflow', 'app-ui-workflow-demo', 'received'],
+  ['workflow', 'app-ui-workflow-demo', 'ticket'],
   ['pipeline', 'app-ui-pipeline-demo', 'photo'],
   ['erd-schema-mapping', 'app-ui-entities-demo', 'customer'],
   ['relationships-map', 'app-ui-relationships-demo', 'ana'],
