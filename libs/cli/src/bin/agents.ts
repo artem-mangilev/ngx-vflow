@@ -37,7 +37,7 @@ export function withBlock(text: string): string {
 /**
  * `npx @vflow/cli agents`: points the coding agents of the project at the skill in node_modules. Writes the block to
  * AGENTS.md, to an existing CLAUDE.md that does not import AGENTS.md, and a stub skill to .claude/skills and
- * .agents/skills. Returns what changed.
+ * .agents/skills. Returns what changed as `CREATE <path>` and `UPDATE <path>` lines, the way `ui` reports.
  */
 export function writeAgentFiles(root: string): string[] {
   if (!existsSync(join(root, 'package.json'))) {
@@ -46,12 +46,13 @@ export function writeAgentFiles(root: string): string[] {
   const changed: string[] = [];
   const write = (path: string, next: (text: string) => string) => {
     const file = join(root, path);
-    const text = existsSync(file) ? readFileSync(file, 'utf-8') : '';
+    const exists = existsSync(file);
+    const text = exists ? readFileSync(file, 'utf-8') : '';
     const result = next(text);
     if (result === text) return;
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, result);
-    changed.push(path);
+    changed.push(`${exists ? 'UPDATE' : 'CREATE'} ${path}`);
   };
 
   write('AGENTS.md', withBlock);

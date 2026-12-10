@@ -415,4 +415,19 @@ describe('ui in Angular CLI', () => {
 
     expect(readJson(tree, 'tsconfig.app.json').include).toEqual(['src/**/*.ts', 'libs/vflow-ui/src/**/*.ts']);
   });
+
+  it('adds no include for parts that the app sources already take in', async () => {
+    writeJson(tree, 'tsconfig.app.json', { extends: './tsconfig.json', include: ['./src/**/*.ts'] });
+    const before = tree.read('tsconfig.app.json', 'utf-8');
+
+    await uiGenerator(tree, { angularCli: true, directory: 'src/flow-ui' });
+
+    expect(tree.read('tsconfig.app.json', 'utf-8')).toBe(before);
+  });
+
+  it('keeps the app sources alone in a new include when they take the parts in', async () => {
+    await uiGenerator(tree, { angularCli: true, directory: 'src/flow-ui' });
+
+    expect(readJson(tree, 'tsconfig.app.json').include).toEqual(['src/**/*.ts']);
+  });
 });

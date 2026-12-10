@@ -2,6 +2,7 @@ import { type GeneratorCallback, joinPathFragments, logger, readNxJson, type Tre
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
+import { parse } from 'jsonc-parser';
 import {
   chooseUiInstall,
   findInstalledUi,
@@ -98,12 +99,20 @@ function setupAngularCliProject(tree: Tree, { componentsPath: directory, importA
   ]);
 
   if (!tree.exists('tsconfig.app.json')) return;
-  const glob = `${directory}/src/**/*.ts`;
-  setJsoncValue(tree, 'tsconfig.app.json', ['include'], (json) => {
-    // Without `include` TypeScript compiles every file under the config; keep the app's own sources in it.
-    const include: string[] = Array.isArray(json?.include) ? json.include : ['src/**/*.ts'];
-    return include.includes(glob) ? include : [...include, glob];
-  });
+  const current = parse(tree.read('tsconfig.app.json', 'utf-8')!)?.include;
+  // Without `include` TypeScript compiles every file under the config; keep the app's own sources in it.
+  const include: string[] = Array.isArray(current) ? current : ['src/**/*.ts'];
+  const covered = include.some((glob) => coversParts(glob, directory));
+  if (covered && Array.isArray(current)) return;
+  setJsoncValue(tree, 'tsconfig.app.json', ['include'], () =>
+    covered ? include : [...include, `${directory}/src/**/*.ts`],
+  );
+}
+
+// Whether an include glob such as `src/**/*.ts` already takes the TypeScript files of the parts in `directory`.
+function coversParts(glob: string, directory: string): boolean {
+  const base = glob.replace(/^\.\//, '').match(/^(.*?)\*\*\/\*\.ts$/)?.[1];
+  return base !== undefined && `${directory}/`.startsWith(base);
 }
 
 /**

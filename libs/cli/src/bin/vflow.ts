@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FsTree, flushChanges, printChanges } from 'nx/src/generators/tree';
-import { uiGenerator } from '../generators/ui/generator';
 import { SKILL, writeAgentFiles } from './agents';
 import { parseOptions, USAGE } from './options';
 
@@ -17,7 +16,7 @@ async function main(argv: string[]): Promise<void> {
   if (command === 'agents' && rest.length === 0) {
     const root = process.cwd();
     const changed = writeAgentFiles(root);
-    console.log(changed.length ? changed.map((path) => `UPDATE ${path}`).join('\n') : 'Nothing to change.');
+    console.log(changed.length ? changed.join('\n') : 'Nothing to change.');
     if (!existsSync(join(root, SKILL))) {
       console.log(`\n${SKILL} is not installed yet: install ngx-vflow 3 or later, the files point at it.`);
     }
@@ -35,12 +34,22 @@ async function main(argv: string[]): Promise<void> {
     throw new Error('No angular.json or nx.json here: run the command in the root of the workspace.');
   }
 
-  const tree = new FsTree(root, false);
-  const task = await uiGenerator(tree, { ...parseOptions(rest), angularCli: !nx });
-  const changes = tree.listChanges();
-  printChanges(changes);
-  flushChanges(root, changes);
-  await task?.();
+  // Nx keeps a file index in .nx/workspace-data, which an Angular CLI workspace has no use for. It reads the folder
+  // when its modules load, so it is set first and Nx is loaded after it.
+  const data = nx || process.env['NX_WORKSPACE_DATA_DIRECTORY'] ? undefined : mkdtempSync(join(tmpdir(), 'vflow-cli-'));
+  if (data) process.env['NX_WORKSPACE_DATA_DIRECTORY'] = data;
+  try {
+    const { FsTree, flushChanges, printChanges } = await import('nx/src/generators/tree');
+    const { uiGenerator } = await import('../generators/ui/generator');
+    const tree = new FsTree(root, false);
+    const task = await uiGenerator(tree, { ...parseOptions(rest), angularCli: !nx });
+    const changes = tree.listChanges();
+    printChanges(changes);
+    flushChanges(root, changes);
+    await task?.();
+  } finally {
+    if (data) rmSync(data, { recursive: true, force: true });
+  }
 }
 
 main(process.argv.slice(2)).catch((error: unknown) => {

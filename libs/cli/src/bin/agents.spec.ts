@@ -40,9 +40,9 @@ describe('writeAgentFiles', () => {
 
   it('writes AGENTS.md and the stub skills, and no CLAUDE.md, which would hide AGENTS.md from Claude Code', () => {
     expect(writeAgentFiles(root)).toEqual([
-      'AGENTS.md',
-      '.claude/skills/ngx-vflow/SKILL.md',
-      '.agents/skills/ngx-vflow/SKILL.md',
+      'CREATE AGENTS.md',
+      'CREATE .claude/skills/ngx-vflow/SKILL.md',
+      'CREATE .agents/skills/ngx-vflow/SKILL.md',
     ]);
     expect(read('AGENTS.md')).toBe(`${BLOCK}\n`);
     expect(read('.claude/skills/ngx-vflow/SKILL.md')).toBe(STUB);
@@ -53,7 +53,7 @@ describe('writeAgentFiles', () => {
   it('adds the block to a CLAUDE.md of its own', () => {
     writeFileSync(join(root, 'CLAUDE.md'), '# Claude\n');
 
-    writeAgentFiles(root);
+    expect(writeAgentFiles(root)).toContain('UPDATE CLAUDE.md');
 
     expect(read('CLAUDE.md')).toBe(`# Claude\n\n${BLOCK}\n`);
   });
@@ -61,7 +61,7 @@ describe('writeAgentFiles', () => {
   it('leaves a CLAUDE.md that imports AGENTS.md alone', () => {
     writeFileSync(join(root, 'CLAUDE.md'), '@AGENTS.md\n');
 
-    expect(writeAgentFiles(root)).not.toContain('CLAUDE.md');
+    expect(writeAgentFiles(root)).not.toContain('UPDATE CLAUDE.md');
     expect(read('CLAUDE.md')).toBe('@AGENTS.md\n');
   });
 
