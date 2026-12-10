@@ -1,6 +1,7 @@
 {
   "name": "ngx-vflow",
   "version": "2.7.0",
+  "description": "An Angular library for building node-based editors and interactive diagrams",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",
   "author": "Artem Mangilev",
@@ -12,8 +13,9 @@
     "workflow"
   ],
   "repository": {
+    "type": "git",
     "url": "https://github.com/artem-mangilev/ngx-vflow",
-    "type": "git"
+    "directory": "libs/ngx-vflow"
   },
   "peerDependencies": {
     "@angular/common": "^20.0.0 || ^21.0.0 || ^22.0.0",
