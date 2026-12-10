@@ -73,8 +73,9 @@ CSS on the `.vui-*` selectors. An explicit `data-vui-theme` scope also sets `col
 values are the Tailwind palette, as in shadcn/ui's zinc base with its blue theme; `--vui-accent` is the one accent.
 States retain text/icons alongside their colors.
 
-See the **Design system** ng-doc section for the complete directive/token reference and the workflow, pipeline,
-ERD/mapping and relationships map recipes. Core is headless: it renders no presentation of its own, so every graph
+See the [@vflow/ui](https://www.ngx-vflow.org/packages/ui/overview) pages of the docs for the complete
+directive/token reference, and the Applications examples for the workflow, pipeline, ERD/mapping and relationships
+map. Core is headless: it renders no presentation of its own, so every graph
 uses these parts or your own templates.
 
 `@vflow/ui` is not published to npm: the `@vflow/cli` `ui` generator copies these sources into the application.
