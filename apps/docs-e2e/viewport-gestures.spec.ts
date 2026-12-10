@@ -1,4 +1,4 @@
-import { center, expect, paneBox, test, touchscreen, viewport, type Page } from './fixtures';
+import { center, drag, expect, paneBox, test, touchscreen, viewport, type Page } from './fixtures';
 
 test.use({ hasTouch: true });
 
@@ -96,4 +96,79 @@ test('lazy loading moves to the next node and lands with it centered', async ({ 
     expect(box.y + box.height / 2).toBeCloseTo(pane.y + pane.height / 2, 0);
   }).toPass();
   expect(await viewport(flow)).not.toEqual(initial);
+});
+
+test('a mouse drag on the canvas pans the viewport by the distance it moves', async ({ page }) => {
+  const { flow, empty } = await open(page);
+  const start = await viewport(flow);
+
+  await drag(page, empty, { x: empty.x - 80, y: empty.y - 40 });
+
+  await expect.poll(async () => (await viewport(flow)).x - start.x).toBeCloseTo(-80, 0);
+  expect((await viewport(flow)).y - start.y).toBeCloseTo(-40, 0);
+  expect((await viewport(flow)).zoom).toBe(start.zoom);
+});
+
+test('two fingers moving apart zoom in around the point between them', async ({ page }) => {
+  const { flow, pane } = await open(page);
+  const touch = await touchscreen(page);
+  const before = await viewport(flow);
+  const middle = { x: pane.x + pane.width / 2, y: pane.y + pane.height - 40 };
+  const flowX = (middle.x - pane.x - before.x) / before.zoom;
+
+  await touch('touchStart', [
+    { x: middle.x - 30, y: middle.y },
+    { x: middle.x + 30, y: middle.y },
+  ]);
+  for (let i = 1; i <= 6; i++) {
+    await touch('touchMove', [
+      { x: middle.x - 30 - 5 * i, y: middle.y },
+      { x: middle.x + 30 + 5 * i, y: middle.y },
+    ]);
+  }
+  await touch('touchEnd');
+
+  // The fingers end twice as far apart as they started.
+  await expect.poll(async () => (await viewport(flow)).zoom).toBeCloseTo(before.zoom * 2, 1);
+  const zoomed = await viewport(flow);
+  expect((middle.x - pane.x - zoomed.x) / zoomed.zoom).toBeCloseTo(flowX, 0);
+});
+
+test.describe('viewport control buttons', () => {
+  async function control(page: Page) {
+    await page.goto('/docs/viewport/viewport-control');
+    const demo = page.locator('docs-demo').filter({ has: page.getByRole('button', { name: 'Center on Cart' }) });
+    const flow = demo.locator('vflow');
+    await flow.scrollIntoViewIfNeeded();
+    return { demo, flow, pane: await paneBox(flow) };
+  }
+
+  test('Center on Cart puts the middle of the node, measured by the flow, in the middle of the pane', async ({
+    page,
+  }) => {
+    const { demo, flow, pane } = await control(page);
+    const cart = flow.locator('[data-v-node="cart"]');
+
+    await demo.getByRole('button', { name: 'Center on Cart' }).click();
+
+    await expect(async () => {
+      const middle = await center(cart);
+      expect(middle.x).toBeCloseTo(pane.x + pane.width / 2, 0);
+      expect(middle.y).toBeCloseTo(pane.y + pane.height / 2, 0);
+    }).toPass();
+  });
+
+  test('Zoom in, Zoom out and Fit view change the zoom and bring the first view back', async ({ page }) => {
+    const { demo, flow } = await control(page);
+    const first = await viewport(flow);
+
+    await demo.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(async () => (await viewport(flow)).zoom).toBeGreaterThan(first.zoom);
+    await demo.getByRole('button', { name: 'Zoom out' }).click();
+    await demo.getByRole('button', { name: 'Zoom out' }).click();
+    await expect.poll(async () => (await viewport(flow)).zoom).toBeLessThan(first.zoom);
+
+    await demo.getByRole('button', { name: 'Fit view' }).click();
+    await expect.poll(() => viewport(flow)).toEqual(first);
+  });
 });
