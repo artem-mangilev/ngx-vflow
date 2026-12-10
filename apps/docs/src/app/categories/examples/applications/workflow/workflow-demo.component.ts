@@ -75,7 +75,7 @@ const HOLD_MS = 1800;
           <article
             *vNode="let ctx of nodes"
             vuiNode
-            class="w-48 text-[13px] transition-shadow data-[status=running]:border-vui-accent data-[status=running]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--vui-accent)_30%,transparent)]"
+            class="min-w-48 text-[13px] transition-shadow data-[status=running]:border-vui-accent data-[status=running]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--vui-accent)_30%,transparent)]"
             [attr.data-step]="ctx.node.id"
             [attr.data-status]="statusOf(ctx.node.id)">
             @let data = ctx.data();
@@ -97,8 +97,10 @@ const HOLD_MS = 1800;
             }
             <header vuiNodeHeader class="last:border-b-0">
               <span docsNodeIcon tile [class]="kindColor[data.kind]"><app-demo-icon [name]="data.icon" /></span>
+              <!-- A title stays on one line, so every header has the height of the others and the handles on it line
+                   up whatever the font: the card grows instead. -->
               <span vuiTitle class="flex flex-col">
-                <span>{{ data.title }}</span>
+                <span class="whitespace-nowrap">{{ data.title }}</span>
                 <span vuiMeta>{{ data.service }}</span>
               </span>
               <!-- The status of the step in the current run: a ring, a spinner, a check or a dash. -->
