@@ -36,123 +36,124 @@ test.describe('workflow', () => {
   const status = (demo: Locator, id: string) => demo.locator(`[data-v-node="${id}"] [data-testid="status"]`);
   /** The drawn line of an edge, which carries its run state. */
   const line = (demo: Locator, id: string) => demo.locator(`[data-v-edge="${id}"] path[data-state]`);
+  /** The statuses of all steps, in order. */
+  const states = (demo: Locator) =>
+    demo.locator('[data-testid="status"]').evaluateAll((all) => all.map((s) => (s as HTMLElement).dataset['status']));
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/examples/applications/workflow');
   });
 
-  test('the steps are the consumer markup, and the condition has one exit per branch', async ({ page }) => {
+  test('the steps are the consumer markup, and the branches part and rejoin', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
-    await expect(demo.locator('[data-v-node]')).toHaveCount(7);
+    await expect(demo.locator('[data-v-node]')).toHaveCount(6);
     await expect(demo.locator('[data-v-edge]')).toHaveCount(6);
     // Directives style the consumer article and header, without injecting wrapper elements.
-    await expect(demo.locator('article > header')).toHaveCount(7);
+    await expect(demo.locator('article > header')).toHaveCount(6);
     const condition = demo.locator('[data-v-node="priority"]');
-    await expect(condition.locator('[data-branch] [data-v-handle-type="source"]')).toHaveCount(2);
-    // The normal exit is level with the step it leads to: the edge between them is straight.
-    const normal = await center(condition.locator('[data-branch="normal"] [data-v-handle]'));
-    const reply = await center(demo.locator('[data-v-node="reply"] [data-v-handle-type="target"]'));
-    expect(Math.abs(normal.y - reply.y)).toBeLessThan(1);
+    await expect(condition.locator('[data-v-handle-type="source"]')).toHaveCount(2);
+    await expect(demo.locator('[data-label]')).toHaveText(['Urgent', 'Normal']);
+    // Both branches end at the last step.
+    await expect(demo.locator('[data-v-edge$="-close"]')).toHaveCount(2);
+    // The trigger and the condition share a header line: the edge between them is straight.
+    const exit = await center(demo.locator('[data-v-node="ticket"] [data-v-handle-type="source"]'));
+    const entry = await center(condition.locator('[data-v-handle-type="target"]'));
+    expect(Math.abs(exit.y - entry.y)).toBeLessThan(1);
   });
 
   test('runs alternate between the branches and draw where every step stands', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
     const slow = { timeout: 15_000 };
 
-    // The first ticket is urgent: both urgent steps run, the normal branch is ruled out.
+    // The first ticket is urgent: its two steps run, the normal branch is ruled out, the last step runs.
     await expect(demo.locator('code')).toContainText('Urgent');
-    await expect(status(demo, 'page')).toHaveAttribute('data-status', 'done', slow);
+    await expect(status(demo, 'close')).toHaveAttribute('data-status', 'done', slow);
     await expect(status(demo, 'incident')).toHaveAttribute('data-status', 'done');
     await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
-    await expect(status(demo, 'page')).toHaveAccessibleName('Done');
-    await expect(demo.locator('[data-branch="urgent"]')).toHaveAttribute('data-taken', '');
-    // The state is drawn, not only declared: a finished edge has another stroke than an idle one.
+    await expect(status(demo, 'close')).toHaveAccessibleName('Done');
+    // The state is drawn, not only declared: a finished edge has another stroke than a ruled-out one.
     await expect(line(demo, 'priority-page')).toHaveAttribute('data-state', 'done');
     const skipped = line(demo, 'priority-reply');
     await expect(skipped).toHaveAttribute('data-state', 'skipped');
     await expect(skipped).toHaveCSS('stroke-dasharray', '4px, 4px');
     await expect(skipped).toHaveCSS('opacity', '0.45');
+    await expect(demo.locator('[data-label="Normal"]')).toHaveAttribute('data-state', 'skipped');
     expect(await style(line(demo, 'priority-page'), 'stroke')).not.toBe(await style(skipped, 'stroke'));
 
-    // The next ticket takes the other branch.
+    // The next ticket takes the other branch to the same last step.
     await expect(demo.locator('code')).toContainText('Normal', slow);
-    await expect(status(demo, 'rating')).toHaveAttribute('data-status', 'done', slow);
+    await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'done', slow);
     await expect(status(demo, 'page')).toHaveAttribute('data-status', 'skipped');
+    await expect(status(demo, 'close')).toHaveAttribute('data-status', 'done', slow);
   });
 
-  test('pause holds the run where it is', async ({ page }) => {
+  test('there is no control over the demo', async ({ page }) => {
     const demo = page.locator('app-ui-workflow-demo');
-    await expect(status(demo, 'ticket')).not.toHaveAttribute('data-status', 'idle');
-
-    await demo.getByRole('button', { name: 'Pause', exact: true }).click();
-
-    const run = demo.getByRole('button', { name: 'Run', exact: true });
-    await expect(run).toBeVisible();
-    const states = () =>
-      demo.locator('[data-testid="status"]').evaluateAll((all) => all.map((s) => s.dataset['status']));
-    const paused = await states();
-    await page.waitForTimeout(2000);
-    expect(await states()).toEqual(paused);
+    await expect(demo.locator('[data-v-node]')).toHaveCount(6);
+    // The viewport controls are the only buttons outside the steps.
+    await expect(demo.locator('button:not([data-v-node] button)')).toHaveCount(3);
   });
 
   test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-    test('runs wait for Run, and a new connection is part of the next run', async ({ page }) => {
+    test('the demo shows a finished run and stays still', async ({ page }) => {
       const demo = page.locator('app-ui-workflow-demo');
-      const run = demo.getByRole('button', { name: 'Run', exact: true });
-      await expect(run).toBeVisible();
-      await page.waitForTimeout(1500);
-      await expect(status(demo, 'ticket')).toHaveAttribute('data-status', 'idle');
+      await expect(status(demo, 'close')).toHaveAttribute('data-status', 'done');
+      await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
+      const still = await states(demo);
+      expect(still).not.toContain('running');
+      await expect(demo.locator('animate')).toHaveCount(0);
+      await page.waitForTimeout(2000);
+      expect(await states(demo)).toEqual(still);
+    });
 
-      // The urgent branch does not reach the rating step, until an urgent step leads to it.
+    test('a new connection is part of the run', async ({ page }) => {
+      const demo = page.locator('app-ui-workflow-demo');
+      await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
+
+      // The urgent branch does not reach the auto-reply, until an urgent step leads to it.
       await demo.evaluate((element) => element.scrollIntoView({ block: 'center' }));
       await drag(
         page,
-        demo.locator('[data-v-node="incident"] [data-v-handle-type="source"]'),
-        demo.locator('[data-v-node="rating"] [data-v-handle-type="target"]'),
+        demo.locator('[data-v-node="page"] [data-v-handle-type="source"]'),
+        demo.locator('[data-v-node="reply"] [data-v-handle-type="target"]'),
       );
+
       await expect(demo.locator('[data-v-edge]')).toHaveCount(7);
-
-      await run.click();
-
-      await expect(status(demo, 'rating')).toHaveAttribute('data-status', 'done', { timeout: 10_000 });
-      await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'skipped');
+      await expect(status(demo, 'reply')).toHaveAttribute('data-status', 'done');
     });
 
     test('a selected edge takes the selection color over its run state', async ({ page }) => {
       const demo = page.locator('app-ui-workflow-demo');
-      await demo.getByRole('button', { name: 'Run', exact: true }).click();
-      const edge = demo.locator('[data-v-edge="priority-page"]');
-      await expect(line(demo, 'priority-page')).toHaveAttribute('data-state', 'done', { timeout: 10_000 });
-      await demo.getByRole('button', { name: 'Pause', exact: true }).click();
-      const stroke = await style(line(demo, 'priority-page'), 'stroke');
+      const edge = demo.locator('[data-v-edge="incident-close"]');
+      await expect(line(demo, 'incident-close')).toHaveAttribute('data-state', 'done');
+      const stroke = await style(line(demo, 'incident-close'), 'stroke');
 
       await demo.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-      // Both urgent edges share their vertical run: the last leg, into the step, is this edge's own.
-      const leg = await pathPoint(edgePath(demo, 'priority-page'), 0.95);
-      await page.mouse.click(leg.x, leg.y);
+      const middle = await pathPoint(edgePath(demo, 'incident-close'), 0.5);
+      await page.mouse.click(middle.x, middle.y);
 
       await expect(edge).toHaveAttribute('data-v-selected', '');
-      await expect.poll(() => style(line(demo, 'priority-page'), 'stroke')).not.toBe(stroke);
+      await expect.poll(() => style(line(demo, 'incident-close'), 'stroke')).not.toBe(stroke);
     });
-  });
 
-  test('the dark docs theme changes the colors of steps, and an idle edge keeps the line color of both themes', async ({
-    page,
-  }) => {
-    const demo = page.locator('app-ui-workflow-demo');
-    await demo.getByRole('button', { name: 'Pause', exact: true }).click();
-    await setDocsTheme(page, 'light');
-    const card = demo.locator('[data-v-node="wait"] article');
-    const path = demo.locator('[data-v-edge="wait-rating"] path[data-state]');
-    const light = { card: await style(card, 'background-color'), edge: await style(path, 'stroke') };
+    test('the dark docs theme changes the colors of steps, and a ruled-out edge keeps the line color of both themes', async ({
+      page,
+    }) => {
+      const demo = page.locator('app-ui-workflow-demo');
+      await setDocsTheme(page, 'light');
+      const card = demo.locator('[data-v-node="reply"] article');
+      const path = line(demo, 'priority-reply');
+      await expect(path).toHaveAttribute('data-state', 'skipped');
+      const light = { card: await style(card, 'background-color'), edge: await style(path, 'stroke') };
 
-    await setDocsTheme(page, 'dark');
+      await setDocsTheme(page, 'dark');
 
-    await expect.poll(() => style(card, 'background-color')).not.toBe(light.card);
-    // `--vui-line` is one value that holds 3:1 on the fills of both themes.
-    expect(await style(path, 'stroke')).toBe(light.edge);
+      await expect.poll(() => style(card, 'background-color')).not.toBe(light.card);
+      // `--vui-line` is one value that holds 3:1 on the fills of both themes.
+      expect(await style(path, 'stroke')).toBe(light.edge);
+    });
   });
 
   test('viewport controls zoom within the zoom limits of the flow', async ({ page }) => {

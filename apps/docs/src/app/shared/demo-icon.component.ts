@@ -23,9 +23,7 @@ export type DemoIconName =
   | 'branch'
   | 'bell'
   | 'flag'
-  | 'mail'
-  | 'clock'
-  | 'star';
+  | 'mail';
 
 /**
  * One 16px outline icon set for the design-system demos, so icons share size, stroke and optical weight.
@@ -126,13 +124,6 @@ export type DemoIconName =
         @case ('mail') {
           <rect x="2" y="3.5" width="12" height="9" rx="1.5" />
           <path d="M2.5 4.5L8 8.5l5.5-4" />
-        }
-        @case ('clock') {
-          <circle cx="8" cy="8" r="6" />
-          <path d="M8 5v3l2 1.5" />
-        }
-        @case ('star') {
-          <path d="M8 2.5l1.7 3.4 3.8.6-2.75 2.7.65 3.8L8 11.2 4.6 13l.65-3.8L2.5 6.5l3.8-.6z" />
         }
       }
     </svg>

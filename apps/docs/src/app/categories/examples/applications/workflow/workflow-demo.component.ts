@@ -4,7 +4,7 @@ import { Vui } from '@vflow/ui';
 import { Connection, createEdge, createEdges, createNodes, DeleteRequest, Edge, provideVflow, Vflow } from 'ngx-vflow';
 
 /** What a step does, shown by the color of its icon tile. */
-type StepKind = 'webhook' | 'condition' | 'alert' | 'tracker' | 'email' | 'delay' | 'survey';
+type StepKind = 'webhook' | 'condition' | 'alert' | 'tracker' | 'email' | 'helpdesk';
 
 interface StepData {
   title: string;
@@ -27,8 +27,7 @@ const KIND_COLOR: Record<StepKind, string> = {
   alert: '[--icon-color:var(--color-rose-500)]',
   tracker: '[--icon-color:var(--color-sky-500)]',
   email: '[--icon-color:var(--color-fuchsia-500)]',
-  delay: '[--icon-color:var(--color-orange-500)]',
-  survey: '[--icon-color:var(--color-teal-500)]',
+  helpdesk: '[--icon-color:var(--color-emerald-500)]',
 };
 
 const STATUS_LABEL: Record<StepStatus, string> = {
@@ -38,13 +37,10 @@ const STATUS_LABEL: Record<StepStatus, string> = {
   skipped: 'Skipped',
 };
 
-/** The condition step and its branches: each branch is a row with an exit of its own. */
+/** The condition step and the names of its branches: each branch leaves it by an exit of its own. */
 const CONDITION = 'priority';
-const BRANCHES = [
-  { id: 'urgent', name: 'Urgent' },
-  { id: 'normal', name: 'Normal' },
-] as const;
-type Branch = (typeof BRANCHES)[number]['id'];
+type Branch = 'urgent' | 'normal';
+const BRANCH_NAME: Record<Branch, string> = { urgent: 'Urgent', normal: 'Normal' };
 
 /** The tickets that start the runs, one after another, so both branches run. */
 const TICKETS: readonly { from: string; priority: Branch }[] = [
@@ -63,8 +59,9 @@ const HOLD_MS = 1800;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <docs-demo framed role="region" aria-label="Workflow automation demo">
-      <!-- The scene is about four times as wide as it is tall and fits by its width, which leaves a band above and below
-           it for the panels. On a phone the frame is as tall as the scene there (0.3 of its width) plus those bands. -->
+      <!-- The scene is almost four times as wide as it is tall and fits by its width, which leaves a band above and
+           below it for the viewport controls. On a phone the frame is as tall as the scene there (0.3 of its width)
+           plus those bands. -->
       <div class="h-80 max-sm:h-[calc((100vw-4rem)*0.3+9rem)]">
         <vflow
           #flow
@@ -83,6 +80,21 @@ const HOLD_MS = 1800;
             [attr.data-status]="statusOf(ctx.node.id)">
             @let data = ctx.data();
             @let status = statusOf(ctx.node.id);
+            @if (data.kind === 'condition') {
+              <!-- One exit per branch, on opposite sides: the branches part at once and rejoin at the last step. -->
+              <span
+                vuiHandle
+                handleType="source"
+                position="top"
+                handleId="urgent"
+                [vuiHandleConnected]="connected().has(ctx.node.id + '/urgent')"></span>
+              <span
+                vuiHandle
+                handleType="source"
+                position="bottom"
+                handleId="normal"
+                [vuiHandleConnected]="connected().has(ctx.node.id + '/normal')"></span>
+            }
             <header vuiNodeHeader class="last:border-b-0">
               <span docsNodeIcon tile [class]="kindColor[data.kind]"><app-demo-icon [name]="data.icon" /></span>
               <span vuiTitle class="flex flex-col">
@@ -121,7 +133,7 @@ const HOLD_MS = 1800;
                   position="left"
                   [vuiHandleConnected]="connected().has(ctx.node.id)"></span>
               }
-              @if (data.kind !== 'condition') {
+              @if (data.kind !== 'condition' && data.kind !== 'helpdesk') {
                 <span
                   vuiHandle
                   handleType="source"
@@ -134,49 +146,38 @@ const HOLD_MS = 1800;
               <div class="p-vui-2">
                 <code
                   class="block rounded-vui-control bg-vui-surface-muted px-vui-2 py-vui-1 font-mono text-xs text-vui-muted"
-                  >{{ ticket().from }} · <b class="text-vui-foreground">{{ branchName(ticket().priority) }}</b></code
+                  >{{ ticket().from }} · <b class="text-vui-foreground">{{ branchName[ticket().priority] }}</b></code
                 >
               </div>
             }
-            @if (data.kind === 'condition') {
-              @for (branch of branches; track branch.id) {
-                <!-- The branch the run took is in the foreground once the condition has run. -->
-                <div
-                  vuiRow
-                  class="min-h-7 justify-end text-xs text-vui-muted data-taken:font-semibold data-taken:text-vui-foreground"
-                  [attr.data-branch]="branch.id"
-                  [attr.data-taken]="status === 'done' && ticket().priority === branch.id ? '' : null">
-                  {{ branch.name }}
-                  <span
-                    vuiHandle
-                    handleType="source"
-                    position="right"
-                    [handleId]="branch.id"
-                    [vuiHandleConnected]="connected().has(ctx.node.id + '/' + branch.id)"></span>
-                </div>
-              }
-            }
           </article>
-          <svg:g *vEdge="let ctx">
+          <ng-template let-ctx vEdge>
             @let state = edgeState(ctx.edge);
-            <!-- The run is the application's own state, drawn by utilities keyed on its attribute; a selected edge
-                 keeps the library color. -->
-            <svg:path
-              vuiEdge
-              class="data-[state=done]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=running]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=skipped]:opacity-45 data-[state=idle]:stroke-1 data-[state=skipped]:stroke-1"
-              [attr.stroke-dasharray]="state === 'running' ? '6 6' : state === 'skipped' ? '4 4' : null"
-              [attr.data-state]="state">
-              @if (state === 'running') {
-                <svg:animate attributeName="stroke-dashoffset" values="12;0" dur="0.6s" repeatCount="indefinite" />
-              }
-            </svg:path>
-          </svg:g>
-          <div vuiToolbar vPanel="top-left">
-            <!-- Runs repeat, so they can be paused. -->
-            <button docsButton="plain" small type="button" (click)="toggle()">
-              <app-demo-icon [name]="playing() ? 'pause' : 'play'" /> {{ playing() ? 'Pause' : 'Run' }}
-            </button>
-          </div>
+            <svg:g>
+              <!-- The run is the application's own state, drawn by utilities keyed on its attribute; a selected edge
+                   keeps the library color. -->
+              <svg:path
+                vuiEdge
+                class="data-[state=done]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=running]:not-[[data-v-selected]_*]:stroke-vui-success data-[state=skipped]:opacity-45 data-[state=idle]:stroke-1 data-[state=skipped]:stroke-1"
+                [attr.stroke-dasharray]="state === 'running' ? '6 6' : state === 'skipped' ? '4 4' : null"
+                [attr.data-state]="state">
+                @if (state === 'running') {
+                  <svg:animate attributeName="stroke-dashoffset" values="12;0" dur="0.6s" repeatCount="indefinite" />
+                }
+              </svg:path>
+            </svg:g>
+            <!-- A branch is named on its edge; on the branch the ticket did not take only the text fades. -->
+            @if (ctx.data()?.label; as label) {
+              <span
+                *vEdgeLabel
+                vuiEdgeLabel
+                class="data-[state=skipped]:text-vui-muted"
+                [attr.data-label]="label"
+                [attr.data-state]="state"
+                >{{ label }}</span
+              >
+            }
+          </ng-template>
           <vui-controls vPanel="bottom-left" />
         </vflow>
       </div>
@@ -187,27 +188,26 @@ export class WorkflowDemoComponent {
   protected readonly background = SCENE_BACKGROUND;
   protected readonly kindColor = KIND_COLOR;
   protected readonly statusLabel = STATUS_LABEL;
-  protected readonly branches = BRANCHES;
+  protected readonly branchName = BRANCH_NAME;
 
-  // Columns 240 apart, wide enough for the turns of a step edge. The trigger and the condition share a header line,
-  // and the normal exit is level with the step it leads to, so those edges run straight.
+  // Columns 240 apart, wide enough for the turns of a step edge. A diamond: the urgent branch above has two steps, the
+  // normal one below has one, and both rejoin at the last step, on the header line of the trigger.
   protected readonly nodes = createNodes<StepData>([
     step('ticket', { x: 0, y: 120 }, 'Ticket opened', 'webhook', 'Webhook', 'bolt'),
     step(CONDITION, { x: 240, y: 120 }, 'Which priority?', 'condition', 'Condition', 'branch'),
     step('page', { x: 480, y: 0 }, 'Page on-call', 'alert', 'Alert', 'bell'),
-    step('incident', { x: 480, y: 90 }, 'Open incident', 'tracker', 'Tracker', 'flag'),
-    step('reply', { x: 480, y: 202 }, 'Send auto-reply', 'email', 'Email', 'mail'),
-    step('wait', { x: 720, y: 202 }, 'Wait 1 day', 'delay', 'Delay', 'clock'),
-    step('rating', { x: 960, y: 202 }, 'Ask for a rating', 'survey', 'Survey', 'star'),
+    step('incident', { x: 720, y: 0 }, 'Open incident', 'tracker', 'Tracker', 'flag'),
+    step('reply', { x: 480, y: 240 }, 'Send auto-reply', 'email', 'Email', 'mail'),
+    step('close', { x: 960, y: 120 }, 'Close ticket', 'helpdesk', 'Helpdesk', 'check'),
   ]);
   protected readonly edges = signal<Edge[]>(
     createEdges([
       wire('ticket', CONDITION),
       wire(CONDITION, 'page', 'urgent'),
-      wire(CONDITION, 'incident', 'urgent'),
+      wire('page', 'incident'),
       wire(CONDITION, 'reply', 'normal'),
-      wire('reply', 'wait'),
-      wire('wait', 'rating'),
+      wire('incident', 'close'),
+      wire('reply', 'close'),
     ]),
   );
 
@@ -220,11 +220,12 @@ export class WorkflowDemoComponent {
   protected readonly run = signal(0);
   protected readonly ticket = computed(() => TICKETS[this.run() % TICKETS.length]);
   protected readonly status = signal<ReadonlyMap<string, StepStatus>>(new Map());
-  protected readonly playing = signal(false);
 
   private route = plan([], 'urgent');
   private step = 0;
   private timer?: ReturnType<typeof setTimeout>;
+  /** Under reduced motion the demo does not run: it shows the finished run of the first ticket. */
+  private still = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -232,21 +233,13 @@ export class WorkflowDemoComponent {
 
   /** Runs start by themselves once the flow is on screen, unless the reader asked for less motion. */
   protected start() {
-    if (!media('(prefers-reduced-motion: reduce)')) this.toggle();
-  }
-
-  protected toggle() {
-    clearTimeout(this.timer);
-    this.playing.update((playing) => !playing);
-    if (this.playing()) this.tick();
+    this.still = media('(prefers-reduced-motion: reduce)');
+    if (this.still) this.finish();
+    else this.tick();
   }
 
   protected statusOf(id: string): StepStatus {
     return this.status().get(id) ?? 'idle';
-  }
-
-  protected branchName(id: Branch) {
-    return BRANCHES.find((branch) => branch.id === id)!.name;
   }
 
   protected edgeState(edge: Edge): EdgeState {
@@ -264,11 +257,19 @@ export class WorkflowDemoComponent {
       ...edges,
       createEdge({ ...connection, id: crypto.randomUUID(), curve: 'smooth-step' }),
     ]);
+    if (this.still) this.finish();
   }
 
   /** Delete removes selected edges; the steps stay. */
   protected remove({ edgeIds }: DeleteRequest) {
     this.edges.update((edges) => edges.filter((edge) => !edgeIds.includes(edge.id)));
+    if (this.still) this.finish();
+  }
+
+  /** The finished run of the current ticket, at once: what the reader sees under reduced motion. */
+  private finish() {
+    const { reached } = plan(this.edges(), this.ticket().priority);
+    this.status.set(new Map(this.nodes.map((node) => [node.id, reached.has(node.id) ? 'done' : 'skipped'])));
   }
 
   /**
@@ -329,6 +330,13 @@ function step(
   return { id, point, ariaLabel: title, data: { title, kind, service, icon } };
 }
 
-function wire(source: string, target: string, sourceHandle?: Branch) {
-  return { id: `${source}-${target}`, source, target, sourceHandle, curve: 'smooth-step' as const };
+function wire(source: string, target: string, branch?: Branch) {
+  return {
+    id: `${source}-${target}`,
+    source,
+    target,
+    sourceHandle: branch,
+    curve: 'smooth-step' as const,
+    data: branch ? { label: BRANCH_NAME[branch] } : undefined,
+  };
 }
