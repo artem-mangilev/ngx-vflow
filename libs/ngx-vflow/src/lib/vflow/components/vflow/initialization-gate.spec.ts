@@ -79,3 +79,38 @@ describe('initialization gates', () => {
     expect(element.classList.contains('v-initializing')).toBe(false);
   });
 });
+
+@Component({
+  template: `
+    <vflow gate [virtualization]="true" style="width: 400px; height: 300px" [nodes]="nodes">
+      <div *vNode class="card"></div>
+    </vflow>
+  `,
+  styles: `
+    .card {
+      width: 100px;
+      height: 50px;
+    }
+  `,
+  imports: [Vflow, GateDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class VirtualizedGatedHostComponent {
+  public readonly vflow = viewChild.required(VflowComponent);
+  public readonly gate = viewChild.required(GateDirective);
+  public readonly nodes = createNodes([
+    { id: 'near', point: { x: 0, y: 0 } },
+    { id: 'far', point: { x: 5000, y: 0 } },
+  ]);
+}
+
+describe('an initialization gate under virtualization', () => {
+  it('is asked once every node is measured, including the ones outside the viewport', async () => {
+    const fixture = TestBed.createComponent(VirtualizedGatedHostComponent);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    await expect.poll(() => host.gate().measured).toBe(true);
+
+    expect(host.vflow().getNodeRect('far')).toEqual({ x: 5000, y: 0, width: 100, height: 50 });
+  });
+});

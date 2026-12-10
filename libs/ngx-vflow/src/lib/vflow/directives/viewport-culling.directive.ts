@@ -9,6 +9,7 @@ import { SpatialIndex } from '../utils/spatial-index';
 import { Rect } from '../interfaces/rect';
 import { getViewportBounds } from '../utils/viewport';
 import { rectsIntersect } from '../utils/rect';
+import { FlowRenderingService } from '../services/flow-rendering.service';
 
 /** Entities a gesture moved out of view are reported this long after the last viewport change at the latest. */
 const LEAVE_DELAY_MS = 300;
@@ -34,6 +35,7 @@ export class ViewportCullingDirective {
   private readonly viewport = inject(ViewportService);
   private readonly injector = inject(Injector);
   private readonly zone = inject(NgZone);
+  private readonly rendering = inject(FlowRenderingService);
 
   private readonly nodeIndex = new SpatialIndex<NodeModel>();
   private readonly edgeIndex = new SpatialIndex<EdgeModel>();
@@ -85,6 +87,7 @@ export class ViewportCullingDirective {
 
   private moveViewport(bounds: Rect) {
     this.apply(bounds, false);
+    if (bounds.width > 0 && bounds.height > 0) this.rendering.cullingSynced.set(true);
     if (this.leaving.size > 0) this.scheduleLeave();
   }
 
@@ -102,6 +105,7 @@ export class ViewportCullingDirective {
       if (!this.inside.has(entity)) {
         this.inside.add(entity);
         entity.inViewport.set(true);
+        this.mount(entity);
       }
     } else if (this.inside.has(entity)) {
       if (leaveNow) {
@@ -139,6 +143,10 @@ export class ViewportCullingDirective {
   }
 
   private trackNode(node: NodeModel): EffectRef {
+    untracked(() => {
+      const { x, y } = node.globalPoint();
+      this.place(node, this.nodeIndex, { x, y, width: node.width(), height: node.height() });
+    });
     return effect(
       () => {
         const { x, y } = node.globalPoint();
@@ -150,13 +158,23 @@ export class ViewportCullingDirective {
   }
 
   private trackEdge(edge: EdgeModel): EffectRef {
+    untracked(() => this.place(edge, this.edgeIndex, edgeRect(edge)));
     return effect(
       () => {
-        const rect = edge.bounds();
+        const rect = edgeRect(edge);
         untracked(() => this.place(edge, this.edgeIndex, rect));
       },
       { injector: this.injector, manualCleanup: true },
     );
+  }
+
+  /**
+   * Mounts a node that enters the viewport, and both ends of an edge that does, so the edge can be drawn. A node is
+   * mounted with its whole group, from the top parent down, so a parent is never sized around part of its children.
+   */
+  private mount(entity: Entity) {
+    const nodes = entity instanceof NodeModel ? [entity] : [entity.source(), entity.target()];
+    for (const node of nodes) if (node && !node.mountRequested()) mountGroup(node);
   }
 
   private scheduleLeave() {
@@ -172,5 +190,37 @@ export class ViewportCullingDirective {
   private clearLeaveTimer() {
     if (this.leaveTimer !== null) clearTimeout(this.leaveTimer);
     this.leaveTimer = null;
+  }
+}
+
+/**
+ * The bounds of the path of the edge; until it has one, as when an end is not mounted yet, the box around both end
+ * nodes, so an edge that crosses the viewport between two nodes outside it gets them mounted.
+ */
+function edgeRect(edge: EdgeModel): Rect | null {
+  const bounds = edge.bounds();
+  if (bounds) return bounds;
+  const source = edge.source();
+  const target = edge.target();
+  if (!source || !target) return null;
+  const a = source.globalPoint();
+  const b = target.globalPoint();
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + source.width(), b.x + target.width()) - x,
+    height: Math.max(a.y + source.height(), b.y + target.height()) - y,
+  };
+}
+
+function mountGroup(node: NodeModel) {
+  let top = node;
+  for (let parent = node.parent(); parent; parent = parent.parent()) top = parent;
+  const pending = [top];
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    if (!next.mountRequested()) next.mountRequested.set(true);
+    pending.push(...next.children());
   }
 }

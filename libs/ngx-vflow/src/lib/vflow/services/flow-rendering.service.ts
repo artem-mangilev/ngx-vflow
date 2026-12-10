@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
-import { VFLOW_INITIALIZATION_GATE } from '../interfaces/initialization-gate.interface';
+import { computed, effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
+import { VFLOW_INITIALIZATION_GATE, VflowInitializationGate } from '../interfaces/initialization-gate.interface';
 import { FlowEntitiesService } from './flow-entities.service';
 import { FlowSettingsService } from './flow-settings.service';
 import { extendedComputed } from '../utils/signals/extended-computed';
@@ -20,9 +20,15 @@ export class FlowRenderingService {
       measured ||
       (this.settings.computedFlowWidth() > 0 &&
         this.settings.computedFlowHeight() > 0 &&
-        // A node without a layout box (display: none) is never measured and must not keep the flow hidden.
-        this.entities.nodes().every((node) => node.isReady() || !node.hasBox())),
+        // Under virtualization the nodes to paint first are known once culling has placed them against the viewport.
+        (!this.settings.virtualization() || this.cullingSynced()) &&
+        // A node without a layout box (display: none) is never measured and must not keep the flow hidden; an
+        // unmounted node has no view yet.
+        this.entities.nodes().every((node) => node.isReady() || !node.hasBox() || !node.mounted())),
   );
+
+  /** Viewport culling has placed every node against a viewport of non-zero size at least once. */
+  public readonly cullingSynced = signal(false);
 
   /** The gate on the flow element has let the flow paint, or there is no gate; `null` until the flow is measured. */
   private readonly gateOpen = signal<boolean | null>(null);
@@ -36,13 +42,23 @@ export class FlowRenderingService {
     (initialized) => initialized || (this.measured() && this.gateOpen() === true),
   );
 
+  /** The gate on the flow element, `null` without one; `undefined` until the element is built. */
+  private readonly gate = signal<VflowInitializationGate | null | undefined>(undefined);
+
+  /**
+   * A gate is told when every node is measured, as a layout needs every size, so under virtualization a flow with a
+   * gate mounts every node instead of the ones the viewport reaches.
+   */
+  public readonly mountsEveryNode = computed(() => !!this.gate());
+
   constructor() {
-    // The gate is a directive on the flow element, resolved once the element is built, not while the flow is. It is
-    // told once that the flow is measured and opens when the promise it returns settles.
+    // The gate is a directive on the flow element, resolved once the element is built, not while the flow is.
+    effect(() => untracked(() => this.gate.set(this.injector.get(VFLOW_INITIALIZATION_GATE, null, { self: true }))));
+    // It is told once that the flow is measured and opens when the promise it returns settles.
     effect(() => {
-      if (!this.measured() || untracked(this.gateOpen) !== null) return;
+      const gate = this.gate();
+      if (gate === undefined || !this.measured() || untracked(this.gateOpen) !== null) return;
       untracked(() => {
-        const gate = this.injector.get(VFLOW_INITIALIZATION_GATE, null, { self: true });
         this.gateOpen.set(gate === null);
         gate?.onMeasured().then(this.openGate, this.openGate);
       });

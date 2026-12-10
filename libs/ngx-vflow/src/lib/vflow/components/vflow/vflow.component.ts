@@ -285,9 +285,11 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   public readonly background = input<Background | null>();
 
   /**
-   * Hides offscreen nodes and edges with `display: none` while keeping their views and component state. Nodes are
-   * initially loaded and measured even offscreen; focused elements and nodes in active gestures stay in layout.
-   * Applies at every zoom; does not reduce DOM memory or stop component effects. Default: false.
+   * Creates the view of a node when the viewport first reaches it, one of its edges crosses the viewport or a node of
+   * its group is in view, and hides offscreen nodes and edges with `display: none` while keeping their views and
+   * component state. A node without a view has no measured size. A flow with an initialization gate creates every
+   * view. Focused elements and nodes in active gestures stay in layout. Applies at every zoom; does not stop
+   * component effects. Default: false.
    */
   public readonly virtualization = input<boolean>();
 
@@ -375,14 +377,22 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   public readonly nodes = input.required<readonly N[]>();
 
   protected nodeModels = this.nodeRenderingService.nodes;
-  protected orderedNodes = this.flowEntitiesService.nodes;
+  protected orderedNodes = computed(() => {
+    const nodes = this.flowEntitiesService.nodes();
+    return this.flowSettingsService.virtualization() ? nodes.filter((node) => node.mounted()) : nodes;
+  });
 
   /**
    * Edges to render
    */
   public readonly edges = input<readonly E[]>([]);
 
-  protected orderedEdges = this.flowEntitiesService.validEdges;
+  protected orderedEdges = computed(() => {
+    const edges = this.flowEntitiesService.validEdges();
+    return this.flowSettingsService.virtualization()
+      ? edges.filter((edge) => edge.source()!.mounted() && edge.target()!.mounted())
+      : edges;
+  });
   // #endregion
 
   // #region OUTPUTS

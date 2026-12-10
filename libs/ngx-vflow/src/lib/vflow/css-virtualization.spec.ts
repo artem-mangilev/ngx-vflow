@@ -243,6 +243,69 @@ describe('CSS viewport virtualization', () => {
     });
   });
 
+  describe('views of entities the viewport has not reached', () => {
+    it('are created when the viewport first reaches a node', async () => {
+      await render(row([0, 1000]));
+      expect(nodeHosts()).toHaveLength(1);
+
+      await moveViewport(-1000);
+
+      expect(nodeHosts()).toHaveLength(2);
+      expect(inLayout(nodeHosts()[1])).toBe(true);
+    });
+
+    it('are created for both ends of an edge that crosses the viewport', async () => {
+      await render(row([-1000, 1000]), [createEdge({ id: 'edge', source: '0', target: '1' })]);
+
+      expect([nodeHosts().length, edgeHosts().length]).toEqual([2, 1]);
+    });
+
+    it('are created for the far end of an edge of a node in the viewport', async () => {
+      await render(row([0, 5000]), [createEdge({ id: 'edge', source: '0', target: '1' })]);
+
+      expect([nodeHosts().length, edgeHosts().length]).toEqual([2, 1]);
+    });
+
+    it('are created for a whole group when the viewport reaches one of its nodes', async () => {
+      await render([
+        createNode({ id: 'parent', component: PlainNodeComponent, point: { x: 0, y: 0 } }),
+        createNode({ id: 'child', component: PlainNodeComponent, point: { x: 3000, y: 0 }, parentId: 'parent' }),
+        createNode({ id: 'grandchild', component: PlainNodeComponent, point: { x: 3000, y: 0 }, parentId: 'child' }),
+        createNode({ id: 'apart', component: PlainNodeComponent, point: { x: 3000, y: 0 } }),
+      ]);
+
+      expect(['parent', 'child', 'grandchild', 'apart'].map((id) => !!flow.getNodeRect(id))).toEqual([
+        true,
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    it('do not hold the initialization of the flow', async () => {
+      await render(row([0, 1000, 2000, 3000]));
+
+      expect(nodeHosts()).toHaveLength(1);
+      expect(getComputedStyle(nodeHosts()[0]).visibility).toBe('visible');
+    });
+
+    it('stay when virtualization is turned on later', async () => {
+      fixture = TestBed.createComponent(VflowComponent);
+      flow = fixture.componentInstance;
+      root = fixture.nativeElement;
+      Object.assign(root.style, { width: '400px', height: '300px' });
+      fixture.componentRef.setInput('nodes', row([0, 1000]));
+      fixture.detectChanges();
+      await update();
+      const before = nodeHosts();
+
+      fixture.componentRef.setInput('virtualization', true);
+      await update();
+
+      expectSameElements(nodeHosts(), before);
+    });
+  });
+
   describe('nodes outside the first viewport', () => {
     beforeEach(() =>
       render(
@@ -275,10 +338,13 @@ describe('CSS viewport virtualization', () => {
   });
 
   describe('an edge with a custom curve between offscreen nodes', () => {
+    /** Renders the nodes off screen, after the viewport has visited them once so that their views exist. */
     async function renderCurve(path: string) {
       await render(row([-1000, -1000], -1000), [
         createEdge({ id: 'edge', source: '0', target: '1', curve: () => ({ path }) }),
       ]);
+      await moveViewport(1100, 1100);
+      await moveViewport(0, 0);
       return edgeHosts()[0];
     }
 
@@ -373,8 +439,8 @@ describe('CSS viewport virtualization', () => {
       await update();
     }
 
-    it('starts with the entities outside the viewport out of layout', () => {
-      expect([nodeHosts()[1], edgeHosts()[1]].map(inLayout)).toEqual([false, false]);
+    it('starts without views for the entities outside the viewport', () => {
+      expect([nodeHosts().length, edgeHosts().length]).toEqual([1, 1]);
     });
 
     it('shows the entities it brings into the viewport while it goes on', async () => {

@@ -430,8 +430,9 @@ Rules:
 
 - Off-screen views are hidden with `display: none`; component instances are kept. Canvas previews and hiding all
   edges at low zoom are removed, with `virtualizationZoomThreshold`, `NodePreview` and the `preview` field of `Node`.
-- With virtualization on, every node is loaded and measured once even off-screen, overriding
-  `lazyLoadTrigger: 'viewport'`.
+- With virtualization on, a node gets its view when the viewport first reaches it, and keeps it. Until then it has
+  no measured size: `getNodeRect()` returns `undefined`. A flow with an initialization gate, such as `vxLayout`,
+  mounts every node.
 
 ### Gestures
 

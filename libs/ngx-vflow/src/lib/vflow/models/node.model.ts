@@ -11,6 +11,7 @@ import { Contextable } from '../interfaces/contextable.interface';
 import { NodeContext } from '../interfaces/template-context.interface';
 import { Observable } from 'rxjs';
 import { FlowSettingsService } from '../services/flow-settings.service';
+import { FlowRenderingService } from '../services/flow-rendering.service';
 import { extendedComputed } from '../utils/signals/extended-computed';
 import { observeSignal } from '../utils/signals/observe-signal';
 import { createModelInjector } from '../utils/model-injector';
@@ -61,6 +62,17 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
   public readonly dragging = signal(false);
   public readonly connectionActive = signal(false);
   public readonly inViewport = signal(false);
+
+  /**
+   * The node has had a view, or viewport culling found it or one of its edges in the viewport. Latched: under
+   * virtualization the view is created then and kept from then on.
+   */
+  public readonly mountRequested = signal(false);
+  private readonly mountsEveryNode = inject(FlowRenderingService).mountsEveryNode;
+  /** Under virtualization a node's view is created once it is requested, or for a flow that mounts every node. */
+  public readonly mounted = computed(
+    () => !this.settingsService.virtualization() || this.mountRequested() || this.mountsEveryNode(),
+  );
 
   /** CSS culling retains the view and its last measured geometry. */
   public readonly culled = computed(() => {

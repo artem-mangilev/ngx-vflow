@@ -134,6 +134,8 @@ export class NodeComponent implements OnInit, OnDestroy {
     // from the wrapper or the resizable element that carries it. A remounted view must measure its new DOM.
     this.model().isMeasured.set(false);
     this.model().nodeElement.set(this.hostRef.nativeElement);
+    // A view that exists stays: virtualization turned on later hides it instead of destroying it.
+    this.model().mountRequested.set(true);
 
     let wasCulled = false;
     effect(

@@ -6,6 +6,7 @@ import { syncHandle } from './handle.testing';
 import { NodeModel } from './node.model';
 import { createNode } from '../interfaces/node.interface';
 import { FlowSettingsService } from '../services/flow-settings.service';
+import { FlowRenderingService } from '../services/flow-rendering.service';
 import { NodeRenderingService } from '../services/node-rendering.service';
 import { HandleLayout, HandlePosition } from '../types/handle-type.type';
 
@@ -57,7 +58,7 @@ describe('HandleModel', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [FlowEntitiesService, FlowSettingsService, NodeRenderingService],
+      providers: [FlowEntitiesService, FlowSettingsService, NodeRenderingService, FlowRenderingService],
     });
   });
 
