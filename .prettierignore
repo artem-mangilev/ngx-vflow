@@ -7,5 +7,7 @@ dist
 .nx
 .cache
 pnpm-lock.yaml
+# Agent skills installed from their own repositories
+.agents
 # Copies of the built libraries and of the @vflow/ui sources
 apps/docs/libs
