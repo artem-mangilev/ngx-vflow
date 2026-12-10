@@ -3,6 +3,8 @@
 Copies the [ngx-vflow](https://github.com/artem-mangilev/ngx-vflow) UI parts and their tokens into your workspace,
 in the way of shadcn/ui: the code becomes yours to edit. Runs in Angular CLI and Nx workspaces.
 
+## `ui`
+
 Requires Tailwind CSS v4 in the application. In the root of the workspace:
 
 ```bash
@@ -22,3 +24,15 @@ replaces your changed files too. Run it with `--project` to add the tokens to an
 
 Nothing in your application imports `@vflow/cli`: the parts and the tokens are copied. Installed in the workspace,
 the same command is a generator: `ng g @vflow/cli:ui` or `nx g @vflow/cli:ui`.
+
+## `agents`
+
+```bash
+npx @vflow/cli agents
+```
+
+`ngx-vflow` ships its docs as an agent skill. `agents` writes a short block in `AGENTS.md` (and in `CLAUDE.md` when the
+project has one) and a stub skill in `.claude/skills` and `.agents/skills` that point the coding agents at it. The files
+name a path and hold no docs, so they stay correct when `ngx-vflow` is updated.
+
+See the [CLI](https://www.ngx-vflow.org/packages/cli) page for every option.

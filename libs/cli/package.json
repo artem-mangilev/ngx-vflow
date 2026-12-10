@@ -1,7 +1,17 @@
 {
   "name": "@vflow/cli",
   "version": "2.7.0",
+  "description": "Copies the vflow UI parts into an Angular workspace and points coding agents at the ngx-vflow docs",
   "license": "MIT",
+  "homepage": "https://www.ngx-vflow.org/packages/cli",
+  "author": "Artem Mangilev",
+  "keywords": [
+    "angular",
+    "ngx-vflow",
+    "cli",
+    "generator",
+    "tailwind"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/artem-mangilev/ngx-vflow",
