@@ -123,6 +123,25 @@ describe('Initial viewport', () => {
     expect(getComputedStyle(shown).visibility).toBe('visible');
   });
 
+  it('fits the view in the size the flow is painted at when the layout around it settles after the first render', async () => {
+    const fixture = TestBed.createComponent(VflowComponent);
+    const flow = fixture.componentInstance;
+    Object.assign(fixture.nativeElement.style, { width: '800px', height: '300px' });
+    fixture.componentRef.setInput('nodes', [
+      createNode({ id: 'wide', component: HandleNodeComponent, point: { x: 0, y: 0 } }),
+    ]);
+    const fitted = new Promise<boolean>((resolve) =>
+      flow.initialized.subscribe(() => flow.fitView({ padding: 0, maxZoom: 10 }).then(resolve)),
+    );
+    fixture.detectChanges();
+    // The page around the flow is laid out later in the same task, as a docs page or an application shell may be.
+    fixture.nativeElement.style.width = '200px';
+    await fitted;
+
+    // A 100px wide node in a 200px wide flow.
+    expect(flow.viewport().zoom).toBeCloseTo(2);
+  });
+
   describe('initialized', () => {
     let fixture: ComponentFixture<VflowComponent>;
     let emissions: number;
