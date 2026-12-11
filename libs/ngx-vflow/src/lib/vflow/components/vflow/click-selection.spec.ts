@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Vflow } from '../../vflow';
 import { createNodes } from '../../interfaces/node.interface';
 import { createEdges } from '../../interfaces/edge.interface';
+import { reparentNodes } from '../../utils/graph-operations';
 
 @Component({
   template: `<vflow
@@ -127,6 +128,35 @@ describe('selection by click', () => {
       node('b').selected!.set(true);
       await settle();
       click(nodeElement('a').querySelector('.card')!);
+      await settle();
+
+      expect(elevation(nodeElement('a'))).toBeGreaterThan(elevation(nodeElement('b')));
+    });
+
+    it('keeps an elevated node on top when the application passes a new list of the same nodes', async () => {
+      node('a').selected!.set(true);
+      await settle();
+      const before = ['a', 'b', 'c'].map((id) => elevation(nodeElement(id)));
+
+      for (let i = 0; i < 3; i++) {
+        host.nodes.set([...host.nodes()]);
+        await settle();
+      }
+
+      expect(['a', 'b', 'c'].map((id) => elevation(nodeElement(id)))).toEqual(before);
+      expect(elevation(nodeElement('a'))).toBeGreaterThan(elevation(nodeElement('b')));
+    });
+
+    it('puts a node added later above the nodes the flow has', async () => {
+      host.nodes.set([...createNodes([{ id: 'd', point: { x: 300, y: 150 } }]), ...host.nodes()]);
+      await settle();
+      const byId = (id: string) => elevation(root.querySelector<HTMLElement>(`[data-v-node="${id}"]`)!);
+
+      expect(byId('d')).toBeGreaterThan(Math.max(byId('a'), byId('b'), byId('c')));
+    });
+
+    it('puts a node above the parent it is moved into', async () => {
+      host.nodes.set(reparentNodes([{ id: 'a', parentId: 'b' }], host.nodes()));
       await settle();
 
       expect(elevation(nodeElement('a'))).toBeGreaterThan(elevation(nodeElement('b')));

@@ -1,13 +1,11 @@
 import { Injectable, computed, inject, untracked } from '@angular/core';
 import { FlowEntitiesService } from './flow-entities.service';
 import { NodeModel } from '../models/node.model';
-import { FlowSettingsService } from './flow-settings.service';
 import { isGroupNode } from '../utils/is-group-node';
 
 @Injectable()
 export class NodeRenderingService {
   private flowEntitiesService = inject(FlowEntitiesService);
-  private flowSettingsService = inject(FlowSettingsService);
   private maxOrder = 0;
 
   public readonly nodes = computed(() =>
@@ -27,13 +25,22 @@ export class NodeRenderingService {
   }
 
   /**
-   * Pulls every node in order. The children map is read once: every `renderOrder` write invalidates the
-   * reactive epoch, so reading a computed with a producer per node after each write would poll all of them again.
+   * Orders the nodes of a new list. A node new to the flow goes on top, in list order. A node the flow already has
+   * keeps its place, so a new list of the same graph changes nothing and an elevated node stays elevated, unless it
+   * is now below its parent, as after a reparent: then it goes on top with its children. The maps are read once:
+   * every `renderOrder` write invalidates the reactive epoch, so reading a computed with a producer per node after
+   * each write would poll all of them again.
    */
   public pullNodes(nodes: readonly NodeModel[]): void {
+    const byId = untracked(() => this.flowEntitiesService.nodeByIdMap());
     const byParent = untracked(() => this.flowEntitiesService.nodesByParentIdMap());
     const children = (parent: NodeModel) => byParent.get(parent.rawNode.id) ?? [];
-    for (const node of nodes) this.pull(node, children);
+    for (const node of nodes) {
+      const parent = byId.get(untracked(() => node.rawNode.parentId?.()) ?? '');
+      if (node.renderOrder() === 0 || (parent && parent.renderOrder() > node.renderOrder())) {
+        this.pull(node, children);
+      }
+    }
   }
 
   private pull(node: NodeModel, children: (parent: NodeModel) => readonly NodeModel[]): void {
