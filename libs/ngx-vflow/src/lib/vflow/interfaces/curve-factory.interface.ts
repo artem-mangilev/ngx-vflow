@@ -26,10 +26,10 @@ export interface CurveFactorySharedParams {
   sourcePosition: Position;
   /** Position of the target handle relative to the target node */
   targetPosition: Position;
-  /** Every edge of the flow */
-  allEdges: readonly Edge[];
-  /** Every node of the flow */
-  allNodes: readonly Node[];
+  /** Every edge of the flow. Resolved on read, so only a factory that reads it follows every edge. */
+  readonly allEdges: readonly Edge[];
+  /** Every node of the flow. Resolved on read, so only a factory that reads it follows every node. */
+  readonly allNodes: readonly Node[];
   /**
    * Rendered geometry of every node, in the order of `allNodes`: the measured size of a content-sized node, which
    * `allNodes` lacks. Resolved on read, so only a factory that reads it follows every node of the flow; a factory

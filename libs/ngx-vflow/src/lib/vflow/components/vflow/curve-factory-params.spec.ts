@@ -104,4 +104,30 @@ describe('curve factory parameters', () => {
 
     expect(calls).toBeGreaterThan(before);
   });
+
+  describe('when the application adds an edge', () => {
+    async function callsOfFirstEdge(read: (params: CurveFactoryParams) => unknown) {
+      let calls = 0;
+      const fixture = await createFixture((params) => {
+        if (params.mode === 'edge' && params.edge.id === 'a-b') calls++;
+        read(params);
+        return { path: `M ${params.sourcePoint.x},${params.sourcePoint.y}` };
+      });
+      const before = calls;
+      const host = fixture.componentInstance;
+
+      host.edges.set([...host.edges(), ...createEdges([{ id: 'b-a', source: 'b', target: 'a', curve: 'straight' }])]);
+      await update(fixture);
+
+      return calls - before;
+    }
+
+    it('does not run a factory that ignores allNodes and allEdges again', async () => {
+      expect(await callsOfFirstEdge(() => undefined)).toBe(0);
+    });
+
+    it('runs a factory that reads allEdges again', async () => {
+      expect(await callsOfFirstEdge((params) => params.allEdges.length)).toBeGreaterThan(0);
+    });
+  });
 });

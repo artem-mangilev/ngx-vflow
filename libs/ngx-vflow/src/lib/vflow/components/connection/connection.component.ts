@@ -103,9 +103,13 @@ export class ConnectionComponent {
       targetNode: targetNode?.geometry(),
       sourcePosition,
       targetPosition,
-      allEdges: entities.rawEdges(),
-      allNodes: entities.rawNodes(),
-      // Read inside the factory, so only a factory that routes around nodes follows every node.
+      // Read inside the factory, so only a factory that reads them follows the whole graph.
+      get allEdges() {
+        return entities.rawEdges();
+      },
+      get allNodes() {
+        return entities.rawNodes();
+      },
       get nodeGeometries() {
         return entities.nodeGeometries();
       },
