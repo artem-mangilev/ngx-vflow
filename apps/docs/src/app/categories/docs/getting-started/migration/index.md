@@ -1,6 +1,7 @@
 ## Migration from v2 to v3
 
-This page lists every breaking change between ngx-vflow 2.7 and 3.0. Apply the sections in order.
+This page lists every breaking change between ngx-vflow 2.7 and 3.0. Take the steps of
+[Start here](#start-here), then go through the sections that follow.
 
 - **Tables** map a v2 API to its v3 replacement. These are mechanical edits.
 - **Rules** describe behavior that changed under the same API. Check the code that depends on it.
@@ -10,8 +11,8 @@ This page lists every breaking change between ngx-vflow 2.7 and 3.0. Apply the s
 
 Every application goes through these steps. The sections below hold the details.
 
-1. Update the packages. `ngx-vflow` 3 needs Angular 20 or later (`@angular/core` and `@angular/common` 20, 21 or 22) and `rxjs` 7.4 or later. Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless the
-   application imports them itself: gestures run on Pointer Events.
+1. Update the packages. `ngx-vflow` 3 needs Angular 20 or later (`@angular/core` and `@angular/common` 20, 21 or 22) and `rxjs` 7.4 or later. Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless
+   the application imports them itself: gestures run on Pointer Events.
 2. Give `vflow` a size in CSS. v2 drew a 400 × 400 flow without `[view]`. v3 fills its parent
    (`width: 100%; height: 100%`), so a parent without a height gives a flow 0 px high. See [vflow inputs](#vflow-inputs).
 3. Write a presentation for every node and edge. Core draws no default node, group, edge, label or handle: the
@@ -60,7 +61,7 @@ v2 CSS classes are removed. Style through data attributes:
 | `.marker__arrow_closed`, `.marker__arrow_default`                                                                           | `[data-v-marker="arrow-closed"]`, `[data-v-marker="arrow"]`                                                   |
 | `.default-handle`, `.magnet`, `.wrapper`, `.edge-label-wrapper`, `.edge`, `.default-group-node`, `.selectable`, `.root-svg` | No replacement: the default presentations and private wrappers are gone. Style the application's own elements |
 
-New entity attributes: `data-v-edge="<id>"`, `data-v-handle`, `data-v-handle-state`, `data-v-selected`,
+New attributes on nodes, edges and handles: `data-v-edge="<id>"`, `data-v-handle`, `data-v-handle-state`, `data-v-selected`,
 `data-v-node-toolbar="top|right|bottom|left"`, `data-v-resize-control` with `data-v-resize-control-position`.
 Private DOM structure (layers, wrappers, nesting) is not a public contract.
 
@@ -410,10 +411,10 @@ Rules:
 - A click on a node presentation selects the node. `[selectable]` is removed. Add `vNoSelect` to an embedded
   control to keep its clicks from selecting. A press that becomes a drag, resize, pan or selection box does not
   select.
-- The `selectable` field of `Node` and `Edge`, `[nodesSelectable]` and `[edgesSelectable]` decide whether an entity can
-  be selected.
-- The host of a selected or preselected entity has `data-v-selected`. `ctx.preselected()` tells them apart.
-- `elevateNodesOnSelect` and `elevateEdgesOnSelect` raise an entity when it becomes selected by any means.
+- The `selectable` field of `Node` and `Edge`, `[nodesSelectable]` and `[edgesSelectable]` decide whether a node or
+  an edge can be selected.
+- The host of a selected or preselected node or edge has `data-v-selected`. `ctx.preselected()` tells them apart.
+- `elevateNodesOnSelect` and `elevateEdgesOnSelect` raise a node or an edge when it becomes selected by any means.
 
 {% raw %}
 
