@@ -211,6 +211,15 @@ describe('removeEdges', () => {
   it('keeps the collection reference when the id is unknown', () => {
     expect(removeEdges(['missing'], edges)).toBe(edges);
   });
+
+  it('removes the unique edges of a request that also names ambiguous, unknown and repeated ids', () => {
+    const other: Edge = { id: 'other', source: 'b', target: 'b' };
+
+    expect(removeEdges(['keep', 'duplicate', 'missing', 'keep', 'other'], [...edges, other])).toEqual([
+      duplicateA,
+      duplicateB,
+    ]);
+  });
 });
 
 describe('reparentNodes', () => {

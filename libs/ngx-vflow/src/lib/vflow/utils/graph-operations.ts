@@ -187,16 +187,12 @@ export function addEdges<ExistingEdgeType extends Edge, AddedEdgeType extends Ed
 
 /** Removes uniquely addressed edges. */
 export function removeEdges<EdgeType extends Edge>(edgeIds: readonly string[], edges: readonly EdgeType[]): EdgeType[] {
-  let result: readonly EdgeType[] = edges;
+  const requested = new Set(edgeIds);
+  const counts = new Map<string, number>();
+  for (const edge of edges) if (requested.has(edge.id)) counts.set(edge.id, (counts.get(edge.id) ?? 0) + 1);
+  if (![...counts.values()].includes(1)) return edges as EdgeType[];
 
-  for (const id of edgeIds) {
-    const match = findUniqueIndex(result, id);
-    if (!match.count) continue;
-    if (match.count > 1) continue;
-    result = result.filter((_, index) => index !== match.index);
-  }
-
-  return result as EdgeType[];
+  return edges.filter((edge) => counts.get(edge.id) !== 1);
 }
 
 /** Replaces connection fields while preserving edge ids, slots, metadata, and signals. */
