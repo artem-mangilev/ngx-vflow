@@ -398,10 +398,11 @@ Rules:
 | `NodeAddChange`, `NodeRemoveChange`, `EdgeAddChange`, `EdgeRemoveChange`                     | Remove. React where the application edits its arrays |
 | `(nodesChanges.add)`, `(nodesChanges.remove)`, `(edgesChanges.add)`, `(edgesChanges.remove)` | Remove                                               |
 | `EdgeSelectChange`                                                                           | `EdgeSelectedChange`                                 |
+| `EdgeDetachedChange`, `(edgesChanges.detached)`                                              | `flow.detachedEdges()`, read in an `effect()`        |
 
 Rules:
 
-- `NodeChange` is `position | size | select`. `EdgeChange` is `detached | select`.
+- `NodeChange` is `position | size | select`. `EdgeChange` is `select`.
 - All changes of one tick arrive in one array. v2 emitted one array per node during a multi-node drag. A handler
   that reads only `changes[0]` must iterate the array.
 - `NodeSizeChange` carries `mode: { width, height }`, each `'auto' | 'explicit'`. Persist only `explicit` axes;
@@ -413,7 +414,8 @@ Rules:
   control to keep its clicks from selecting. A press that becomes a drag, resize, pan or selection box does not
   select.
 - The `selectable` field of `Node` and `Edge`, `[nodesSelectable]` and `[edgesSelectable]` decide whether a node or
-  an edge can be selected.
+  an edge can be selected. The flow never writes `selected` of an unselectable entity, so
+  `[selectionMode]="'manual'"` becomes `[nodesSelectable]="false"` and `[edgesSelectable]="false"`.
 - The host of a selected or preselected node or edge has `data-v-selected`. `ctx.preselected()` tells them apart.
 - `elevateNodesOnSelect` and `elevateEdgesOnSelect` raise a node or an edge when it becomes selected by any means.
 

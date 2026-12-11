@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { DocsKit, DocsPresentations } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { Edge, EdgeLabelOrient, Vflow, createEdges, createNodes, removeEdges } from 'ngx-vflow';
+import { Edge, EdgeLabelOrient, Vflow, createEdges, createNodes } from 'ngx-vflow';
 
 /** A relation of a data model: what it means, and how many records stand at each of its ends. */
 interface RelationData {
@@ -76,6 +76,6 @@ export class LabelsDemoComponent {
   );
 
   protected remove(edge: Edge<RelationData>): void {
-    this.edges.update((edges) => removeEdges([edge.id], edges));
+    this.edges.update((edges) => edges.filter(({ id }) => id !== edge.id));
   }
 }

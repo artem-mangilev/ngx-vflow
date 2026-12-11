@@ -156,7 +156,7 @@ describe('selection by click', () => {
     });
 
     it('puts a node above the parent it is moved into', async () => {
-      host.nodes.set(reparentNodes([{ id: 'a', parentId: 'b' }], host.nodes()));
+      host.nodes.set(reparentNodes([{ id: 'a', parentId: 'b' }], { nodes: host.nodes() }));
       await settle();
 
       expect(elevation(nodeElement('a'))).toBeGreaterThan(elevation(nodeElement('b')));

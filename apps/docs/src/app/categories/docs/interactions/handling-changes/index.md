@@ -2,8 +2,8 @@
 keyword: 'FeaturesHandlingChanges'
 ---
 
-This guide shows how to react when the flow changes a node or an edge: a node was dragged, resized or selected, an
-edge was selected or lost an end. The demos print, under the flow, the last array each
+This guide shows how to react when the flow changes a node or an edge: a node was dragged, resized or selected, or an
+edge was selected. An edge that lost an end is listed by the `detachedEdges` signal. The demos print, under the flow, the last array each
 output emitted; click an edge to select it, or connect two nodes to add one.
 
 A change is a notification after the fact: the signal of the node or edge has already been written. Adding and
@@ -22,7 +22,7 @@ If you handle a single type, bind its filtered output. It emits only the changes
 what that type needs:
 
 ```html
-<vflow [nodes]="nodes" [edges]="edges" (nodesChanges.position)="save($event)" (edgesChanges.detached)="prune($event)" />
+<vflow [nodes]="nodes" [edges]="edges" (nodesChanges.position)="save($event)" (nodesChanges.select)="highlight($event)" />
 ```
 
 {{ NgDocActions.demoPane("HandlingChangesFilteredDemoComponent") }}
@@ -58,8 +58,8 @@ To use RxJS operators, wrap an output with `outputToObservable(this.vflow.nodesC
 ## Remove edges that lost an end
 
 An edge whose source or target node is absent, or whose handle is not rendered, is not drawn. To delete such edges
-from your collection, handle `(edgesChanges.detached)`, or read the `detachedEdges` signal of the flow. An edge whose
-nodes are not measured yet is not detached, so the edges a flow starts with are not reported while their handles are
+from your collection, read the `detachedEdges` signal of the flow, for example in an `effect()`. An edge whose
+nodes are not measured yet is not detached, so the edges a flow starts with are not listed while their handles are
 being rendered. Removing a node with `removeElements()` removes its edges with it, so nothing is left detached.
 
 ## Change types
@@ -69,8 +69,7 @@ being rendered. Removing a node with `removeElements()` removes its edges with i
 | `(nodesChanges.position)` | A node was moved by a drag or the keyboard                                                                                                             |
 | `(nodesChanges.size)`     | The rendered size of a node changed; `mode` tells for each axis whether it is `explicit` or an `auto` measurement, see [Resizing](/docs/nodes/resizer) |
 | `(nodesChanges.select)`   | A node was selected or deselected                                                                                                                      |
-| `(edgesChanges.select)`   | An edge was selected or deselected                                                                                                                     |
-| `(edgesChanges.detached)` | An edge stopped being drawn because an end is missing                                                                                                  |
+| `(edgesChanges)`          | An edge was selected or deselected                                                                                                                     |
 
 Do not replay these notifications through the [graph operations](/docs/graph/graph-operations): the change has
 already happened.

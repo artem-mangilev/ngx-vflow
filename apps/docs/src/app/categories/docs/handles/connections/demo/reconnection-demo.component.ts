@@ -1,14 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { DocsKit, DocsPresentations } from '@docs/shared';
-import {
-  ReconnectEndEvent,
-  ReconnectEvent,
-  Vflow,
-  createEdges,
-  createNodes,
-  reconnectEdges,
-  removeEdges,
-} from 'ngx-vflow';
+import { ReconnectEndEvent, ReconnectEvent, Vflow, createEdges, createNodes, reconnectEdges } from 'ngx-vflow';
 
 @Component({
   template: `<docs-demo>
@@ -66,7 +58,7 @@ export class ReconnectionDemoComponent {
   // `to` is the handle the end was released on; there is none when it was released over the canvas.
   protected removeDropped(event: ReconnectEndEvent): void {
     if (!event.to) {
-      this.edges.update((edges) => removeEdges([event.edge.id], edges));
+      this.edges.update((edges) => edges.filter(({ id }) => id !== event.edge.id));
     }
   }
 }

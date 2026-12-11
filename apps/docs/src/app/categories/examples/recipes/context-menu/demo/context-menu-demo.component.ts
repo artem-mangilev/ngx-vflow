@@ -147,7 +147,7 @@ export class ContextMenuDemoComponent {
     if (node) {
       const { x, y } = node.point();
       const [copy] = createNodes([{ id: crypto.randomUUID(), point: { x: x + 30, y: y + 70 }, data: node.data() }]);
-      this.nodes.update((nodes) => addNodes([copy], nodes));
+      this.nodes.update((nodes) => addNodes([copy], { nodes }));
     }
     this.close();
   }
@@ -162,7 +162,7 @@ export class ContextMenuDemoComponent {
 
   protected add(target: { point: Point }): void {
     const [node] = createNodes([{ id: crypto.randomUUID(), point: target.point, data: { text: 'New step' } }]);
-    this.nodes.update((nodes) => addNodes([node], nodes));
+    this.nodes.update((nodes) => addNodes([node], { nodes }));
     this.close();
   }
 

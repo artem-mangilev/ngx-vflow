@@ -39,7 +39,7 @@ export class KeyboardEntityDirective {
     const labels = this.settings.ariaLabels();
     const node = model instanceof NodeModel;
     return this.keyboardLabels.text(node ? labels.nodeInstructions : labels.edgeInstructions, {
-      selectable: this.settings.selectionMode() !== 'manual' && model.selectable(),
+      selectable: model.selectable(),
       // Movement needs a selected node: promise it only where the keys, or the application, can select it.
       movable: node && model.draggable() && (model.selectable() || model.selected()),
     });

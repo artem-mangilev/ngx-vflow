@@ -22,11 +22,11 @@ Selection eligibility is resolved independently for nodes and edges. The library
 
 These policies gate library-originated interactions only. The application still owns the entity collection and may write `selected` or remove entities directly.
 
-Selection and deselection are separate: making an entity non-selectable does not clear its existing `selected` signal, and pane clicks or replace-selection may still deselect it.
+The flow never writes `selected` of a non-selectable entity: it neither selects nor deselects it. A pane click, Escape or a new selection leaves its `selected` signal as it is.
 
 ## Manual selection
 
-`[selectionMode]="'manual'"` is a different switch: the flow then never writes `selected`. Clicks, the selection box, the keyboard and pane clicks change nothing, and the application sets `selected` itself, for example from its own click handlers. With `selectable: false` the flow still clears the selection on a pane click or when another entity is selected; with `manual` it does not. It is the counterpart of a controlled flow in React Flow whose `onNodesChange` drops the `select` changes.
+Set `[nodesSelectable]="false"` and `[edgesSelectable]="false"` to own the selection: clicks, the selection box and the keyboard then change nothing, and the application sets `selected` itself, for example from its own click handlers. It is the counterpart of a controlled flow in React Flow whose `onNodesChange` drops the `select` changes.
 
 {{ NgDocActions.demoPane("SelectingDemoComponent") }}
 

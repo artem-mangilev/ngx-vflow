@@ -1,7 +1,6 @@
 import { AutoPanSettings } from '../interfaces/auto-pan-settings.interface';
 import { Injectable, Signal, signal } from '@angular/core';
 import { Background } from '../types/background.type';
-import { SelectionMode } from '../types/selection-mode.type';
 import { SelectionBoxMode } from '../types/selection-box-mode.type';
 import { LazyLoadTrigger } from '../types/lazy-load-trigger.type';
 import { DEFAULT_ARIA_LABEL_CONFIG } from '../interfaces/aria-label-config.interface';
@@ -64,8 +63,6 @@ export class FlowSettingsService {
 
   /** @see {VflowComponent.lazyLoadTrigger} */
   public lazyLoadTrigger = bindableSignal<LazyLoadTrigger>('immediate');
-
-  public selectionMode = bindableSignal<SelectionMode>('default');
 
   public selectionBoxMode = bindableSignal<SelectionBoxMode>('full');
 

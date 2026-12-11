@@ -76,7 +76,5 @@ function describe(change: NodeChange | EdgeChange): string {
       return `${change.id} measured ${Math.round(change.size.width)} × ${Math.round(change.size.height)}`;
     case 'select':
       return `${change.id} ${change.selected ? 'selected' : 'deselected'}`;
-    case 'detached':
-      return `${change.id} detached`;
   }
 }

@@ -5,7 +5,7 @@ import { createEdges } from '../../interfaces/edge.interface';
 import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { NodeChange, NodePositionChange } from '../../types/node-change.type';
-import { EdgeChange, EdgeDetachedChange } from '../../types/edge-change.type';
+import { EdgeChange } from '../../types/edge-change.type';
 import { whenInitialized } from './initialized.testing';
 
 @Component({
@@ -18,8 +18,7 @@ import { whenInitialized } from './initialized.testing';
     (nodesChanges)="all.push($event)"
     (nodesChanges.position)="positions.push($event)"
     (edgesChanges)="edgeChanges.push($event)"
-    (edgesChanges.detached)="detached.push($event)"
-    (initialized)="initialized = { edgeChanges: edgeChanges.slice(), detached: detached.slice() }">
+    (initialized)="initialized = { edgeChanges: edgeChanges.slice(), detached: flow().detachedEdges() }">
     <div *vNode="let ctx" style="width: 100px; height: 50px">
       @if (ctx.node.id !== withoutTarget()) {
         <span vHandle handleType="target" position="left"></span>
@@ -47,8 +46,7 @@ class ChangesHostComponent {
   all: NodeChange[][] = [];
   positions: NodePositionChange[][] = [];
   edgeChanges: EdgeChange[][] = [];
-  detached: EdgeDetachedChange[][] = [];
-  initialized: { edgeChanges: EdgeChange[][]; detached: EdgeDetachedChange[][] } | null = null;
+  initialized: { edgeChanges: EdgeChange[][]; detached: unknown[] } | null = null;
 }
 
 describe('change outputs of the flow', () => {
@@ -77,7 +75,7 @@ describe('change outputs of the flow', () => {
     host.flow().nodesChanges.subscribe((changes) => code.push(changes));
 
     // The first layout reports the measured sizes.
-    host.all.length = host.positions.length = host.edgeChanges.length = host.detached.length = 0;
+    host.all.length = host.positions.length = host.edgeChanges.length = 0;
 
     return { host, code, stable };
   }
@@ -153,20 +151,14 @@ describe('change outputs of the flow', () => {
     expect(host.positions).toEqual([[{ type: 'position', id: 'a', point: { x: 20, y: 0 } }]]);
   });
 
-  it('reports the edges detached by a removed node as one array', async () => {
+  it('lists the edges detached by a removed node in detachedEdges, not in edgesChanges', async () => {
     const { host, stable } = await setup();
 
     host.nodes.update((nodes) => nodes.filter((node) => node.id !== 'a'));
     await stable();
 
-    expect(host.detached).toEqual([
-      expect.arrayContaining([
-        { type: 'detached', id: 'a-b' },
-        { type: 'detached', id: 'a-c' },
-      ]),
-    ]);
-    expect(host.detached[0]).toHaveLength(2);
-    expect(host.edgeChanges).toEqual(host.detached);
+    expect(host.flow().detachedEdges()).toEqual(host.edges);
+    expect(host.edgeChanges).toEqual([]);
   });
 
   it('reports no change of a node the application removed', async () => {
@@ -178,7 +170,7 @@ describe('change outputs of the flow', () => {
     expect(host.all).toEqual([]);
   });
 
-  it('reports no edge as detached while its handles are not yet measured at startup', async () => {
+  it('lists no edge as detached while its handles are not yet measured at startup', async () => {
     const { host } = await render();
 
     expect(host.initialized).toEqual({ edgeChanges: [], detached: [] });
@@ -186,13 +178,12 @@ describe('change outputs of the flow', () => {
     expect(host.flow().detachedEdges()).toEqual([]);
   });
 
-  it('reports an edge whose node stops rendering its handle after the first layout', async () => {
+  it('lists an edge whose node stops rendering its handle after the first layout', async () => {
     const { host, stable } = await setup();
 
     host.withoutTarget.set('b');
     await stable();
 
-    expect(host.detached).toEqual([[{ type: 'detached', id: 'a-b' }]]);
     expect(host.flow().detachedEdges()).toEqual([host.edges[0]]);
   });
 

@@ -32,8 +32,7 @@ export class SelectionBoxContextDirective {
 
   constructor() {
     const drag = createPointerDrag(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, {
-      filter: () =>
-        this.flowSettingsService.selectionMode() !== 'manual' && this.keyboardService.isActiveModifier('selection'),
+      filter: () => this.keyboardService.isActiveModifier('selection'),
       onStart: ({ start }) => {
         this.clearPreselection();
         this.model.setStart(this.clientToFlowPosition(start));
@@ -50,7 +49,7 @@ export class SelectionBoxContextDirective {
 
   private finish() {
     const rect = this.getSelectionRect();
-    if (!rect || this.flowSettingsService.selectionMode() === 'manual') {
+    if (!rect) {
       this.clearPreselection();
       this.model.reset();
       return;
@@ -61,7 +60,7 @@ export class SelectionBoxContextDirective {
     const entities = this.flowEntitiesService.entities();
 
     if (!this.keyboardService.isActiveModifier('multiSelection')) {
-      entities.forEach((entity) => entity.selected.set(false));
+      entities.filter((entity) => entity.selectable()).forEach((entity) => entity.selected.set(false));
     }
 
     nodes.filter((node) => node.preselected()).forEach((node) => node.selected.set(true));

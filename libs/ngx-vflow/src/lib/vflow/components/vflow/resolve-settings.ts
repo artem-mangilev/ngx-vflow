@@ -91,7 +91,6 @@ export function resolveSettings(
     edgesSelectable: scalar('edgesSelectable'),
     nodesFocusable: scalar('nodesFocusable'),
     edgesFocusable: scalar('edgesFocusable'),
-    selectionMode: scalar('selectionMode'),
     selectionBoxMode: scalar('selectionBoxMode'),
     connection,
     snapGrid: scalar('snapGrid'),

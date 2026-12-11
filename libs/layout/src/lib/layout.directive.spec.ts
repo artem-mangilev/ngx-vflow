@@ -247,7 +247,7 @@ describe('VxLayout', () => {
     const fixture = await createFixture();
     const host = fixture.componentInstance;
 
-    reparentNodes([{ id: 'c', parentId: null }], host.nodes());
+    reparentNodes([{ id: 'c', parentId: null }], { nodes: host.nodes() });
     await settle(fixture);
 
     expect(host.graphs.at(-1)!.nodes.find((node) => node.id === 'c')?.parentId).toBeNull();

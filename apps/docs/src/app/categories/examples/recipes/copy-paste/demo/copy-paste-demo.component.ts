@@ -101,7 +101,7 @@ export class CopyPasteDemoComponent {
       })),
     );
 
-    this.nodes.update((existing) => addNodes(nodes, existing));
+    this.nodes.update((existing) => addNodes(nodes, { nodes: existing }));
     this.edges.update((existing) => addEdges(edges, { nodes: this.nodes(), edges: existing }));
     this.status.set(`Pasted ${nodes.length} node${nodes.length === 1 ? '' : 's'}.`);
   }

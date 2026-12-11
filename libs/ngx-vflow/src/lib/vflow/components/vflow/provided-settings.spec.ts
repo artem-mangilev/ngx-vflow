@@ -61,9 +61,9 @@ describe('settings of vflow through withSettings', () => {
   });
 
   it('reads settings provided at the root', () => {
-    render(provideVflow(withSettings({ minZoom: 0.2, selectionMode: 'manual' })));
+    render(provideVflow(withSettings({ minZoom: 0.2, selectionBoxMode: 'partial' })));
 
-    expect([flow.settings.minZoom(), flow.settings.selectionMode()]).toEqual([0.2, 'manual']);
+    expect([flow.settings.minZoom(), flow.settings.selectionBoxMode()]).toEqual([0.2, 'partial']);
   });
 
   it('lays the keys of a host-level withSettings over those of the root', () => {

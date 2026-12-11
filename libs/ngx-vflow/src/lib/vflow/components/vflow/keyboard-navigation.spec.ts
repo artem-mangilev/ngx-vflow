@@ -10,7 +10,6 @@ import {
   KeyboardInstructionState,
 } from '../../interfaces/aria-label-config.interface';
 import { KeyboardShortcuts } from '../../types/keyboard-shortcuts.type';
-import { SelectionMode } from '../../types/selection-mode.type';
 import { AutoPanSettings } from '../../interfaces/auto-pan-settings.interface';
 import { NodeChange } from '../../types/node-change.type';
 import { provideVflow } from '../../features/feature';
@@ -45,7 +44,6 @@ const namesFromData: Partial<AriaLabelConfig> = {
       [parentsBelowEdges]="true"
       [snapGrid]="snapGrid()"
       [nodesFocusable]="nodesFocusable()"
-      [selectionMode]="selectionMode()"
       [nodesSelectable]="nodesSelectable()"
       [edgesSelectable]="edgesSelectable()"
       [autoPanOnNodeFocus]="autoPanOnNodeFocus()"
@@ -63,7 +61,6 @@ class KeyboardHostComponent {
   snapGrid = signal<[number, number]>([1, 1]);
   nodesFocusable = signal(true);
   ariaLabelConfig = signal<Partial<AriaLabelConfig>>({});
-  selectionMode = signal<SelectionMode>('default');
   nodesSelectable = signal(true);
   edgesSelectable = signal(true);
   autoPanOnNodeFocus = signal(true);
@@ -332,7 +329,7 @@ describe('keyboard graph navigation', () => {
       expect(host.edges[0].selected()).toBe(false);
     });
 
-    it('clears a selection the application made on Escape when nothing is selectable', async () => {
+    it('keeps a selection the application made on Escape when nothing is selectable', async () => {
       const { host, edge, settle } = await setup();
       host.nodesSelectable.set(false);
       host.edgesSelectable.set(false);
@@ -341,17 +338,7 @@ describe('keyboard graph navigation', () => {
       host.edges[0].selected.set(true);
       edge.focus();
       key(edge, 'Escape');
-      expect([host.nodes()[0].selected(), host.edges[0].selected()]).toEqual([false, false]);
-    });
-
-    it('keeps the selection on Escape in manual selection mode', async () => {
-      const { host, child, settle } = await setup();
-      host.nodes()[0].selected.set(true);
-      host.selectionMode.set('manual');
-      await settle();
-      child.focus();
-      key(child, 'Escape');
-      expect(host.nodes()[0].selected()).toBe(true);
+      expect([host.nodes()[0].selected(), host.edges[0].selected()]).toEqual([true, true]);
     });
   });
 
@@ -618,12 +605,12 @@ describe('keyboard graph navigation', () => {
       expect(description(child)).toBe('Parent: Parent. Выберите узел. Переместите узел.');
     });
 
-    it('reports selection as unavailable to an instructions factory in manual selection mode', async () => {
+    it('reports selection as unavailable to an instructions factory when nodes are not selectable', async () => {
       const { host, child, settle } = await setup();
       host.ariaLabelConfig.set({ nodeInstructions: localized });
-      host.selectionMode.set('manual');
+      host.nodesSelectable.set(false);
       await settle();
-      expect(description(child)).toBe('Parent: Parent. Переместите узел.');
+      expect(description(child)).toBe('Parent: Parent. Selection unavailable.');
     });
 
     it('leaves pan and zoom out of the default instructions', async () => {

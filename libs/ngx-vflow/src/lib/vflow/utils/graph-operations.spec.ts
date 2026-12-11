@@ -7,7 +7,6 @@ import {
   addEdges,
   addNodes,
   reconnectEdges,
-  removeEdges,
   removeElements,
   reparentNodes,
 } from '../../../public-api';
@@ -32,26 +31,26 @@ describe('addNodes', () => {
     const parent = node('parent');
     const child = node('child', 0, 0, 'parent');
 
-    expect(addNodes([parent, child], [])).toEqual([parent, child]);
+    expect(addNodes([parent, child], { nodes: [] })).toEqual([parent, child]);
   });
 
   it('skips a node whose parent comes later in the input', () => {
     const parent = node('parent');
     const child = node('child', 0, 0, 'parent');
 
-    expect(addNodes([child, parent], [])).toEqual([parent]);
+    expect(addNodes([child, parent], { nodes: [] })).toEqual([parent]);
   });
 
   it('keeps the collection reference when every node is a duplicate', () => {
     const existing = [node('parent')];
 
-    expect(addNodes([node('parent')], existing)).toBe(existing);
+    expect(addNodes([node('parent')], { nodes: existing })).toBe(existing);
   });
 
   it('skips a node without an id', () => {
     const existing = [node('a')];
 
-    expect(addNodes([node('')], existing)).toBe(existing);
+    expect(addNodes([node('')], { nodes: existing })).toBe(existing);
   });
 });
 
@@ -194,31 +193,33 @@ describe('removeElements', () => {
   });
 });
 
-describe('removeEdges', () => {
+describe('removeElements with edge ids', () => {
   const duplicateA: Edge = { id: 'duplicate', source: 'a', target: 'b' };
   const duplicateB: Edge = { id: 'duplicate', source: 'b', target: 'a' };
   const keep: Edge = { id: 'keep', source: 'a', target: 'a' };
   const edges = [duplicateA, keep, duplicateB];
 
   it('removes an edge that has a unique id', () => {
-    expect(removeEdges(['keep'], edges)).toEqual([duplicateA, duplicateB]);
+    expect(removeElements({ edgeIds: ['keep'] }, { nodes: [], edges }).edges).toEqual([duplicateA, duplicateB]);
   });
 
   it('keeps the collection reference when the id is ambiguous', () => {
-    expect(removeEdges(['duplicate'], edges)).toBe(edges);
+    expect(removeElements({ edgeIds: ['duplicate'] }, { nodes: [], edges }).edges).toBe(edges);
   });
 
   it('keeps the collection reference when the id is unknown', () => {
-    expect(removeEdges(['missing'], edges)).toBe(edges);
+    expect(removeElements({ edgeIds: ['missing'] }, { nodes: [], edges }).edges).toBe(edges);
   });
 
   it('removes the unique edges of a request that also names ambiguous, unknown and repeated ids', () => {
     const other: Edge = { id: 'other', source: 'b', target: 'b' };
 
-    expect(removeEdges(['keep', 'duplicate', 'missing', 'keep', 'other'], [...edges, other])).toEqual([
-      duplicateA,
-      duplicateB,
-    ]);
+    expect(
+      removeElements(
+        { edgeIds: ['keep', 'duplicate', 'missing', 'keep', 'other'] },
+        { nodes: [], edges: [...edges, other] },
+      ).edges,
+    ).toEqual([duplicateA, duplicateB]);
   });
 });
 
@@ -240,7 +241,7 @@ describe('reparentNodes', () => {
     const newParent = node('new-parent', 300, 50);
     const child = node('child', 10, 20, 'old-parent');
 
-    reparentNodes([{ id: 'child', parentId: 'new-parent' }], [oldParent, child, newParent]);
+    reparentNodes([{ id: 'child', parentId: 'new-parent' }], { nodes: [oldParent, child, newParent] });
 
     expect(child.parentId?.()).toBe('new-parent');
     // The flow position (110, 120) is the same, relative to the new parent at (300, 50).
@@ -251,7 +252,7 @@ describe('reparentNodes', () => {
     const parent = node('parent', 100, 100);
     const child = node('child', 10, 20, 'parent');
 
-    reparentNodes([{ id: 'child', parentId: null }], [parent, child]);
+    reparentNodes([{ id: 'child', parentId: null }], { nodes: [parent, child] });
 
     expect(child.parentId?.()).toBeNull();
     expect(child.point()).toEqual({ x: 110, y: 120 });
@@ -263,7 +264,7 @@ describe('reparentNodes', () => {
     const { point, parentId } = child;
     const nodes = [node('old-parent', 100, 100), child, node('new-parent', 300, 50)];
 
-    const result = reparentNodes([{ id: 'child', parentId: 'new-parent' }], nodes);
+    const result = reparentNodes([{ id: 'child', parentId: 'new-parent' }], { nodes });
 
     expect(result).not.toBe(nodes);
     expect(result[1]).toBe(child);
@@ -276,10 +277,9 @@ describe('reparentNodes', () => {
     const child = node('child', 10, 20, 'old-parent');
     const descendant = node('descendant', 5, 5, 'child');
 
-    reparentNodes(
-      [{ id: 'child', parentId: 'new-parent' }],
-      [node('old-parent', 100, 100), child, descendant, node('new-parent', 300, 50)],
-    );
+    reparentNodes([{ id: 'child', parentId: 'new-parent' }], {
+      nodes: [node('old-parent', 100, 100), child, descendant, node('new-parent', 300, 50)],
+    });
 
     expect(descendant.point()).toEqual({ x: 5, y: 5 });
     expect(descendant.parentId?.()).toBe('child');
@@ -288,32 +288,32 @@ describe('reparentNodes', () => {
   it('keeps the collection reference when the node already has that parent', () => {
     const nodes = [node('parent'), node('child', 0, 0, 'parent')];
 
-    expect(reparentNodes([{ id: 'child', parentId: 'parent' }], nodes)).toBe(nodes);
+    expect(reparentNodes([{ id: 'child', parentId: 'parent' }], { nodes })).toBe(nodes);
   });
 
   it('keeps the collection reference for an unknown node or an unknown parent', () => {
     const nodes = [node('a')];
 
-    expect(reparentNodes([{ id: 'missing', parentId: null }], nodes)).toBe(nodes);
-    expect(reparentNodes([{ id: 'a', parentId: 'missing' }], nodes)).toBe(nodes);
+    expect(reparentNodes([{ id: 'missing', parentId: null }], { nodes })).toBe(nodes);
+    expect(reparentNodes([{ id: 'a', parentId: 'missing' }], { nodes })).toBe(nodes);
   });
 
   it('rejects a descendant as the new parent', () => {
     const nodes = [node('parent'), node('child', 0, 0, 'parent')];
 
-    expect(reparentNodes([{ id: 'parent', parentId: 'child' }], nodes)).toBe(nodes);
+    expect(reparentNodes([{ id: 'parent', parentId: 'child' }], { nodes })).toBe(nodes);
   });
 
   it('rejects a node whose ancestry is a cycle', () => {
     const nodes = [node('cycle-a', 0, 0, 'cycle-b'), node('cycle-b', 0, 0, 'cycle-a')];
 
-    expect(reparentNodes([{ id: 'cycle-a', parentId: null }], nodes)).toBe(nodes);
+    expect(reparentNodes([{ id: 'cycle-a', parentId: null }], { nodes })).toBe(nodes);
   });
 
   it('adds a parent signal to a node that had none', () => {
     const child: Node = { id: 'child', point: signal({ x: 10, y: 20 }) };
 
-    const result = reparentNodes([{ id: 'child', parentId: 'parent' }], [child, node('parent', 100, 50)]);
+    const result = reparentNodes([{ id: 'child', parentId: 'parent' }], { nodes: [child, node('parent', 100, 50)] });
 
     expect(result[0]).toBe(child);
     expect(child.parentId?.()).toBe('parent');
@@ -328,7 +328,7 @@ describe('reparentNodes', () => {
     entities.nodes.set(models);
     expect(models[1].globalPoint()).toEqual({ x: 150, y: 0 });
 
-    const next = reparentNodes([{ id: 'child', parentId: 'parent' }], [parent, child]);
+    const next = reparentNodes([{ id: 'child', parentId: 'parent' }], { nodes: [parent, child] });
     entities.nodes.set(TestBed.runInInjectionContext(() => ReferenceIdentityChecker.nodes(next, models)));
 
     expect(entities.nodes()[1].globalPoint()).toEqual({ x: 150, y: 0 });

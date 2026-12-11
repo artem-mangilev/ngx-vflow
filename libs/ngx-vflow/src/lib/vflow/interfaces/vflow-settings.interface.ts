@@ -4,7 +4,6 @@ import { ConnectionSettings } from './connection-settings.interface';
 import { Background } from '../types/background.type';
 import { LazyLoadTrigger } from '../types/lazy-load-trigger.type';
 import { SelectionBoxMode } from '../types/selection-box-mode.type';
-import { SelectionMode } from '../types/selection-mode.type';
 
 /**
  * The settings of a flow, named and typed as the inputs of `vflow` (the size of a flow is its CSS, not a setting).
@@ -49,8 +48,6 @@ export interface VflowSettings {
   nodesFocusable: boolean;
   /** @see {VflowComponent.edgesFocusable} */
   edgesFocusable: boolean;
-  /** @see {VflowComponent.selectionMode} */
-  selectionMode: SelectionMode;
   /** @see {VflowComponent.selectionBoxMode} */
   selectionBoxMode: SelectionBoxMode;
   /** @see {VflowComponent.connection} */
@@ -89,7 +86,6 @@ export const VFLOW_SETTINGS_DEFAULTS: Readonly<VflowSettings> = {
   edgesSelectable: true,
   nodesFocusable: true,
   edgesFocusable: true,
-  selectionMode: 'default',
   selectionBoxMode: 'full',
   connection: {},
   snapGrid: [1, 1],

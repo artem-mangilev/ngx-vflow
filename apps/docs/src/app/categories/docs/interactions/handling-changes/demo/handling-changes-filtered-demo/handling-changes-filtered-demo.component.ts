@@ -28,7 +28,7 @@ import {
           (connect)="connect($event)"
           (nodesChanges.position)="handleNodePositions($event)"
           (nodesChanges.select)="handleNodeSelection($event)"
-          (edgesChanges.select)="handleEdgeSelection($event)">
+          (edgesChanges)="handleEdgeSelection($event)">
           <docs-node *vNode="let ctx" [ctx]="ctx" />
           <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />
         </vflow>
@@ -40,7 +40,7 @@ import {
         <dd class="m-0 min-w-0 truncate">{{ nodePositions() }}</dd>
         <dt class="text-vui-muted font-mono text-xs/5">(nodesChanges.select)</dt>
         <dd class="m-0 min-w-0 truncate">{{ nodeSelection() }}</dd>
-        <dt class="text-vui-muted font-mono text-xs/5">(edgesChanges.select)</dt>
+        <dt class="text-vui-muted font-mono text-xs/5">(edgesChanges)</dt>
         <dd class="m-0 min-w-0 truncate">{{ edgeSelection() }}</dd>
       </dl>
     </div>

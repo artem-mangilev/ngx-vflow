@@ -17,7 +17,7 @@ import { whenInitialized } from './initialized.testing';
     [edges]="edges"
     (nodesChanges.size)="sizes.push($event)"
     (nodesChanges.select)="selections.push($event)"
-    (edgesChanges.select)="edgeSelections.push($event)">
+    (edgesChanges)="edgeSelections.push($event)">
     <div *vNode style="width: 100%; height: 100%">
       <span vHandle handleType="target" position="left"></span>
       <span vHandle handleType="source" position="right"></span>
@@ -70,7 +70,7 @@ describe('filtered change outputs', () => {
     await expect.poll(() => host.selections).toEqual([[{ type: 'select', id: 'a', selected: true }]]);
   });
 
-  it('reports only the selection changes in (edgesChanges.select)', async () => {
+  it('reports the selection changes of edges in (edgesChanges)', async () => {
     await expect.poll(() => host.edgeSelections).toEqual([[{ type: 'select', id: 'a-b', selected: true }]]);
   });
 });

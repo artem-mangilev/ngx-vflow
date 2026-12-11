@@ -186,6 +186,6 @@ export class FlowStoreService {
     });
 
     node.selected.set(false);
-    this.nodes.update((nodes) => addNodes([copy], nodes));
+    this.nodes.update((nodes) => addNodes([copy], { nodes }));
   }
 }

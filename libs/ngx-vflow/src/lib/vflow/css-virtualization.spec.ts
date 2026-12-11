@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { VflowComponent } from './components/vflow/vflow.component';
 import { createNode, Node } from './interfaces/node.interface';
 import { createEdge, Edge } from './interfaces/edge.interface';
-import { EdgeDetachedChange } from './types/edge-change.type';
 import { VflowHandleDirective } from './public-directives/handle.directive';
 import { VflowNodeToolbarComponent } from './public-components/node-toolbar/node-toolbar.component';
 import { VflowResizableComponent } from './public-components/resizable/resizable.component';
@@ -189,19 +188,20 @@ describe('CSS viewport virtualization', () => {
       expectSameElements(graphElements(), before);
     });
 
-    it('reports no detached edge when the viewport leaves its nodes and comes back', async () => {
+    it('lists no detached edge when the viewport leaves its nodes and comes back', async () => {
       await render(row([10, 250]), [createEdge({ id: 'a-b', source: '0', target: '1' })]);
-      const detached: EdgeDetachedChange[][] = [];
-      flow.edgesChangesDetached.subscribe((changes) => detached.push(changes));
+      const detached: number[] = [];
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 
       await flow.setViewport({ x: 1000, y: 0, zoom: 1 });
       TestBed.tick();
+      detached.push(flow.detachedEdges().length);
       await flow.setViewport({ x: 0, y: 0, zoom: 1 });
       TestBed.tick();
       await vi.advanceTimersByTimeAsync(300);
+      detached.push(flow.detachedEdges().length);
 
-      expect(detached).toEqual([]);
+      expect(detached).toEqual([0, 0]);
     });
   });
 

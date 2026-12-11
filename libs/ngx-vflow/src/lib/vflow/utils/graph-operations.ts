@@ -37,7 +37,7 @@ export interface RemoveElementsResult<NodeType extends Node, EdgeType extends Ed
 /** Appends valid nodes in input order. */
 export function addNodes<ExistingNodeType extends Node, AddedNodeType extends Node>(
   nodesToAdd: readonly AddedNodeType[],
-  nodes: readonly ExistingNodeType[],
+  { nodes }: { nodes: readonly ExistingNodeType[] },
 ): Array<ExistingNodeType | AddedNodeType> {
   let result: readonly (ExistingNodeType | AddedNodeType)[] = nodes;
 
@@ -128,10 +128,20 @@ export function removeElements<NodeType extends Node, EdgeType extends Edge>(
   };
 }
 
+/** Removes uniquely addressed edges. */
+function removeEdges<EdgeType extends Edge>(edgeIds: readonly string[], edges: readonly EdgeType[]): EdgeType[] {
+  const requested = new Set(edgeIds);
+  const counts = new Map<string, number>();
+  for (const edge of edges) if (requested.has(edge.id)) counts.set(edge.id, (counts.get(edge.id) ?? 0) + 1);
+  if (![...counts.values()].includes(1)) return edges as EdgeType[];
+
+  return edges.filter((edge) => counts.get(edge.id) !== 1);
+}
+
 /** Reparents nodes through their existing signals without changing their flow-space positions. */
 export function reparentNodes<NodeType extends Node>(
   operations: readonly NodeReparentOperation[],
-  nodes: readonly NodeType[],
+  { nodes }: { nodes: readonly NodeType[] },
 ): NodeType[] {
   let changed = false;
 
@@ -183,16 +193,6 @@ export function addEdges<ExistingEdgeType extends Edge, AddedEdgeType extends Ed
   }
 
   return result as Array<ExistingEdgeType | AddedEdgeType>;
-}
-
-/** Removes uniquely addressed edges. */
-export function removeEdges<EdgeType extends Edge>(edgeIds: readonly string[], edges: readonly EdgeType[]): EdgeType[] {
-  const requested = new Set(edgeIds);
-  const counts = new Map<string, number>();
-  for (const edge of edges) if (requested.has(edge.id)) counts.set(edge.id, (counts.get(edge.id) ?? 0) + 1);
-  if (![...counts.values()].includes(1)) return edges as EdgeType[];
-
-  return edges.filter((edge) => counts.get(edge.id) !== 1);
 }
 
 /** Replaces connection fields while preserving edge ids, slots, metadata, and signals. */

@@ -61,7 +61,6 @@ import { ComponentEventBusService } from '../../services/component-event-bus.ser
 import { Background } from '../../types/background.type';
 import { SpacePointContextDirective } from '../../directives/space-point-context.directive';
 import { FitViewOptions } from '../../interfaces/fit-view-options.interface';
-import { SelectionMode } from '../../types/selection-mode.type';
 import { KeyboardService } from '../../services/keyboard.service';
 import { EdgeComponent } from '../edge/edge.component';
 import { EdgeLabelComponent } from '../edge-label/edge-label.component';
@@ -308,7 +307,10 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    */
   public readonly parentsBelowEdges = input<boolean>();
 
-  /** Global default for node selection eligibility. */
+  /**
+   * Default of `selectable` for nodes. The flow never writes `selected` of an unselectable entity: with both
+   * `nodesSelectable` and `edgesSelectable` false the application owns the selection.
+   */
   public readonly nodesSelectable = input<boolean>();
 
   /** Global default for edge selection eligibility. */
@@ -319,13 +321,6 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
 
   /** Global default for edge focus eligibility. */
   public readonly edgesFocusable = input<boolean>();
-
-  /**
-   * Selection mode strategy
-   * - 'default': library manages selection automatically
-   * - 'manual': library does not manage selection, user controls it via node.selected signal
-   */
-  public readonly selectionMode = input<SelectionMode>();
 
   /**
    * Which entities the selection box selects: `'full'` only fully enclosed ones, `'partial'` those that intersect
@@ -414,7 +409,7 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   public readonly nodesChanges = outputFromObservable(this.nodesChangeService.changes$);
 
   /**
-   * Changes of edges that have already happened: detached and select. Every change of one tick comes in a single
+   * Changes of edges that have already happened: select. An edge that loses an end is in {@link detachedEdges}. Every change of one tick comes in a single
    * array. Adding and removing edges is not reported: the application owns the array. To subscribe in code, use
    * `edgesChanges.subscribe()` or `outputToObservable()`.
    */
@@ -429,12 +424,6 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   });
   public readonly nodesChangesSelect = outputFromObservable(this.nodesChangeService.changesOfType('select'), {
     alias: 'nodesChanges.select',
-  });
-  public readonly edgesChangesDetached = outputFromObservable(this.edgesChangeService.changesOfType('detached'), {
-    alias: 'edgesChanges.detached',
-  });
-  public readonly edgesChangesSelect = outputFromObservable(this.edgesChangeService.changesOfType('select'), {
-    alias: 'edgesChanges.select',
   });
 
   // The models hold the objects of the `nodes` and `edges` inputs, so the events of the services are events of `N`
@@ -536,7 +525,7 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   /**
    * The edges of the `edges` input that are not drawn: the source or target node is absent, or the handle the edge
    * names is not rendered on that node once the node is measured. An edge waiting for the first measurement of its
-   * nodes is not detached. `(edgesChanges.detached)` reports the moment an edge becomes one.
+   * nodes is not detached. Read it in an `effect()` to react when an edge becomes one.
    */
   public readonly detachedEdges: Signal<E[]> = computed(() =>
     this.flowEntitiesService.detachedEdges().map((model) => model.edge as E),

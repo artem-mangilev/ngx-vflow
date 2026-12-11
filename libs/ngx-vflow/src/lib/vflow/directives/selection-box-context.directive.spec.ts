@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { createNodes } from '../interfaces/node.interface';
-import { SelectionMode } from '../types/selection-mode.type';
 import { Vflow } from '../vflow';
 import { SelectionBoxContextDirective } from './selection-box-context.directive';
 import { dispatchPointer } from '../gestures/pointer-events.testing';
@@ -11,12 +10,12 @@ import { dispatchPointer } from '../gestures/pointer-events.testing';
 @Component({
   imports: [Vflow],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<vflow style="width: 400px; height: 300px" [nodes]="nodes" [selectionMode]="selectionMode()">
+  template: `<vflow style="width: 400px; height: 300px" [nodes]="nodes" [nodesSelectable]="nodesSelectable()">
     <div *vNode style="width: 50px; height: 30px"></div>
   </vflow>`,
 })
 class SelectionBoxHostComponent {
-  public readonly selectionMode = signal<SelectionMode>('default');
+  public readonly nodesSelectable = signal(true);
   public readonly nodes = createNodes([
     { id: 'eligible', point: { x: 10, y: 10 } },
     { id: 'ineligible', point: { x: 80, y: 10 }, selectable: false },
@@ -83,15 +82,14 @@ describe('SelectionBoxContextDirective', () => {
     expect(selected()).toEqual(['selected']);
   });
 
-  it('does not start in the manual selection mode and keeps the selection', async () => {
-    fixture.componentInstance.selectionMode.set('manual');
+  it('keeps a selection the application made when nodes are not selectable', async () => {
+    fixture.componentInstance.nodesSelectable.set(false);
     await stable();
     holdSelectionModifier();
 
     await dragOverTheFirstNodes();
     await release();
 
-    expect(box()).toBeNull();
     expect(selected()).toEqual(['selected']);
   });
 

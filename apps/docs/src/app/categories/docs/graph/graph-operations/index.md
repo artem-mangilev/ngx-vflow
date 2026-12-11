@@ -1,21 +1,19 @@
-Structural graph operations work on application-owned collections without maintaining a store. Existing `NodeChange` and `EdgeChange` values are notifications that describe changes which already happened; they are not inputs to these helpers.
+Structural graph operations work on application-owned collections without maintaining a store. `NodeChange` and `EdgeChange` values are notifications that describe changes which already happened; they are not inputs to these helpers.
 
-Each helper takes what it reads and returns what it writes. A helper that changes one collection returns that array, so it fits `signal.update()`; `removeElements` changes both and returns both.
+Each helper takes the operations first and the graph second, as `{ nodes }` or `{ nodes, edges }`: what it reads. It returns what it writes. A helper that changes one collection returns that array, so it fits `signal.update()`; `removeElements` changes both and returns both.
 
 ## Add and remove
 
 ```ts
-import { addEdges, addNodes, createNodes, removeEdges, removeElements } from 'ngx-vflow';
+import { addEdges, addNodes, createNodes, removeElements } from 'ngx-vflow';
 
-nodes = addNodes(createNodes(rawNodes), nodes);
+nodes = addNodes(createNodes(rawNodes), { nodes });
 edges = addEdges([{ id: crypto.randomUUID(), ...connection }], { nodes, edges });
 edgesSignal.update((edges) => addEdges([edge], { nodes, edges }));
 
 const removal = removeElements({ nodeIds, edgeIds }, { nodes, edges });
 nodes = removal.nodes;
 edges = removal.edges;
-
-edges = removeEdges(selectedEdgeIds, edges);
 ```
 
 `removeElements` takes the same shape as `(deleteRequest)`, so `removeElements(request, { nodes, edges })` applies a request. Node removal always includes descendants and incident edges. Its `removedNodes` and `removedEdges` fields contain the exact removed elements in original collection order. Missing removal IDs are no-ops.
@@ -27,7 +25,7 @@ edges = removeEdges(selectedEdgeIds, edges);
 ```ts
 import { reconnectEdges, reparentNodes } from 'ngx-vflow';
 
-nodes = reparentNodes([{ id: nodeId, parentId }], nodes);
+nodes = reparentNodes([{ id: nodeId, parentId }], { nodes });
 edges = reconnectEdges([event], { nodes, edges });
 ```
 

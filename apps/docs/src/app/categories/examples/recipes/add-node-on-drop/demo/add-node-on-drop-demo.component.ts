@@ -55,7 +55,7 @@ export class AddNodeOnDropDemoComponent {
       ? { source: event.from.node.id, sourceHandle: event.from.handle.id, target: id }
       : { source: id, target: event.from.node.id, targetHandle: event.from.handle.id };
 
-    this.nodes.update((nodes) => addNodes([node], nodes));
+    this.nodes.update((nodes) => addNodes([node], { nodes }));
     this.connect(connection);
   }
 }

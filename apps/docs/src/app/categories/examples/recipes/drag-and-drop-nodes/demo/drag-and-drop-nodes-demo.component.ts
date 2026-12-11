@@ -103,7 +103,7 @@ export class DragAndDropNodesDemoComponent {
             data: { text: data },
           },
         ]),
-        nodes,
+        { nodes },
       ),
     );
   }
@@ -116,13 +116,13 @@ export class DragAndDropNodesDemoComponent {
 
   /** `reparentNodes` keeps the node where it is on screen: it converts the point into the space of the new parent. */
   protected attach(node: PaletteNode, groupId: string): void {
-    this.nodes.update((nodes) => reparentNodes([{ id: node.id, parentId: groupId }], nodes));
+    this.nodes.update((nodes) => reparentNodes([{ id: node.id, parentId: groupId }], { nodes }));
   }
 
   protected detach(node: PaletteNode): void {
     const groupUnder = node.parentId?.() ?? undefined;
 
-    this.nodes.update((nodes) => reparentNodes([{ id: node.id, parentId: null }], nodes));
+    this.nodes.update((nodes) => reparentNodes([{ id: node.id, parentId: null }], { nodes }));
     // The node stays over the group it left, so the toolbar offers to attach it again at once.
     node.data?.update((data) => ({ ...data, groupUnder }));
   }

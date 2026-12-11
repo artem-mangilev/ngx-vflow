@@ -47,7 +47,7 @@ describe('SelectionService', () => {
     );
   }
 
-  it('deselects even when selection is disabled globally', () => {
+  it('keeps a selection the application made when selection is disabled globally', () => {
     const node = createModel('node');
     entitiesService.nodes.set([node]);
     node.selected.set(true);
@@ -55,10 +55,10 @@ describe('SelectionService', () => {
 
     selectionService.select(null);
 
-    expect(node.selected()).toBe(false);
+    expect(node.selected()).toBe(true);
   });
 
-  it('clears a selected ineligible entity when an eligible one is selected', () => {
+  it('keeps a selected ineligible entity when an eligible one is selected', () => {
     const ineligible = createModel('ineligible', false);
     const eligible = createModel('eligible');
     entitiesService.nodes.set([ineligible, eligible]);
@@ -66,14 +66,13 @@ describe('SelectionService', () => {
 
     selectionService.select(eligible);
 
-    expect(ineligible.selected()).toBe(false);
+    expect(ineligible.selected()).toBe(true);
     expect(eligible.selected()).toBe(true);
   });
 
-  it('leaves selection to the application in manual mode', () => {
-    const node = createModel('node');
+  it('never selects an ineligible entity', () => {
+    const node = createModel('node', false);
     entitiesService.nodes.set([node]);
-    settingsService.bind({ selectionMode: signal('manual') });
 
     selectionService.select(node);
 

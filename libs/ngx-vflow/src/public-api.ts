@@ -96,7 +96,6 @@ export type * from './lib/vflow/types/position.type';
 export type * from './lib/vflow/types/handle-type.type';
 export type * from './lib/vflow/types/background.type';
 export type * from './lib/vflow/types/keyboard-shortcuts.type';
-export type * from './lib/vflow/types/selection-mode.type';
 export type * from './lib/vflow/types/selection-box-mode.type';
 export type * from './lib/vflow/types/lazy-load-trigger.type';
 
