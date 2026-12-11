@@ -1,4 +1,4 @@
-import { Injectable, Injector, inject, signal, untracked } from '@angular/core';
+import { EffectRef, Injectable, Injector, effect, inject, signal, untracked } from '@angular/core';
 import { NodeModel } from '../models/node.model';
 import { round } from '../utils/round';
 import { FlowEntitiesService } from './flow-entities.service';
@@ -6,9 +6,7 @@ import { Point } from '../interfaces/point.interface';
 import { FlowSettingsService } from './flow-settings.service';
 import { align } from '../utils/align-number';
 import { ViewportService } from './viewport.service';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { Subject, type Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { KeyboardService } from './keyboard.service';
 import { isGroupNode } from '../utils/is-group-node';
 import { ResizeObserverService } from './resize-observer.service';
@@ -106,7 +104,7 @@ export class DraggableService {
     /** From the pointer to the origin of each node, in flow space. */
     let offsets: Point[] = [];
     let lastClient: Point = { x: 0, y: 0 };
-    let moveNodesOnAutoPanSub: Subscription | null = null;
+    let followViewport: EffectRef | null = null;
     let pane: Element | null = null;
     let paneRect: DOMRectReadOnly | null = null;
     let panePositionObserver: IntersectionObserver | null = null;
@@ -208,8 +206,8 @@ export class DraggableService {
     const end = ({ event }: PointerDragContext) => {
       if (!activated) return;
       activated = false;
-      moveNodesOnAutoPanSub?.unsubscribe();
-      moveNodesOnAutoPanSub = null;
+      followViewport?.destroy();
+      followViewport = null;
       stopTrackingPaneGeometry();
       this.alignmentService.end();
       dragNodes.forEach((node) => node.dragging.set(false));
@@ -241,7 +239,7 @@ export class DraggableService {
         });
 
         // Auto-pan and a wheel zoom move the flow under a still pointer, so the nodes follow the pointer again.
-        moveNodesOnAutoPanSub = this.onViewportChange(() => moveTo(lastClient));
+        followViewport = this.onViewportChange(() => moveTo(lastClient));
 
         // A drag that starts past the threshold moves the nodes right away.
         if (point.x !== start.x || point.y !== start.y) moveTo(point);
@@ -350,11 +348,19 @@ export class DraggableService {
     return point;
   }
 
-  private onViewportChange(callback: () => void) {
-    // The first value comes when the effect first runs, which may already be a viewport the drag has not seen.
+  /**
+   * Runs the callback on every viewport change from now on, until the returned effect is destroyed. An effect of its
+   * own, not `toObservable`: the effect of `toObservable` outlives the subscription and would keep running after the
+   * drag, one per drag, for the life of the flow.
+   */
+  private onViewportChange(callback: () => void): EffectRef {
+    // The effect first runs later, when the viewport may already be one the drag has not seen.
     const start = untracked(this.viewportService.readableViewport);
-    return toObservable(this.viewportService.readableViewport, { injector: this.injector })
-      .pipe(filter((viewport) => viewport !== start))
-      .subscribe(callback);
+    return effect(
+      () => {
+        if (this.viewportService.readableViewport() !== start) untracked(callback);
+      },
+      { injector: this.injector, manualCleanup: true },
+    );
   }
 }

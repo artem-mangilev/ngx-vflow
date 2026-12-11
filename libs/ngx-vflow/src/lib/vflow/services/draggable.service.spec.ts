@@ -595,6 +595,30 @@ describe('DraggableService', () => {
       expect(model.point()).toEqual({ x: 50, y: 50 });
     });
 
+    it('stops watching the viewport once a drag ends', () => {
+      // Counts every read of the viewport, by the drags included.
+      const viewport = viewportService.readableViewport;
+      let reads = 0;
+      Object.defineProperty(viewportService, 'readableViewport', {
+        value: Object.assign(() => (reads++, viewport()), viewport),
+      });
+      dragFromThePress();
+      const { model } = startNodeDrag(PANE);
+      pointer('pointerup', 150, 100);
+      for (let i = 0; i < 4; i++) {
+        pointer('pointerdown', 150, 100);
+        pointer('pointerup', 150, 100);
+      }
+      TestBed.flushEffects();
+
+      reads = 0;
+      viewport.set({ x: 20, y: 0, zoom: 1 });
+      TestBed.flushEffects();
+
+      expect(reads).toBe(0);
+      expect(model.point()).toEqual({ x: 10, y: 20 });
+    });
+
     it('keeps the node under a still pointer when the viewport zooms during the drag', () => {
       dragFromThePress();
       const { model } = startNodeDrag(PANE);

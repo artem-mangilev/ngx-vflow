@@ -2,18 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, Directive, ElementRef, inject, Injector, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { EMPTY, defer, merge, fromEvent, Observable } from 'rxjs';
-import {
-  switchMap,
-  tap,
-  withLatestFrom,
-  map,
-  shareReplay,
-  take,
-  distinctUntilChanged,
-  startWith,
-  pairwise,
-  finalize,
-} from 'rxjs/operators';
+import { switchMap, tap, withLatestFrom, map, shareReplay, take, startWith, pairwise, finalize } from 'rxjs/operators';
 import { ViewportService } from '../services/viewport.service';
 import { FlowSettingsService } from '../services/flow-settings.service';
 import { DraggableService } from '../services/draggable.service';
@@ -22,7 +11,6 @@ import { Point } from '../interfaces/point.interface';
 import { animationFrames } from '../utils/animation-frames';
 import { clamp } from '../utils/viewport';
 import { panePointFromClient } from '../gestures/viewport-transform';
-import { AutoPanSettings } from '../interfaces/auto-pan-settings.interface';
 
 @Directive({ selector: '[autoPan]', standalone: true })
 export class AutoPanDirective implements OnInit {
@@ -46,33 +34,38 @@ export class AutoPanDirective implements OnInit {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  ngOnInit() {
-    // A new binding replaces the running configuration, including during a drag.
-    toObservable(this.flowSettingsService.autoPan, { injector: this.injector })
-      .pipe(
-        switchMap((value) => this.panning(value)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
-
-  /** Pans while one of the configured drags is in progress, or never when the settings disable auto-pan. */
-  private panning(value: boolean | AutoPanSettings): Observable<unknown> {
+  /** The bound settings, read once per binding, not when the object mutates later; `null` when auto-pan is off. */
+  private readonly settings = computed<PanSettings | null>(() => {
+    const value = this.flowSettingsService.autoPan();
     const options = typeof value === 'boolean' ? { nodeDrag: value, connectionDrag: value } : value;
     const nodeDrag = options.nodeDrag ?? true;
     const connectionDrag = options.connectionDrag ?? true;
     const speed = nonNegativeSetting(options.speed, 600);
     const margin = nonNegativeSetting(options.margin, 48);
-    if ((!nodeDrag && !connectionDrag) || speed <= 0 || margin <= 0) return EMPTY;
+    return (nodeDrag || connectionDrag) && speed > 0 && margin > 0 ? { nodeDrag, connectionDrag, speed, margin } : null;
+  });
 
-    const active = computed(
-      () => (nodeDrag && this.draggable.dragging()) || (connectionDrag && this.connection.active()),
-    );
+  /**
+   * The settings to pan with while one of the configured drags is in progress, `null` otherwise. A new binding
+   * replaces the running configuration, including during a drag.
+   */
+  private readonly panning = computed(() => {
+    const settings = this.settings();
+    const active =
+      !!settings &&
+      ((settings.nodeDrag && this.draggable.dragging()) || (settings.connectionDrag && this.connection.active()));
+    return active ? settings : null;
+  });
 
-    return toObservable(active, { injector: this.injector }).pipe(
-      distinctUntilChanged(),
-      switchMap((panning) => (panning ? this.panFrames(speed, margin) : EMPTY)),
-    );
+  ngOnInit() {
+    // One observable for the life of the directive: the effect of `toObservable` lives as long as its injector, so
+    // one per settings change would pile up.
+    toObservable(this.panning, { injector: this.injector })
+      .pipe(
+        switchMap((panning) => (panning ? this.panFrames(panning.speed, panning.margin) : EMPTY)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   /**
@@ -118,6 +111,13 @@ export class AutoPanDirective implements OnInit {
 
     return x !== 0 || y !== 0 ? { x, y } : null;
   }
+}
+
+interface PanSettings {
+  nodeDrag: boolean;
+  connectionDrag: boolean;
+  speed: number;
+  margin: number;
 }
 
 function edgeFactor(distance: number, margin: number): number {

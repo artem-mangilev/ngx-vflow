@@ -8,6 +8,8 @@ import { ViewportState } from '../../interfaces/viewport.interface';
 import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { dispatchMouse } from '../../gestures/pointer-events.testing';
+import { By } from '@angular/platform-browser';
+import { DraggableService } from '../../services/draggable.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -281,6 +283,25 @@ describe('auto-pan', () => {
     release();
     frame(100);
     expect(flow().viewport().x).toBe(60);
+  });
+
+  it('keeps one watcher of the drags however often the binding changes', async () => {
+    // Counts every read of the node drag state; auto-pan is its only reader.
+    await setup(true);
+    const service = fixture.debugElement.query(By.directive(VflowComponent)).injector.get(DraggableService);
+    const dragging = service.dragging;
+    let reads = 0;
+    Object.defineProperty(service, 'dragging', { value: Object.assign(() => (reads++, dragging()), dragging) });
+    for (let speed = 100; speed <= 500; speed += 100) {
+      fixture.componentRef.setInput('autoPan', { speed });
+      render();
+    }
+
+    reads = 0;
+    drag();
+    release();
+
+    expect(reads).toBe(2);
   });
 
   it('travels the same distance at 60 Hz and 120 Hz', async () => {
