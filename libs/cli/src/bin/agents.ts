@@ -26,18 +26,23 @@ description: Builds node-based UIs in Angular with ngx-vflow 3 (flows, nodes, ed
 Read \`${SKILL}\` from the project root and follow it. Its links are relative to that file.
 `;
 
-/** `text` with the vflow block replaced, or appended when it has none. */
+/**
+ * `text` with the last complete vflow block replaced, or with the block appended when it has none. A start marker
+ * without an end after it is the application's text: nothing between it and a later block is removed.
+ */
 export function withBlock(text: string): string {
-  const start = text.indexOf(START);
-  const end = text.indexOf(END);
-  if (start !== -1 && end > start) return text.slice(0, start) + BLOCK + text.slice(end + END.length);
+  for (let start = text.lastIndexOf(START); start !== -1; start = start ? text.lastIndexOf(START, start - 1) : -1) {
+    const end = text.indexOf(END, start);
+    if (end !== -1) return text.slice(0, start) + BLOCK + text.slice(end + END.length);
+  }
   return text.trim() ? `${text.trimEnd()}\n\n${BLOCK}\n` : `${BLOCK}\n`;
 }
 
 /**
  * `npx @vflow/cli agents`: points the coding agents of the project at the skill in node_modules. Writes the block to
  * AGENTS.md, to an existing CLAUDE.md that does not import AGENTS.md, and a stub skill to .claude/skills and
- * .agents/skills. Returns what changed as `CREATE <path>` and `UPDATE <path>` lines, the way `ui` reports.
+ * .agents/skills. Returns what changed as `CREATE <path>` and `UPDATE <path>` lines, the way `ui` reports, and a
+ * `KEEP <path>` line for a skill file that is not the stub, which it leaves as the application edited it.
  */
 export function writeAgentFiles(root: string): string[] {
   if (!existsSync(join(root, 'package.json'))) {
@@ -60,7 +65,10 @@ export function writeAgentFiles(root: string): string[] {
   const claude = join(root, 'CLAUDE.md');
   if (existsSync(claude) && !/^@AGENTS\.md\s*$/m.test(readFileSync(claude, 'utf-8'))) write('CLAUDE.md', withBlock);
   // Claude Code reads .claude/skills only, Codex .agents/skills only; Cursor and Copilot read both.
-  write('.claude/skills/ngx-vflow/SKILL.md', () => STUB);
-  write('.agents/skills/ngx-vflow/SKILL.md', () => STUB);
+  for (const path of ['.claude/skills/ngx-vflow/SKILL.md', '.agents/skills/ngx-vflow/SKILL.md']) {
+    const file = join(root, path);
+    if (existsSync(file) && readFileSync(file, 'utf-8') !== STUB) changed.push(`KEEP ${path}`);
+    else write(path, () => STUB);
+  }
   return changed;
 }

@@ -23,6 +23,20 @@ describe('withBlock', () => {
     const once = withBlock('# Rules\n');
     expect(withBlock(once)).toBe(once);
   });
+
+  it('keeps the text after a start marker without an end, and changes nothing on a second run', () => {
+    const orphan = '<!-- vflow:start -->\nMy notes.\n';
+    const once = withBlock(orphan);
+
+    expect(once).toBe(`${orphan}\n${BLOCK}\n`);
+    expect(withBlock(once)).toBe(once);
+  });
+
+  it('replaces the block before a later start marker without an end', () => {
+    const text = `${withBlock('# Rules\n')}\n<!-- vflow:start -->\nMy notes.\n`;
+
+    expect(withBlock(text)).toBe(text);
+  });
 });
 
 describe('writeAgentFiles', () => {
@@ -69,6 +83,15 @@ describe('writeAgentFiles', () => {
     writeAgentFiles(root);
 
     expect(writeAgentFiles(root)).toEqual([]);
+  });
+
+  it('keeps a skill file the application edited', () => {
+    writeAgentFiles(root);
+    const edited = `${STUB}\nPrefer signals over observables.\n`;
+    writeFileSync(join(root, '.claude/skills/ngx-vflow/SKILL.md'), edited);
+
+    expect(writeAgentFiles(root)).toEqual(['KEEP .claude/skills/ngx-vflow/SKILL.md']);
+    expect(read('.claude/skills/ngx-vflow/SKILL.md')).toBe(edited);
   });
 
   it('describes the stub as the shipped skill describes itself', () => {

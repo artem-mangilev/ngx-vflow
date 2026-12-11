@@ -70,4 +70,5 @@ npx @vflow/cli agents
   `node_modules`. Claude Code reads the first folder, Codex the second, Cursor and Copilot both.
 
 The files name a path and hold no docs, so they stay correct when `ngx-vflow` is updated. Commit them. A second run
-replaces the block between its `vflow:start` and `vflow:end` comments and keeps the rest of the file.
+replaces the block between its `vflow:start` and `vflow:end` comments and keeps the rest of the file. It keeps a
+`SKILL.md` that differs from the stub, and reports it as `KEEP`: delete the file to get the stub again.

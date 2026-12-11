@@ -17,6 +17,9 @@ async function main(argv: string[]): Promise<void> {
     const root = process.cwd();
     const changed = writeAgentFiles(root);
     console.log(changed.length ? changed.join('\n') : 'Nothing to change.');
+    if (changed.some((line) => line.startsWith('KEEP '))) {
+      console.log('\nA kept skill file is not the stub this version writes: delete it to get the stub again.');
+    }
     if (!existsSync(join(root, SKILL))) {
       console.log(`\n${SKILL} is not installed yet: install ngx-vflow 3 or later, the files point at it.`);
     }
