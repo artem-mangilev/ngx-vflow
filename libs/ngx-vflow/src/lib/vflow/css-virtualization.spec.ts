@@ -375,6 +375,23 @@ describe('CSS viewport virtualization', () => {
     it('is hidden when the whole curve stays outside the viewport', async () => {
       expect(inLayout(await renderCurve('M -1000,-1000 l 100,0'))).toBe(false);
     });
+
+    it('is not measured for culling when virtualization is off', async () => {
+      const curve = (params: { sourcePoint: { x: number; y: number } }) => ({
+        path: `M ${params.sourcePoint.x},0 l 100,0`,
+      });
+      await render(row([0, 200]), [createEdge({ id: 'edge', source: '0', target: '1', curve })], {
+        virtualization: false,
+      });
+      const getBBox = vi.spyOn(SVGGraphicsElement.prototype, 'getBBox');
+      onTestFinished(() => getBBox.mockRestore());
+
+      flow.nodes()[0].point!.set({ x: 50, y: 0 });
+      await update();
+
+      expect(edgeHosts()[0].querySelector('path')!.getAttribute('d')).toContain('M 150');
+      expect(getBBox).not.toHaveBeenCalled();
+    });
   });
 
   describe('a node hidden by virtualization', () => {

@@ -54,7 +54,8 @@ export class ViewportCullingDirective {
       untracked(() => this.track(nodes, this.nodeTrackers, this.nodeIndex, (node) => this.trackNode(node)));
     });
     effect(() => {
-      const edges = this.entities.validEdges();
+      // Only culling reads `inViewport` of an edge, and the bounds of a path may cost a layout.
+      const edges = this.settings.virtualization() ? this.entities.validEdges() : [];
       untracked(() => this.track(edges, this.edgeTrackers, this.edgeIndex, (edge) => this.trackEdge(edge)));
     });
     effect(() => {
