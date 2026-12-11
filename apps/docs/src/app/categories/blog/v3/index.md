@@ -28,7 +28,7 @@ In 3.0 `foreignObject` is gone. Nodes are plain HTML now, and SVG is used only w
 connection line, the background and the minimap. If something works on a regular page, it now works inside a node
 too. In every browser.
 
-## Zero dependencies
+## Zero dependencies and reduced bundle size
 
 vflow used d3 for pan, zoom and drag from the very beginning. Over time it started to get in the way. `d3-zoom` alone
 brings eight more d3 packages with it. And d3 handles mouse and touch in its own way, so it was hard to make it play
@@ -37,6 +37,8 @@ nice with nodes, handles and resizing.
 So I replaced it with my own gestures built on Pointer Events. Pan, zoom, pinch, drag, connect and resize now all work
 the same way, with a mouse, a finger or a pen. Try zooming with the wheel and see how smooth it is. And the core now
 needs nothing but Angular and rxjs.
+
+The bundle got smaller too: the core now adds about 15% less to your app than 2.x did together with d3.
 
 ## A truly headless core
 
