@@ -104,10 +104,6 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
   public readonly selectable = computed(() => this.raw().selectable?.() ?? this.settingsService.edgesSelectable());
   public readonly focusable = computed(() => this.raw().focusable?.() ?? this.settingsService.edgesFocusable());
 
-  public readonly shouldLoad = computed(
-    () => (this.source()?.shouldLoad() ?? false) && (this.target()?.shouldLoad() ?? false),
-  );
-
   public readonly renderOrder = signal(0);
 
   /**
@@ -195,7 +191,6 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
         markerEnd: this.markerEndUrl,
         selected: this.selected.asReadonly(),
         preselected: this.preselected.asReadonly(),
-        shouldLoad: this.shouldLoad,
       },
     };
   }

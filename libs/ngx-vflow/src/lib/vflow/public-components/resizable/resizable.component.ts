@@ -72,19 +72,19 @@ export class VflowResizableComponent implements OnInit, OnDestroy {
   /** `[vResizable]="false"` hides the controls but keeps the element as the node's sizing box. */
   public readonly vResizable = input(true, { transform: booleanAttribute });
 
-  public gap = input(1.5);
+  public readonly gap = input(1.5);
 
-  public minWidth = input<number>();
-  public minHeight = input<number>();
-  public maxWidth = input<number>();
-  public maxHeight = input<number>();
+  public readonly minWidth = input<number>();
+  public readonly minHeight = input<number>();
+  public readonly maxWidth = input<number>();
+  public readonly maxHeight = input<number>();
 
-  public keepAspectRatio = input(false);
+  public readonly keepAspectRatio = input(false);
 
   /** Restricts resizing to one axis; both axes resize without it. */
-  public resizeAxis = input<ResizeAxis>();
+  public readonly resizeAxis = input<ResizeAxis>();
 
-  public autoScale = input(true);
+  public readonly autoScale = input(true);
 
   public readonly resizeStart = output<ResizeEvent>();
   // Only `window` fires a native `resize` event, so the name does not collide on an element.

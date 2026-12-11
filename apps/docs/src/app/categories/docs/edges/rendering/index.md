@@ -48,7 +48,6 @@ export interface EdgeRef<T = any> {
   markerEnd: Signal<string>;
   selected: Signal<boolean>;
   preselected: Signal<boolean>;
-  shouldLoad: Signal<boolean>;
 }
 ```
 

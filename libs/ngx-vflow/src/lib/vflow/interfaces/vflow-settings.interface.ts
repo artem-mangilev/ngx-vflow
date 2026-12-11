@@ -2,7 +2,6 @@ import { AlignmentHelperSettings } from './alignment-helper-settings.interface';
 import { AutoPanSettings } from './auto-pan-settings.interface';
 import { ConnectionSettings } from './connection-settings.interface';
 import { Background } from '../types/background.type';
-import { LazyLoadTrigger } from '../types/lazy-load-trigger.type';
 import { SelectionBoxMode } from '../types/selection-box-mode.type';
 
 /**
@@ -34,8 +33,6 @@ export interface VflowSettings {
   background: Background | null;
   /** @see {VflowComponent.virtualization} */
   virtualization: boolean;
-  /** @see {VflowComponent.lazyLoadTrigger} */
-  lazyLoadTrigger: LazyLoadTrigger;
   /** @see {VflowComponent.parentsBelowEdges} */
   parentsBelowEdges: boolean;
   /** @see {VflowComponent.nodesDraggable} */
@@ -79,7 +76,6 @@ export const VFLOW_SETTINGS_DEFAULTS: Readonly<VflowSettings> = {
   nodeDragThreshold: 3,
   background: null,
   virtualization: false,
-  lazyLoadTrigger: 'immediate',
   parentsBelowEdges: false,
   nodesDraggable: true,
   edgesReconnectable: false,

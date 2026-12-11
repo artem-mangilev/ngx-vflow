@@ -59,14 +59,14 @@ export function readableAngle(angle: number): number {
 export class EdgeLabelComponent {
   private element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  public edgeModel = input.required<EdgeModel>();
+  public readonly edgeModel = input.required<EdgeModel>();
 
-  public position = input.required<EdgeLabelPosition>();
+  public readonly position = input.required<EdgeLabelPosition>();
 
-  public template = input.required<TemplateRef<unknown>>();
+  public readonly template = input.required<TemplateRef<unknown>>();
 
   /** With `path`, the label turns by the angle of its point; the wrapper is centered, so it turns in place. */
-  public orient = input<EdgeLabelOrient>('horizontal');
+  public readonly orient = input<EdgeLabelOrient>('horizontal');
 
   protected point = computed(() => this.edgeModel().path().labelPoints?.[this.position()]);
 

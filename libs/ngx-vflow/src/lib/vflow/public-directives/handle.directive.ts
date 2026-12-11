@@ -40,13 +40,13 @@ export class VflowHandleDirective {
   private readonly connection = inject(ConnectionService);
 
   /** `source`, `target`, or `any` for both directions. */
-  public readonly handleType = input<HandleType>('source');
+  public readonly handleType = input.required<HandleType>();
 
   /**
    * Where the connection point is: a side of the node, `auto` (the side facing the other end of each edge) or
    * `center`. With `auto` and `center` the element is not positioned and only starts and accepts connections.
    */
-  public readonly position = input<HandlePosition>('top');
+  public readonly position = input.required<HandlePosition>();
 
   /** Identifies the handle when a node has more than one handle of a role; `Edge.sourceHandle` and `targetHandle` refer to it. */
   public readonly handleId = input<string>();

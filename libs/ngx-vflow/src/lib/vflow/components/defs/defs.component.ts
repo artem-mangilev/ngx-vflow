@@ -18,9 +18,9 @@ import { MarkerShapes, markerSize, markerStrokeWidth, markerTipInset } from '../
   imports: [KeyValuePipe, NgTemplateOutlet],
 })
 export class DefsComponent {
-  public markers = input.required<ReadonlyMap<string, Marker>>();
+  public readonly markers = input.required<ReadonlyMap<string, Marker>>();
 
-  public shapes = input.required<MarkerShapes>();
+  public readonly shapes = input.required<MarkerShapes>();
 
   protected readonly defaultType = MARKER_DEFAULT_TYPE;
 

@@ -49,7 +49,6 @@ export class EntityComponentOutletDirective {
   private document = inject(DOCUMENT);
 
   public readonly entityComponentOutlet = input.required<EntityComponentType>();
-  public readonly entityComponentOutletLoad = input(true);
   public readonly entityComponentOutletInjector = input.required<Injector>();
   public readonly entityComponentOutletSvgHost = input(false);
 
@@ -65,10 +64,9 @@ export class EntityComponentOutletDirective {
   constructor() {
     effect(() => {
       const component = this.entityComponentOutlet();
-      const load = this.entityComponentOutletLoad();
       const injector = this.entityComponentOutletInjector();
       const svgHost = this.entityComponentOutletSvgHost();
-      untracked(() => this.render(component, load, injector, svgHost));
+      untracked(() => this.render(component, injector, svgHost));
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -78,8 +76,8 @@ export class EntityComponentOutletDirective {
     });
   }
 
-  private render(component: EntityComponentType, load: boolean, injector: Injector, svgHost: boolean): void {
-    if (!load || component === this.requested) return;
+  private render(component: EntityComponentType, injector: Injector, svgHost: boolean): void {
+    if (component === this.requested) return;
 
     this.requested = component;
     const request = ++this.request;

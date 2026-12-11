@@ -17,7 +17,6 @@ export interface NodeRef<T = any> {
   /** Rendered size: the measured box, which equals an explicit size unless CSS min/max clamps it. */
   width: Signal<number>;
   height: Signal<number>;
-  shouldLoad: Signal<boolean>;
 }
 
 export const NODE_REF = new InjectionToken<NodeRef>('NODE_REF');

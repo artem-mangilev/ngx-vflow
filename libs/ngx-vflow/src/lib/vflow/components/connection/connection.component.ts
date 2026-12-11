@@ -42,9 +42,9 @@ export class ConnectionComponent {
   private readonly spacePointContext = inject(SpacePointContextDirective);
   private readonly flowEntitiesService = inject(FlowEntitiesService);
 
-  public model = input.required<ConnectionModel>();
+  public readonly model = input.required<ConnectionModel>();
 
-  public template = input<TemplateRef<ConnectionContext>>();
+  public readonly template = input<TemplateRef<ConnectionContext>>();
 
   private readonly registries = inject(FlowRegistriesService);
 

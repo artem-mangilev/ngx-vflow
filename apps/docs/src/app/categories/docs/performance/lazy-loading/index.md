@@ -6,13 +6,20 @@ apart, so one is in view at a time, and the bar lists the components as the flow
 > **Note**
 > Open the network tab in DevTools to see components being loaded dynamically.
 
-The library supports splitting a large flow into multiple chunks, where each chunk is loaded according to the `lazyLoadTrigger` input (`'immediate'` by default).
+A node whose `component` is a `() => import(...)` factory loads its chunk when the node gets a view. Without
+virtualization every node gets one at once, so every factory is called on the first render. With
+[virtualization](/docs/performance/virtualization) on, a node gets its view when the viewport first reaches it, one of
+its edges crosses the viewport or a node of its group is in view, and only then is its factory called:
 
-To load nodes when the viewport changes, set `lazyLoadTrigger` to `'viewport'`. The trigger applies to lazy presentations only: a component given as a `() => import(...)` factory, or a template that defers its content with `@defer (when ctx.shouldLoad())`. A component given as a class is already loaded and renders immediately. When `virtualization` is enabled, nodes are loaded immediately instead so the library can measure initial node and handle geometry.
+```html
+<vflow [virtualization]="true" [nodes]="nodes" [edges]="edges" />
+```
+
+A node that has not loaded has no content to measure, so give it a `width` and `height`.
 
 ## Lazy loading component nodes
 
-To adapt your existing component nodes, replace component classes in the `component` field with dynamic import factories: A component registered under a key with `withNodeComponents()` is lazy in the same way when its registration is a factory.
+To adapt your existing component nodes, replace component classes in the `component` field with dynamic import factories. A component registered under a key with `withNodeComponents()` is lazy in the same way when its registration is a factory.
 
 ```ts
 // Eagerly loaded
@@ -32,19 +39,15 @@ To adapt your existing component nodes, replace component classes in the `compon
 
 ## Lazy loading template nodes
 
-For template nodes, the library provides a trigger for the `@defer` syntax through the context.
+A template node defers its content with Angular's own `@defer`. Under virtualization the template renders when the
+node gets its view, so a plain `@defer` is enough; without it, `@defer (on viewport)` waits for the content to scroll
+into view.
 
-```
-<!-- Eagerly loaded -->
-<vflow lazyLoadTrigger="viewport" [nodes]="nodes" [edges]="edges">
-  <your-node *vNode="let ctx" />
-</vflow>
-
-<!-- Lazy loaded -->
-<vflow lazyLoadTrigger="viewport" [nodes]="nodes" [edges]="edges">
+```html
+<vflow [virtualization]="true" [nodes]="nodes" [edges]="edges">
   <ng-template let-ctx vNode>
-    @defer (when ctx.shouldLoad()) {
-      <your-node />
+    @defer {
+    <your-node />
     }
   </ng-template>
 </vflow>

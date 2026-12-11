@@ -57,5 +57,5 @@ import { VflowNoDragDirective } from '../../public-directives/gesture-exclusions
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VflowNodeToolbarComponent {
-  public position = input<Position>('top');
+  public readonly position = input<Position>('top');
 }

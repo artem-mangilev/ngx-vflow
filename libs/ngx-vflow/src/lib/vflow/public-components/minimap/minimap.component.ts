@@ -124,10 +124,10 @@ const PADDING = 5;
 })
 export class VflowMinimapComponent {
   /** Enable click, drag and scroll panning, subject to the main flow gesture settings. */
-  public pannable = input(false);
+  public readonly pannable = input(false);
 
   /** Enable wheel and trackpad pinch zoom, subject to the main flow gesture settings. */
-  public zoomable = input(false);
+  public readonly zoomable = input(false);
 
   protected flowInitialized = inject(FlowRenderingService).flowInitialized;
 

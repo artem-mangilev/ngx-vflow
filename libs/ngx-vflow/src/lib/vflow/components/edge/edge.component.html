@@ -18,7 +18,6 @@
 @if (model().component; as component) {
   <ng-container
     [entityComponentOutlet]="component"
-    [entityComponentOutletLoad]="model().shouldLoad()"
     [entityComponentOutletInjector]="injector"
     [entityComponentOutletSvgHost]="true"
     (entityComponentHost)="presentationRoot.set($event)"

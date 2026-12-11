@@ -11,10 +11,8 @@ import { NodeContext } from '../interfaces/template-context.interface';
 import { Observable } from 'rxjs';
 import { FlowSettingsService } from '../services/flow-settings.service';
 import { FlowRenderingService } from '../services/flow-rendering.service';
-import { extendedComputed } from '../utils/signals/extended-computed';
 import { observeSignal } from '../utils/signals/observe-signal';
 import { createModelInjector } from '../utils/model-injector';
-import { isComponentClass } from '../utils/is-component-class';
 import { FlowRegistriesService } from '../services/flow-registries.service';
 import { entitySnapshot } from '../utils/signals/entity-snapshot';
 import { forwardSignal } from '../utils/signals/forward-signal';
@@ -207,27 +205,6 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
   /** The component that draws the node, a key resolved through `withNodeComponents()`; `undefined` for a template node. */
   public readonly component = inject(FlowRegistriesService).nodeComponent(this.rawNode.component);
 
-  /** A component class renders immediately; a lazy factory or a template waits for the viewport. */
-  private isComponentClass = isComponentClass(this.component);
-
-  public readonly shouldLoad = extendedComputed<boolean>((previousShouldLoad) => {
-    if (previousShouldLoad) {
-      return true;
-    }
-
-    // Culling needs initial node and handle geometry, including offscreen nodes.
-    if (this.settingsService.virtualization() || this.settingsService.lazyLoadTrigger() === 'immediate') {
-      return true;
-    }
-
-    if (this.settingsService.lazyLoadTrigger() === 'viewport' && !this.isComponentClass) {
-      // A lazy component factory or a template presentation loads once the node reaches the viewport.
-      return this.inViewport();
-    }
-
-    return true;
-  });
-
   public readonly parent: Signal<NodeModel | null> = computed(() => {
     // Re-read optional signals when application-owned graph structure changes.
     const nodes = this.entitiesService.nodeByIdMap();
@@ -261,7 +238,6 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
         preselected: this.preselected.asReadonly(),
         width: this.width.asReadonly(),
         height: this.height.asReadonly(),
-        shouldLoad: this.shouldLoad,
       },
     };
   }

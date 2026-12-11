@@ -331,7 +331,7 @@ describe('CSS viewport virtualization', () => {
       render(
         [-400, 800].map((x, i) => createNode({ id: String(i), component: StatefulNodeComponent, point: { x, y: 0 } })),
         [createEdge({ id: 'edge', source: '0', target: '1' })],
-        { lazyLoadTrigger: 'viewport', minZoom: 0.1 },
+        { minZoom: 0.1 },
       ),
     );
 

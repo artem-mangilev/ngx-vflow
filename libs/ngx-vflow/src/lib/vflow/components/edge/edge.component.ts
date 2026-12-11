@@ -75,13 +75,13 @@ export class EdgeComponent {
 
   private connection = inject(ConnectionService);
 
-  public model = input.required<EdgeModel>();
+  public readonly model = input.required<EdgeModel>();
 
   // One read of `model` per host binding: reading it again after another signal costs a walk of every producer of the
   // graph list's consumer, O(n²) over a first render.
   protected readonly selectedAttr = computed(() => (this.model().selected() || this.model().preselected() ? '' : null));
 
-  public edgeTemplate = input<TemplateRef<EdgeContext>>();
+  public readonly edgeTemplate = input<TemplateRef<EdgeContext>>();
 
   private templateOutlet = viewChild('templateOutlet', { read: ViewContainerRef });
   private interactionStroke = viewChild<ElementRef<SVGPathElement>>('interactionStroke');

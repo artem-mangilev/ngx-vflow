@@ -49,10 +49,10 @@ needs every size.
 If the content of a node can change size while the node is offscreen and other code depends on that size, keep the
 geometry in your own state. The library refreshes its measurement only when the node returns to the view.
 
-## Do not combine it with viewport lazy loading
+## Load node components on first view
 
-With virtualization on, a node loads as soon as it is mounted, whatever `lazyLoadTrigger` says. Mounting on first
-view already does what viewport lazy loading would.
+A node whose `component` is a `() => import(...)` factory calls it when the node gets its view, so its chunk loads
+on first view too. See [Lazy loading](/docs/performance/lazy-loading).
 
 ## Keep keyboard users in mind
 

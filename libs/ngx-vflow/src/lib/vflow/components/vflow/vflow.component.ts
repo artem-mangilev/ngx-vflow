@@ -87,7 +87,6 @@ import { ResizeObserverService } from '../../services/resize-observer.service';
 import { SelectionBoxComponent } from '../selection-box/selection-box.component';
 import { SelectionBoxContextDirective } from '../../directives/selection-box-context.directive';
 import { SelectionBoxMode } from '../../types/selection-box-mode.type';
-import { LazyLoadTrigger } from '../../types/lazy-load-trigger.type';
 import { DescriptionService } from '../../services/description.service';
 import { EntityAccessibilityDirective } from '../../directives/entity-accessibility.directive';
 import { LiveRegionDirective } from '../../directives/live-region.directive';
@@ -284,19 +283,12 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   /**
    * Creates the view of a node when the viewport first reaches it, one of its edges crosses the viewport or a node of
    * its group is in view, and hides offscreen nodes and edges with `display: none` while keeping their views and
-   * component state. A node without a view has no measured size. A flow with an initialization gate creates every
+   * component state. A node without a view has no measured size, and its `() => import(...)` component factory is
+   * called when the view is created. A flow with an initialization gate creates every
    * view. Focused elements and nodes in active gestures stay in layout. Applies at every zoom; does not stop
    * component effects. Default: false.
    */
   public readonly virtualization = input<boolean>();
-
-  /**
-   * When lazy presentations load: a `() => import(...)` component factory or an `ng-template` presentation, which
-   * gates itself with `@defer (when ctx.shouldLoad())`. `'immediate'` loads them at once, `'viewport'` when the node
-   * first enters the viewport. A component class is already loaded and always renders immediately. Virtualization
-   * loads nodes immediately to obtain their initial geometry, regardless of this setting. Default: `'immediate'`.
-   */
-  public readonly lazyLoadTrigger = input<LazyLoadTrigger>();
 
   /**
    * Draws the nodes that other nodes reference as parent in a layer below the edges, so an edge inside a parent
@@ -335,19 +327,13 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    */
   public readonly connection = input<ConnectionSettings<N, E>>();
 
-  /**
-   * Snap grid for node movement. Passes as [x, y]
-   */
+  /** Grid of node movement in flow units, as `[x, y]`. Default: `[1, 1]`. */
   public readonly snapGrid = input<[number, number]>();
 
-  /**
-   * Raizing z-index for selected node
-   */
+  /** Raises a selected node above the other nodes. Default: true. */
   public readonly elevateNodesOnSelect = input<boolean>();
 
-  /**
-   * Raizing z-index for selected edge
-   */
+  /** Raises a selected edge above the other edges. Default: true. */
   public readonly elevateEdgesOnSelect = input<boolean>();
 
   /**

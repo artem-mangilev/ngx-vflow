@@ -84,7 +84,6 @@ export function resolveSettings(
     nodeDragThreshold: distance('nodeDragThreshold'),
     background: scalar('background'),
     virtualization: scalar('virtualization'),
-    lazyLoadTrigger: scalar('lazyLoadTrigger'),
     parentsBelowEdges: scalar('parentsBelowEdges'),
     nodesDraggable: scalar('nodesDraggable'),
     edgesReconnectable: scalar('edgesReconnectable'),

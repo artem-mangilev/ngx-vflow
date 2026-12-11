@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
 import { createNodes, Node } from '../../interfaces/node.interface';
-import { LazyLoadTrigger } from '../../types/lazy-load-trigger.type';
 import { SelectionBoxMode } from '../../types/selection-box-mode.type';
 
 @Component({
@@ -13,7 +12,6 @@ import { SelectionBoxMode } from '../../types/selection-box-mode.type';
   template: `<vflow
     [nodes]="nodes"
     [virtualization]="virtualization"
-    [lazyLoadTrigger]="lazyLoadTrigger"
     [selectionBoxMode]="selectionBoxMode"
     [parentsBelowEdges]="parentsBelowEdges">
     <div *vNode style="width: 100px; height: 50px"></div>
@@ -22,7 +20,6 @@ import { SelectionBoxMode } from '../../types/selection-box-mode.type';
 class SettingsHostComponent {
   @Input() nodes: Node[] = [];
   @Input() virtualization?: boolean;
-  @Input() lazyLoadTrigger?: LazyLoadTrigger;
   @Input() selectionBoxMode?: SelectionBoxMode;
   @Input() parentsBelowEdges = false;
 }
@@ -54,7 +51,6 @@ describe('settings of vflow bound from a host', () => {
 
   const cases = [
     ['virtualization', true, false],
-    ['lazyLoadTrigger', 'viewport', 'immediate'],
     ['selectionBoxMode', 'partial', 'full'],
   ] as const;
 
@@ -139,6 +135,6 @@ describe('settings inputs of vflow', () => {
   it('leaves an unbound input undefined while the settings hold the default', () => {
     const { flow } = setup();
 
-    expect([flow.lazyLoadTrigger(), flow.settings.lazyLoadTrigger()]).toEqual([undefined, 'immediate']);
+    expect([flow.selectionBoxMode(), flow.settings.selectionBoxMode()]).toEqual([undefined, 'full']);
   });
 });

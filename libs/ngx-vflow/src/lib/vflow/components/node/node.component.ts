@@ -70,7 +70,7 @@ export class NodeComponent implements OnInit, OnDestroy {
   /** Every handle of every node gets a magnet while any connection is in progress. */
   protected readonly connectionActive = this.connection.active;
 
-  public model = input.required<NodeModel>();
+  public readonly model = input.required<NodeModel>();
 
   // One read of `model` per host binding: reading it again after another signal costs a walk of every producer of the
   // graph list's consumer, O(n²) over a first render.
@@ -85,7 +85,7 @@ export class NodeComponent implements OnInit, OnDestroy {
     return model.resizerTemplate() ? null : { width: model.explicitWidth(), height: model.explicitHeight() };
   });
 
-  public nodeTemplate = input<TemplateRef<NodeContext>>();
+  public readonly nodeTemplate = input<TemplateRef<NodeContext>>();
 
   constructor() {
     effect(() => {

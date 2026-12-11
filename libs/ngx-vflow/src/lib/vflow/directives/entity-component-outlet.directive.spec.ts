@@ -64,11 +64,11 @@ class HostComponent {
 }
 
 @Component({
-  template: `<vflow style="width: 400px; height: 300px" [nodes]="nodes" lazyLoadTrigger="viewport" />`,
+  template: `<vflow style="width: 400px; height: 300px" [nodes]="nodes" [virtualization]="true" />`,
   imports: [VflowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class ViewportTriggerHostComponent {
+class VirtualizedHostComponent {
   nodes: Node[] = [
     createNode({
       id: 'near',
@@ -149,8 +149,8 @@ describe('EntityComponentOutletDirective', () => {
     expect(fixture.componentInstance.events).toEqual([]);
   });
 
-  it('resolves a lazy factory once its node reaches the viewport with the viewport trigger', async () => {
-    const viewportFixture = TestBed.createComponent(ViewportTriggerHostComponent);
+  it('calls a lazy factory under virtualization once its node gets a view', async () => {
+    const viewportFixture = TestBed.createComponent(VirtualizedHostComponent);
     viewportFixture.detectChanges();
     await viewportFixture.whenStable();
 

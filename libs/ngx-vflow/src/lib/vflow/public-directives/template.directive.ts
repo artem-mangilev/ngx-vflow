@@ -93,12 +93,12 @@ export class VflowEdgeLabelTemplateDirective {
   private edge = inject(EdgeComponent);
 
   /** Point of the path where the label renders. The directive without a value means `center`. */
-  public vEdgeLabel = input<EdgeLabelPosition, EdgeLabelPosition | '' | null | undefined>('center', {
+  public readonly vEdgeLabel = input<EdgeLabelPosition, EdgeLabelPosition | '' | null | undefined>('center', {
     transform: (position) => position || 'center',
   });
 
   /** `horizontal` keeps the label level; `path` turns it along the path, when the curve provides the angle. */
-  public vEdgeLabelOrient = input<EdgeLabelOrient, EdgeLabelOrient | null | undefined>('horizontal', {
+  public readonly vEdgeLabelOrient = input<EdgeLabelOrient, EdgeLabelOrient | null | undefined>('horizontal', {
     transform: (orient) => orient ?? 'horizontal',
   });
 
@@ -154,10 +154,10 @@ export class VflowMarkerTemplateDirective {
   public templateRef = inject<TemplateRef<void>>(TemplateRef);
 
   /** Type of the markers that render this shape. */
-  public vMarker = input.required<string>();
+  public readonly vMarker = input.required<string>();
 
   /** Marker units between the path end and the tip of the shape. */
-  public inset = input(0, { transform: numberAttribute });
+  public readonly inset = input(0, { transform: numberAttribute });
 }
 
 /**

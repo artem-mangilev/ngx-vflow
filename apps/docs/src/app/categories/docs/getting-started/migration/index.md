@@ -238,9 +238,9 @@ A handle is an application element with the `vHandle` directive. The directive p
 | v2                                                    | v3                                                                                                                            |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `<handle type="source" position="right" id="out" />`  | `<span vHandle handleType="source" position="right" handleId="out"></span>`                                                   |
-| `type` input (required)                               | `handleType`: `'source'` (default), `'target'` or `'any'`                                                                     |
+| `type` input (required)                               | `handleType` (required): `'source'`, `'target'` or `'any'`                                                                    |
 | `id` input                                            | `handleId`                                                                                                                    |
-| `position` input (required)                           | `position`: a side, `'top'` by default, or `'auto'` / `'center'`                                                              |
+| `position` input (required)                           | `position` (required): a side, `'auto'` or `'center'`                                                                         |
 | `[template]` / `ng-template[handle]`, `HandleContext` | Content and CSS of the `vHandle` element                                                                                      |
 | `ctx.state()` of the handle template                  | `[data-v-handle-state]` attribute (`idle`, `connecting`, `valid`, `invalid`), or the `state` signal of `VflowHandleDirective` |
 | `ctx.point()` of the handle template                  | Remove. Placement belongs to the directive                                                                                    |
@@ -304,22 +304,22 @@ Rules:
 
 Every input is a signal input. Template bindings are unchanged.
 
-| v2                                                                     | v3                                                                        |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `[view]="[400, 400]"`, `[view]="'auto'"`, no `[view]` (400 × 400)      | Remove. Size the `vflow` element with CSS; it fills its parent by default |
-| `[optimization]="{ virtualization }"`                                  | `[virtualization]` (default `false`)                                      |
-| `[optimization]="{ lazyLoadTrigger }"`                                 | `[lazyLoadTrigger]` (default `'immediate'`)                               |
-| `[optimization]="{ detachedGroupsLayer }"`                             | `[parentsBelowEdges]`                                                     |
-| `[optimization]="{ virtualizationZoomThreshold }"`                     | Remove                                                                    |
-| `Optimization`, `DEFAULT_OPTIMIZATION`                                 | Remove                                                                    |
-| `[selectionBox]="{ mode }"`, `SelectionBoxSettings`                    | `[selectionBoxMode]` (default `'full'`)                                   |
-| `[selectionBox]="{ color }"`                                           | `--v-selection-box` CSS token                                             |
-| `[entitiesSelectable]`                                                 | `[nodesSelectable]` and `[edgesSelectable]`                               |
-| `[keyboardShortcuts]`                                                  | `provideVflow(withShortcuts(...))`, see [Keyboard](#keyboard)             |
-| `[background]="'#fff'"`, `{ type: 'solid', color }`, `ColorBackground` | `--v-background` CSS token                                                |
-| `color`, `backgroundColor` of a dots or grid background                | `--v-background-pattern`, `--v-background`                                |
-| `size` of a grid background                                            | `gap`                                                                     |
-| `alignmentHelper` `lineColor`                                          | `--v-alignment-guides` CSS token                                          |
+| v2                                                                     | v3                                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `[view]="[400, 400]"`, `[view]="'auto'"`, no `[view]` (400 × 400)      | Remove. Size the `vflow` element with CSS; it fills its parent by default   |
+| `[optimization]="{ virtualization }"`                                  | `[virtualization]` (default `false`)                                        |
+| `[optimization]="{ lazyLoadTrigger: 'viewport' }"`                     | `[virtualization]="true"`: a lazy component loads when its node gets a view |
+| `[optimization]="{ detachedGroupsLayer }"`                             | `[parentsBelowEdges]`                                                       |
+| `[optimization]="{ virtualizationZoomThreshold }"`                     | Remove                                                                      |
+| `Optimization`, `DEFAULT_OPTIMIZATION`                                 | Remove                                                                      |
+| `[selectionBox]="{ mode }"`, `SelectionBoxSettings`                    | `[selectionBoxMode]` (default `'full'`)                                     |
+| `[selectionBox]="{ color }"`                                           | `--v-selection-box` CSS token                                               |
+| `[entitiesSelectable]`                                                 | `[nodesSelectable]` and `[edgesSelectable]`                                 |
+| `[keyboardShortcuts]`                                                  | `provideVflow(withShortcuts(...))`, see [Keyboard](#keyboard)               |
+| `[background]="'#fff'"`, `{ type: 'solid', color }`, `ColorBackground` | `--v-background` CSS token                                                  |
+| `color`, `backgroundColor` of a dots or grid background                | `--v-background-pattern`, `--v-background`                                  |
+| `size` of a grid background                                            | `gap`                                                                       |
+| `alignmentHelper` `lineColor`                                          | `--v-alignment-guides` CSS token                                            |
 
 Rules:
 

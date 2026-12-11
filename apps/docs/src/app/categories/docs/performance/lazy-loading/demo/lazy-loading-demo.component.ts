@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import { DocsKit, DocsPresentations } from '@docs/shared';
-import { Vflow, VflowComponent, createEdges, createNodes } from 'ngx-vflow';
+import { DocsKit } from '@docs/shared';
+import { Vflow, VflowComponent, createNodes } from 'ngx-vflow';
 
 /** A node whose component has not arrived has no content to measure, so every node states its size. */
 const SIZE = { width: 224, height: 152 };
@@ -18,21 +18,19 @@ const SIZE = { width: 224, height: 152 };
     -->
     <vflow
       #flow
-      lazyLoadTrigger="viewport"
+      [virtualization]="true"
       [nodes]="nodes"
-      [edges]="edges"
-      (initialized)="flow.fitView({ nodes: [nodes[0].id], maxZoom: 1 })">
-      <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />
-    </vflow>
+      (initialized)="flow.fitView({ nodes: [nodes[0].id], maxZoom: 1 })" />
   </docs-demo>`,
   host: { class: 'block size-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocsKit, DocsPresentations, Vflow],
+  imports: [DocsKit, Vflow],
 })
 export class LazyLoadingDemoComponent {
   protected readonly loaded = signal<string[]>([]);
 
-  // A factory in `component` instead of a class: the flow calls it when the node first enters the viewport.
+  // A factory in `component` instead of a class: under virtualization the flow calls it when the node first enters
+  // the viewport. The nodes have no edges, since an edge that crosses the viewport brings its nodes in as well.
   protected readonly nodes = createNodes([
     {
       id: 'revenue',
@@ -61,11 +59,6 @@ export class LazyLoadingDemoComponent {
         ),
       ...SIZE,
     },
-  ]);
-
-  protected readonly edges = createEdges([
-    { id: 'revenue-orders', source: 'revenue', target: 'orders' },
-    { id: 'orders-stores', source: 'orders', target: 'stores' },
   ]);
 
   private readonly flow = viewChild.required(VflowComponent);

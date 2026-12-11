@@ -19,7 +19,7 @@ import { getOverlappingArea } from '../utils/rect';
   },
 })
 export class KeyboardEntityDirective {
-  public vflowKeyboardEntity = input.required<FlowEntity>();
+  public readonly vflowKeyboardEntity = input.required<FlowEntity>();
   public element = inject<ElementRef<HTMLElement | SVGElement>>(ElementRef).nativeElement;
   private keyboardLabels = inject(KeyboardLabelsService);
   private settings = inject(FlowSettingsService);

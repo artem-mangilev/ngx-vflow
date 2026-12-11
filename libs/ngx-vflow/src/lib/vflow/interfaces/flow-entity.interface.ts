@@ -9,7 +9,6 @@ export interface FlowEntity {
   focused: WritableSignal<boolean>;
   inViewport: WritableSignal<boolean>;
   culled: Signal<boolean>;
-  shouldLoad: Signal<boolean>;
   renderOrder: WritableSignal<number>;
   accessibility: Signal<EntityAccessibility>;
 }

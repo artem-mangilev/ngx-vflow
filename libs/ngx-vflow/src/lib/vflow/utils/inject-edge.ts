@@ -17,7 +17,6 @@ export interface EdgeRef<T = any> {
   markerEnd: Signal<string>;
   selected: Signal<boolean>;
   preselected: Signal<boolean>;
-  shouldLoad: Signal<boolean>;
 }
 
 export const EDGE_REF = new InjectionToken<EdgeRef>('EDGE_REF');
