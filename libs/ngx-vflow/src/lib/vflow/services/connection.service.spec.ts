@@ -183,6 +183,43 @@ describe('ConnectionService', () => {
     ]);
   });
 
+  it.each([
+    ['pointercancel', () => dispatchPointer(document, 'pointercancel', { x: 150 })],
+    ['window blur', () => window.dispatchEvent(new Event('blur'))],
+    ['context menu', () => document.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))],
+    ['flow destroy', () => TestBed.resetTestingModule()],
+  ])('drops a connection cancelled by %s over a valid candidate', (_, cancel) => {
+    const validator = bindValidator();
+    const connects = collect<Connection>(connection.connect$);
+    const ends = collect<ConnectEndEvent>(connection.connectEnd$);
+    connection.start(createHandle(createNodeModel('source'), 'source'), pointerEvent('pointerdown', { x: 100 }));
+    dispatchPointer(document, 'pointermove', { x: 150 });
+    connection.hover(createHandle(createNodeModel('target'), 'target'));
+    validator.mockClear();
+
+    cancel();
+
+    expect(connects).toEqual([]);
+    expect(ends).toMatchObject([{ valid: null, to: null }]);
+    expect(validator).not.toHaveBeenCalled();
+  });
+
+  it('drops a reconnection cancelled over a valid candidate', () => {
+    bindValidator();
+    const edge = createEdgeModel('edge');
+    const reconnects = collect<ReconnectEvent>(connection.reconnect$);
+    const ends = collect<ReconnectEndEvent>(connection.reconnectEnd$);
+    connection.start(createHandle(createNodeModel('source'), 'source'), pointerEvent('pointerdown', { x: 100 }), edge);
+    dispatchPointer(document, 'pointermove', { x: 150 });
+    connection.hover(createHandle(createNodeModel('target'), 'target'));
+
+    dispatchPointer(document, 'pointercancel', { x: 150 });
+
+    expect(reconnects).toEqual([]);
+    expect(ends).toMatchObject([{ valid: null, to: null }]);
+    expect(edge.reconnecting()).toBe(false);
+  });
+
   it('reports where a connection dropped over the canvas was released, in flow space', () => {
     const pane = document.createElement('div');
     pane.style.cssText = 'position: fixed; left: 10px; top: 20px; width: 400px; height: 300px';

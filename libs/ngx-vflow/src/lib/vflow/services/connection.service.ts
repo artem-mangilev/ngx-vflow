@@ -92,7 +92,7 @@ export class ConnectionService {
         this.pointer.set(point);
         this.end();
       },
-      onCancel: () => this.end(),
+      onCancel: () => this.cancel(),
     },
     this.document,
   );
@@ -152,6 +152,18 @@ export class ConnectionService {
    * gesture is dropped. Either way the end is reported with the sides it connected, or `null` for a drop.
    */
   public end(): void {
+    this.finish(true);
+  }
+
+  /**
+   * Ends the gesture as a drop, whatever is under the pointer: the browser took the pointer away (a lost window
+   * focus, a `pointercancel`, a context menu) or the flow is destroyed, so no release chose the candidate.
+   */
+  private cancel(): void {
+    this.finish(false);
+  }
+
+  private finish(release: boolean): void {
     this.tracker.release();
     this.pendingStart = null;
     this.stopContextMenu?.();
@@ -165,7 +177,7 @@ export class ConnectionService {
     let outcome: ConnectionEventOutcome = { valid: null, to: null };
     let connection: Connection | null = null;
 
-    if (candidate && candidate.handle.canAccept()) {
+    if (release && candidate && candidate.handle.canAccept()) {
       const ends = this.toEnds(gesture, candidate.handle);
       connection = toConnection(ends);
       outcome = { valid: this.isValid(ends, oldEdge), to: endpoint(candidate.handle) };
@@ -199,7 +211,7 @@ export class ConnectionService {
     this.setGesture({ source, sourceHandle: handle, oldEdge, candidate: null });
     // A context menu takes the pointer away without a release the gesture would see.
     this.stopContextMenu?.();
-    this.stopContextMenu = listen(this.document, 'contextmenu', () => this.end());
+    this.stopContextMenu = listen(this.document, 'contextmenu', () => this.cancel());
 
     const start = endpoint(handle);
     if (oldEdge) this.reconnectStart$.next({ edge: oldEdge.edge, ...start });
