@@ -40,15 +40,34 @@ To adapt your existing component nodes, replace component classes in the `compon
 ## Lazy loading template nodes
 
 A template node defers its content with Angular's own `@defer`. Under virtualization the template renders when the
-node gets its view, so a plain `@defer` is enough; without it, `@defer (on viewport)` waits for the content to scroll
-into view.
+node gets its view, so a `@defer` without a trigger is enough: it loads the content once the browser is idle after
+that.
 
-```html
+```
 <vflow [virtualization]="true" [nodes]="nodes" [edges]="edges">
   <ng-template let-ctx vNode>
     @defer {
-    <your-node />
+      <your-node />
     }
   </ng-template>
 </vflow>
 ```
+
+Without virtualization every template renders at once, and `@defer (on viewport)` waits for the node to enter the
+viewport of the flow: the flow clips its content, and the browser counts a node outside the clip as hidden. The
+trigger watches the `@placeholder`, which needs a single root element. Give the node a `width` and `height` and let
+the placeholder fill it, so that it has a box to watch:
+
+```
+<vflow [nodes]="nodes" [edges]="edges">
+  <ng-template let-ctx vNode>
+    @defer (on viewport) {
+      <your-node />
+    } @placeholder {
+      <div style="width: 100%; height: 100%"></div>
+    }
+  </ng-template>
+</vflow>
+```
+
+The browser also counts a node as hidden while the whole flow is scrolled out of the page.
