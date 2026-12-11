@@ -109,6 +109,26 @@ describe('CSS viewport virtualization', () => {
   const display = (element: Element) => getComputedStyle(element).display;
   const inLayout = (element: Element) => display(element) !== 'none';
 
+  describe('node queries', () => {
+    const idsAt = (point: { x: number; y: number }) => flow.getNodesAtPoint(point).map(({ node }) => node.id);
+
+    it('skips a node that has not rendered yet, as getNodeRect does', async () => {
+      await render(row([0, 1000]));
+
+      expect(flow.getNodeRect('1')).toBeUndefined();
+      expect(idsAt({ x: 1050, y: 25 })).toEqual([]);
+    });
+
+    it('finds a node culled after it rendered, at its last rectangle', async () => {
+      await render(row([0, 1000, 1050]));
+      await moveViewport(-1000);
+      await moveViewport(0);
+
+      expect(idsAt({ x: 1060, y: 25 })).toEqual(['2', '1']);
+      expect(flow.getIntersectingNodes('1').map((node) => node.id)).toEqual(['2']);
+    });
+  });
+
   describe('retained views', () => {
     it('keeps the node and edge elements while the viewport pans and zooms', async () => {
       await render(row([0, 1000]), [createEdge({ id: 'edge', source: '0', target: '1' })]);

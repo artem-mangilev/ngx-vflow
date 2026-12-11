@@ -8,8 +8,12 @@ export class NodeRenderingService {
   private flowEntitiesService = inject(FlowEntitiesService);
   private maxOrder = 0;
 
-  public readonly nodes = computed(() =>
-    byRenderOrder(this.flowEntitiesService.nodes().filter((node) => !node.culled())),
+  /**
+   * Nodes with a known rectangle, bottom first: a culled node keeps its last geometry, and a node that has never
+   * rendered has none, as `VflowComponent.getNodeRect` reports.
+   */
+  public readonly measuredNodes = computed(() =>
+    byRenderOrder(this.flowEntitiesService.nodes().filter((node) => node.hasMeasurement())),
   );
 
   public readonly groups = computed(() => byRenderOrder(this.flowEntitiesService.nodes().filter(isGroupNode)));

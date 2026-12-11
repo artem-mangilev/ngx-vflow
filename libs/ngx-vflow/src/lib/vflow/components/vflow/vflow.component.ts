@@ -376,7 +376,6 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    */
   public readonly nodes = input.required<readonly N[]>();
 
-  protected nodeModels = this.nodeRenderingService.nodes;
   protected orderedNodes = computed(() => {
     const nodes = this.flowEntitiesService.nodes();
     return this.flowSettingsService.virtualization() ? nodes.filter((node) => node.mounted()) : nodes;
@@ -627,11 +626,11 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   }
 
   /**
-   * Gets rendered nodes containing a flow-space position, with the topmost node first. `node` is the application
+   * Gets the measured nodes containing a flow-space position, culled ones included, with the topmost node first. `node` is the application
    * object; `nodeSpacePoint` is a snapshot of the position relative to that node's top-left corner.
    */
   public getNodesAtPoint(point: Point): NodeAtPoint<N>[] {
-    return findNodesAtPoint(point, this.nodeModels())
+    return findNodesAtPoint(point, this.nodeRenderingService.measuredNodes())
       .reverse()
       .map((model) => {
         const globalPoint = model.globalPoint();
@@ -644,11 +643,11 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   }
 
   /**
-   * Gets the rendered nodes whose rectangle overlaps the rectangle of the node. With `partially: false` only nodes
+   * Gets the measured nodes, culled ones included, whose rectangle overlaps the rectangle of the node. With `partially: false` only nodes
    * that contain the whole rectangle count.
    */
   public getIntersectingNodes(nodeId: string, options?: IntersectingNodesOptions): N[] {
-    return getIntersectingNodes(nodeId, this.nodeModels(), options).map((n) => n.rawNode as N);
+    return getIntersectingNodes(nodeId, this.nodeRenderingService.measuredNodes(), options).map((n) => n.rawNode as N);
   }
   // #endregion
 
