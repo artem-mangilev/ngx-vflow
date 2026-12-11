@@ -21,7 +21,8 @@ A template gets the node as `ctx`; a component gets the same object from `inject
   your application asks for; a node without them follows its content, see [Resizing](/docs/nodes/resizer).
 - `ctx.node` is the node object itself.
 
-`ariaLabel` gives a node its accessible name; without it core uses `Node {id}`. Handles are part of the presentation:
+`nodeLabel` in `withAccessibility()` gives nodes their accessible names; without it core uses `Node {id}`, see
+[Accessibility](/docs/interactions/accessibility). Handles are part of the presentation:
 put the `vHandle` directive on the elements where connections attach, see [Handles](/docs/handles/handles).
 
 ## Draw nodes with a template

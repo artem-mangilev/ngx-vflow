@@ -1,3 +1,6 @@
+import type { Edge } from './edge.interface';
+import type { Node } from './node.interface';
+
 /** Key lists of the commands an instruction talks about, already formatted for a reader. */
 export interface KeyboardInstructionKeys {
   select: string;
@@ -30,8 +33,15 @@ export interface AriaLabelConfig {
   flowLabel: string;
   flowDescription: string;
   minimapLabel: string;
-  nodeLabel: (id: string) => string;
-  edgeLabel: (endpoints: { source: string; target: string }) => string;
+  // Method signatures, so a formatter may name the data type it expects: `nodeLabel: (node: Node<Step>) => ...`.
+  /** The accessible name of a node, read again when a signal it reads changes. */
+  nodeLabel(node: Node): string;
+  /** Read out with a node before its state. */
+  nodeDescription(node: Node): string;
+  /** The accessible name of an edge; `source` and `target` are the names of its nodes. */
+  edgeLabel(edge: { edge: Edge; source: string; target: string }): string;
+  /** Read out with an edge before its state. */
+  edgeDescription(edge: Edge): string;
   /** `aria-roledescription` of a node, of a node that other nodes reference as parent, and of an edge. */
   nodeRole: string;
   parentRole: string;
@@ -63,8 +73,10 @@ export const DEFAULT_ARIA_LABEL_CONFIG: AriaLabelConfig = {
   flowLabel: 'Graph',
   flowDescription: '',
   minimapLabel: 'Graph minimap',
-  nodeLabel: (id) => `Node ${id}`,
+  nodeLabel: ({ id }) => `Node ${id}`,
+  nodeDescription: () => '',
   edgeLabel: ({ source, target }) => `Connection from ${source} to ${target}`,
+  edgeDescription: () => '',
   nodeRole: 'node',
   parentRole: 'group',
   edgeRole: 'edge',

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Vui } from '@vflow/ui';
-import { addEdges, Connection, createNodes, Edge, Vflow } from 'ngx-vflow';
+import { addEdges, Connection, createNodes, Edge, Node, provideVflow, Vflow, withAccessibility } from 'ngx-vflow';
 
 /**
  * The flow of the quickstart as the landing page shows it: the same nodes and the same template, plus the zoom buttons
@@ -12,6 +12,7 @@ import { addEdges, Connection, createNodes, Edge, Vflow } from 'ngx-vflow';
   imports: [Vflow, Vui],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-80' },
+  providers: [provideVflow(withAccessibility({ nodeLabel: ({ data }: Node<{ label: string }>) => data!().label }))],
   template: `
     <vflow
       #flow
@@ -44,9 +45,9 @@ export class FirstFlowComponent {
     'size-2.5 rounded-full border border-[color:GrayText] bg-[color:Canvas] data-[v-handle-state=valid]:bg-[color:Highlight]';
 
   protected readonly nodes = createNodes([
-    { id: 'fetch', point: { x: 40, y: 120 }, data: { label: 'Fetch orders' }, ariaLabel: 'Fetch orders' },
-    { id: 'filter', point: { x: 280, y: 60 }, data: { label: 'Keep unpaid' }, ariaLabel: 'Keep unpaid' },
-    { id: 'remind', point: { x: 280, y: 180 }, data: { label: 'Send reminder' }, ariaLabel: 'Send reminder' },
+    { id: 'fetch', point: { x: 40, y: 120 }, data: { label: 'Fetch orders' } },
+    { id: 'filter', point: { x: 280, y: 60 }, data: { label: 'Keep unpaid' } },
+    { id: 'remind', point: { x: 280, y: 180 }, data: { label: 'Send reminder' } },
   ]);
 
   protected readonly edges = signal<Edge[]>([{ id: 'fetch-filter', source: 'fetch', target: 'filter' }]);

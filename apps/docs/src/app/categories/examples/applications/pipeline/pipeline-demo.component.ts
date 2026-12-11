@@ -21,11 +21,13 @@ import {
   createNodes,
   DeleteRequest,
   Edge,
+  Node,
   NodeWithDefaults,
   provideVflow,
   removeElements,
   Vflow,
   VflowComponent,
+  withAccessibility,
 } from 'ngx-vflow';
 import { BLEND_MODES, BlendMode, FILTERS, FilterFn, Picture, PortType, renderPicture, SAMPLES } from './image-lab';
 import { PictureComponent } from './picture.component';
@@ -81,7 +83,9 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
 /** A small image editor: typed ports, previews that follow the wiring, native controls and a palette inside nodes. */
 @Component({
   selector: 'app-ui-pipeline-demo',
-  providers: [provideVflow(withSceneSettings())],
+  providers: [
+    provideVflow(withSceneSettings(), withAccessibility({ nodeLabel: ({ data }: Node<LabData>) => title(data!()) })),
+  ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, PictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -612,7 +616,7 @@ export class PipelineDemoComponent {
 }
 
 function lab(id: string, point: { x: number; y: number }, data: LabData) {
-  return { id, point, data, ariaLabel: title(data) };
+  return { id, point, data };
 }
 
 function title(data: LabData) {

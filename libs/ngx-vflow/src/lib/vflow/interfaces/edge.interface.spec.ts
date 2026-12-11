@@ -50,21 +50,12 @@ describe('createEdge', () => {
     expect(edge.targetHandle).toBeUndefined();
   });
 
-  it.each(['selectable', 'focusable', 'ariaLabel', 'ariaDescription', 'domAttributes'] as const)(
-    'adds the optional %s only when it is supplied',
-    (key) => {
-      const supplied = {
-        selectable: false,
-        focusable: false,
-        ariaLabel: 'label',
-        ariaDescription: 'description',
-        domAttributes: { role: 'x' },
-      };
+  it.each(['selectable', 'focusable'] as const)('adds the optional %s only when it is supplied', (key) => {
+    const supplied = { selectable: false, focusable: false };
 
-      expect(createEdge(connection)[key]).toBeUndefined();
-      expect(createEdge({ ...connection, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
-    },
-  );
+    expect(createEdge(connection)[key]).toBeUndefined();
+    expect(createEdge({ ...connection, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
+  });
 
   it('keeps a component key or class as given', () => {
     class Probe {}

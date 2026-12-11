@@ -5,13 +5,17 @@ import {
   AnyComponentEdgeEvent,
   AnyComponentNodeEvent,
   ConnectionSettings,
+  Node,
   Vflow,
   isComponentEdgeEvent,
   isComponentNodeEvent,
+  provideVflow,
+  withAccessibility,
 } from 'ngx-vflow';
 import { Note, NoteComponent } from './components/note.component';
 import { RemovableEdgeComponent } from './components/removable-edge.component';
-import { StepNodeComponent } from './components/step-node.component';
+import { StepData, StepNodeComponent } from './components/step-node.component';
+import { GroupData } from './components/group-node.component';
 import { FlowStoreService } from './services/flow-store.service';
 
 @Component({
@@ -60,7 +64,10 @@ import { FlowStoreService } from './services/flow-store.service';
   host: { class: 'block h-130 w-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Vflow, Vui, NoteComponent],
-  providers: [FlowStoreService],
+  providers: [
+    FlowStoreService,
+    provideVflow(withAccessibility({ nodeLabel: ({ data }: Node<StepData | GroupData>) => data!().title })),
+  ],
 })
 export class AllFeaturesDemoComponent {
   protected readonly store = inject(FlowStoreService);

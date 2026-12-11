@@ -1,7 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { DemoIconComponent, DemoIconName, DocsKit, media, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { Connection, createEdge, createEdges, createNodes, DeleteRequest, Edge, provideVflow, Vflow } from 'ngx-vflow';
+import {
+  Connection,
+  createEdge,
+  createEdges,
+  createNodes,
+  DeleteRequest,
+  Edge,
+  Node,
+  provideVflow,
+  Vflow,
+  withAccessibility,
+} from 'ngx-vflow';
 
 /** What a step does, shown by the color of its icon tile. */
 type StepKind = 'webhook' | 'condition' | 'alert' | 'tracker' | 'email' | 'helpdesk';
@@ -54,7 +65,9 @@ const HOLD_MS = 1800;
 
 @Component({
   selector: 'app-ui-workflow-demo',
-  providers: [provideVflow(withSceneSettings())],
+  providers: [
+    provideVflow(withSceneSettings(), withAccessibility({ nodeLabel: ({ data }: Node<StepData>) => data!().title })),
+  ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -329,7 +342,7 @@ function step(
   service: string,
   icon: DemoIconName,
 ) {
-  return { id, point, ariaLabel: title, data: { title, kind, service, icon } };
+  return { id, point, data: { title, kind, service, icon } };
 }
 
 function wire(source: string, target: string, branch?: Branch) {

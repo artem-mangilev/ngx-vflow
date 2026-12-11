@@ -1,5 +1,4 @@
 import { Signal, WritableSignal } from '@angular/core';
-import { DomAttributes } from './dom-attributes.interface';
 
 /** What a node and an edge have in common for selection, focus, culling and accessibility. */
 export interface FlowEntity {
@@ -20,5 +19,4 @@ export interface EntityAccessibility {
   label: string;
   description: string;
   roleDescription: string;
-  domAttributes?: DomAttributes;
 }

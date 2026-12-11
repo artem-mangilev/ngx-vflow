@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DemoIconComponent, DocsKit, SCENE_BACKGROUND, withSceneSettings } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { createEdges, createNodes, provideVflow, Vflow } from 'ngx-vflow';
+import { createEdges, createNodes, Node, provideVflow, Vflow, withAccessibility } from 'ngx-vflow';
 
 interface LongEntity {
   title: string;
@@ -28,7 +28,12 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
 
 @Component({
   selector: 'app-ui-scroll-collapse-demo',
-  providers: [provideVflow(withSceneSettings())],
+  providers: [
+    provideVflow(
+      withSceneSettings(),
+      withAccessibility({ nodeLabel: ({ data }: Node<LongEntity>) => `${data!().title} entity` }),
+    ),
+  ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -135,7 +140,6 @@ export class ScrollCollapseDemoComponent {
     {
       id: 'product',
       point: { x: 0, y: 0 },
-      ariaLabel: 'Product entity',
       data: {
         title: 'Product',
         collapsed: false,
@@ -163,7 +167,6 @@ export class ScrollCollapseDemoComponent {
     {
       id: 'supplier',
       point: { x: 400, y: 240 },
-      ariaLabel: 'Supplier entity',
       data: {
         title: 'Supplier',
         collapsed: false,
@@ -176,7 +179,6 @@ export class ScrollCollapseDemoComponent {
     {
       id: 'brand',
       point: { x: 400, y: 40 },
-      ariaLabel: 'Brand entity',
       data: {
         title: 'Brand',
         collapsed: false,

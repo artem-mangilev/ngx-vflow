@@ -1,6 +1,5 @@
 import { Signal, TemplateRef, WritableSignal, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { NodeGeometry } from '../interfaces/curve-factory.interface';
-import { DomAttributes } from '../interfaces/dom-attributes.interface';
 import { NODE_DEFAULTS, Node } from '../interfaces/node.interface';
 import { NodeSizeMode } from '../types/node-change.type';
 import { HandleModel } from './handle.model';
@@ -31,32 +30,25 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
    */
   private raw = entitySnapshot(this.rawNode, this.entitiesService.nodes);
 
-  public readonly ariaLabel = computed(() => {
-    const override = this.raw().ariaLabel?.().trim();
-    if (override) return override;
-    return this.settingsService.ariaLabels().nodeLabel(this.rawNode.id);
-  });
+  public readonly ariaLabel = computed(() => this.settingsService.ariaLabels().nodeLabel(this.raw()));
 
-  public readonly accessibility = computed(
-    (): { label: string; description: string; roleDescription: string; domAttributes?: DomAttributes } => {
-      const labels = this.settingsService.ariaLabels();
-      const parent = this.parent();
-      return {
-        label: this.ariaLabel(),
-        roleDescription: this.children().length > 0 ? labels.parentRole : labels.nodeRole,
-        domAttributes: this.raw().domAttributes?.(),
-        description: [
-          this.raw().ariaDescription?.(),
-          parent ? labels.parentDescription(parent.ariaLabel()) : '',
-          this.selected() ? labels.selected : '',
-          !this.selectable() ? labels.selectionUnavailable : '',
-          !this.draggable() ? labels.movementUnavailable : '',
-        ]
-          .filter(Boolean)
-          .join(' '),
-      };
-    },
-  );
+  public readonly accessibility = computed((): { label: string; description: string; roleDescription: string } => {
+    const labels = this.settingsService.ariaLabels();
+    const parent = this.parent();
+    return {
+      label: this.ariaLabel(),
+      roleDescription: this.children().length > 0 ? labels.parentRole : labels.nodeRole,
+      description: [
+        labels.nodeDescription(this.raw()),
+        parent ? labels.parentDescription(parent.ariaLabel()) : '',
+        this.selected() ? labels.selected : '',
+        !this.selectable() ? labels.selectionUnavailable : '',
+        !this.draggable() ? labels.movementUnavailable : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    };
+  });
 
   public readonly focused = signal(false);
   public readonly dragging = signal(false);

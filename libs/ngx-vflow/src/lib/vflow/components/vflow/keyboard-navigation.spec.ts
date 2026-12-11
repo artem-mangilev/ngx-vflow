@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { createNodes } from '../../interfaces/node.interface';
+import { Node, createNodes } from '../../interfaces/node.interface';
 import { createEdges } from '../../interfaces/edge.interface';
 import { Vflow } from '../../vflow';
 import { VflowComponent } from './vflow.component';
@@ -17,12 +17,23 @@ import { provideVflow } from '../../features/feature';
 import { withAccessibility } from '../../features/with-accessibility';
 import { withShortcuts } from '../../features/with-shortcuts';
 
+type Named = { label?: string };
+
+/** Nodes and edges named by their data, as an application would name them. */
+const namesFromData: Partial<AriaLabelConfig> = {
+  nodeLabel: ({ id, data }: Node<Named>) => data?.().label ?? `Node ${id}`,
+  edgeLabel: ({ edge }) => (edge.data?.() as Named | undefined)?.label ?? edge.id,
+};
+
 @Component({
   imports: [Vflow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideVflow(
-      withAccessibility(() => inject(KeyboardHostComponent).ariaLabelConfig),
+      withAccessibility(() => {
+        const config = inject(KeyboardHostComponent).ariaLabelConfig;
+        return computed(() => ({ ...namesFromData, ...config() }));
+      }),
       withShortcuts(() => inject(KeyboardHostComponent).keyboardShortcuts),
     ),
   ],
@@ -59,20 +70,20 @@ class KeyboardHostComponent {
   autoPan = signal<boolean | AutoPanSettings>(true);
   minZoom = signal(0.5);
   nodes = signal(
-    createNodes([
+    createNodes<Named>([
       {
         id: 'child',
         parentId: 'parent',
         point: { x: 10, y: 10 },
         width: 100,
         height: 50,
-        ariaLabel: 'Child',
+        data: { label: 'Child' },
       },
-      { id: 'parent', point: { x: 20, y: 20 }, width: 250, height: 200, ariaLabel: 'Parent' },
-      { id: 'other', point: { x: 400, y: 50 }, ariaLabel: 'Other', focusable: false },
+      { id: 'parent', point: { x: 20, y: 20 }, width: 250, height: 200, data: { label: 'Parent' } },
+      { id: 'other', point: { x: 400, y: 50 }, data: { label: 'Other' }, focusable: false },
     ]),
   );
-  edges = createEdges([{ id: 'edge', source: 'child', target: 'other', ariaLabel: 'Route' }]);
+  edges = createEdges([{ id: 'edge', source: 'child', target: 'other', data: { label: 'Route' } }]);
 }
 
 @Component({
@@ -94,8 +105,8 @@ class KeyboardHostComponent {
     </section>`,
 })
 class KeyboardControlsHostComponent {
-  nodes = createNodes([{ id: 'custom', point: { x: 0, y: 0 }, ariaLabel: 'Custom', selected: true }]);
-  excluded = createNodes([{ id: 'excluded', point: { x: 0, y: 0 }, ariaLabel: 'Excluded', selected: true }]);
+  nodes = createNodes([{ id: 'custom', point: { x: 0, y: 0 }, selected: true }]);
+  excluded = createNodes([{ id: 'excluded', point: { x: 0, y: 0 }, selected: true }]);
 }
 
 /** Renders a flow and waits for its first layout, which reveals the nodes. */
@@ -203,10 +214,17 @@ describe('keyboard graph navigation', () => {
     async function setupGroups() {
       const context = await setup();
       context.host.nodes.set(
-        createNodes([
-          { id: 'child', parentId: 'parent', point: { x: 10, y: 10 }, width: 100, height: 100, ariaLabel: 'Child' },
-          { id: 'parent', point: { x: 20, y: 20 }, width: 250, height: 200, ariaLabel: 'Parent' },
-          { id: 'other', point: { x: 100, y: 50 }, width: 250, height: 200, ariaLabel: 'Other' },
+        createNodes<Named>([
+          {
+            id: 'child',
+            parentId: 'parent',
+            point: { x: 10, y: 10 },
+            width: 100,
+            height: 100,
+            data: { label: 'Child' },
+          },
+          { id: 'parent', point: { x: 20, y: 20 }, width: 250, height: 200, data: { label: 'Parent' } },
+          { id: 'other', point: { x: 100, y: 50 }, width: 250, height: 200, data: { label: 'Other' } },
           // Non-focusable members keep child and other in the parents layer below the edges without joining traversal.
           { id: 'child-member', parentId: 'child', point: { x: 10, y: 10 }, width: 20, height: 20, focusable: false },
           { id: 'other-member', parentId: 'other', point: { x: 10, y: 10 }, width: 20, height: 20, focusable: false },
@@ -533,9 +551,9 @@ describe('keyboard graph navigation', () => {
       ['a textarea', 'textarea'],
       ['a select', 'select'],
       ['a contenteditable element', '[contenteditable]'],
-      ['a node inside vNoKeyboard', '[aria-label="Excluded"]'],
+      ['a node inside vNoKeyboard', '[aria-label="Node excluded"]'],
     ])('leaves the keys of %s to it', async (_name, selector) => {
-      const { fixture, root } = await renderFlow(KeyboardControlsHostComponent, 'Custom');
+      const { fixture, root } = await renderFlow(KeyboardControlsHostComponent, 'Node custom');
       const control = root.querySelector<HTMLElement>(selector)!;
       control.focus();
       expect(document.activeElement).toBe(control);

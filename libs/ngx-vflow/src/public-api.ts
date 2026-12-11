@@ -20,7 +20,6 @@ export {
   type KeyboardInstructionKeys,
   type KeyboardInstructionState,
 } from './lib/vflow/interfaces/aria-label-config.interface';
-export type * from './lib/vflow/interfaces/dom-attributes.interface';
 export type * from './lib/vflow/interfaces/delete-request.interface';
 export {
   createNode,

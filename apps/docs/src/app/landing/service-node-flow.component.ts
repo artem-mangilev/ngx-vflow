@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DemoIconComponent, DocsKit, media, SCENE_BACKGROUND } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { createNodes, Vflow } from 'ngx-vflow';
+import { createNodes, Node, provideVflow, Vflow, withAccessibility } from 'ngx-vflow';
 
 interface ServiceData {
   name: string;
@@ -26,6 +26,9 @@ const TRAFFIC = [0.62, 0.7, 0.64, 0.8, 0.72, 0.92, 0.7, 0.76, 1.1, 0.84, 0.7, 0.
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-90' },
+  providers: [
+    provideVflow(withAccessibility({ nodeLabel: ({ data }: Node<ServiceData>) => `${data!().name} service` })),
+  ],
   template: `
     <!-- One node would fill the frame when fitted, so the closest zoom is the one the node is shown at. -->
     <vflow #flow [nodes]="nodes" [edges]="[]" [background]="background" [maxZoom]="1.2" (initialized)="flow.fitView()">
@@ -115,7 +118,6 @@ export class ServiceNodeFlowComponent {
       id: 'checkout-api',
       point: { x: 0, y: 0 },
       data: { name: 'checkout-api', region: 'eu-west-1', replicas: 2 },
-      ariaLabel: 'checkout-api service',
       // The node fills most of its frame: under a finger it would move in place of the page.
       draggable: media('(pointer: fine)'),
     },

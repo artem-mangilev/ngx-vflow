@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DocsPresentations } from '@docs/shared';
 import { Vui } from '@vflow/ui';
-import { Edge, StaticNode, Vflow, createNodes } from 'ngx-vflow';
+import { Edge, Node, StaticNode, Vflow, createNodes, provideVflow, withAccessibility } from 'ngx-vflow';
 import { StressTestNodeComponent } from './stress-test-node.component';
 
 @Component({
@@ -18,6 +18,7 @@ import { StressTestNodeComponent } from './stress-test-node.component';
   host: { class: 'block size-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DocsPresentations, Vflow, Vui],
+  providers: [provideVflow(withAccessibility({ nodeLabel: ({ data }: Node<{ label: string }>) => data!().label }))],
 })
 export class StressTestDemoComponent {
   protected readonly graph = createChain(40, 50);
@@ -30,14 +31,11 @@ function createChain(columns: number, rows: number) {
   const edges: Edge[] = [];
 
   for (let index = 0; index < columns * rows; index++) {
-    const label = `Job ${index + 1}`;
-
     nodes.push({
       id: `job-${index + 1}`,
       component: StressTestNodeComponent,
       point: { x: (index % columns) * 150, y: Math.floor(index / columns) * 100 },
-      data: { label },
-      ariaLabel: label,
+      data: { label: `Job ${index + 1}` },
     });
 
     if (index > 0) {

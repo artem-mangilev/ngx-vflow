@@ -14,17 +14,7 @@ import { VflowHandleDirective } from 'ngx-vflow';
   hostDirectives: [
     {
       directive: VflowHandleDirective,
-      inputs: [
-        'handleType',
-        'position',
-        'handleId',
-        'layout',
-        'offsetX',
-        'offsetY',
-        'canStart',
-        'canAccept',
-        'domAttributes',
-      ],
+      inputs: ['handleType', 'position', 'handleId', 'layout', 'offsetX', 'offsetY', 'canStart', 'canAccept'],
     },
   ],
   host: {

@@ -29,7 +29,7 @@ export interface EdgeData {
 const EDGE = { markers: { end: 'arrow-closed' as const }, reconnectable: true };
 
 function step(id: string, point: StaticNode['point'], data: StepData, parentId?: string): StaticNode<StepData> {
-  return { id, point, parentId, component: StepNodeComponent, ariaLabel: data.title, data };
+  return { id, point, parentId, component: StepNodeComponent, data };
 }
 
 /** The graph of the demo. The flow and the component nodes read and change it, so it is provided once, by the demo. */
@@ -87,7 +87,6 @@ export class FlowStoreService {
         width: 280,
         height: 240,
         component: GroupNodeComponent,
-        ariaLabel: 'Fulfilment',
         data: { title: 'Fulfilment' },
       },
       step(

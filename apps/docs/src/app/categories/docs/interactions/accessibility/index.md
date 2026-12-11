@@ -4,32 +4,32 @@ at the end of this page.
 
 ## Name nodes and edges
 
-The library does not read names out of your templates, and the fallback name is the id. Give every domain node an
-`ariaLabel`, and an `ariaDescription` where its state matters:
+The library does not read names out of your templates, and the fallback name is the id. Name nodes from their data
+with `nodeLabel` in `withAccessibility()`, and describe them with `nodeDescription` where their state matters:
 
 ```typescript
-import { createNodes, createEdges } from 'ngx-vflow';
+import { Node, provideVflow, withAccessibility } from 'ngx-vflow';
 
-const nodes = createNodes([
-  {
-    id: 'request',
-    point: { x: 20, y: 40 },
-    ariaLabel: 'Expense request',
-    ariaDescription: 'Requires approval.',
-    domAttributes: { 'data-record': 'request', lang: 'en' },
-  },
-  { id: 'approval', point: { x: 250, y: 40 }, ariaLabel: 'Approval' },
-]);
-const edges = createEdges([{ id: 'review', source: 'request', target: 'approval', ariaLabel: 'Review route' }]);
+interface Step {
+  title: string;
+  approved: boolean;
+}
 
-nodes[0].ariaDescription!.set('Ready for approval.');
+provideVflow(
+  withAccessibility({
+    nodeLabel: ({ data }: Node<Step>) => data!().title,
+    nodeDescription: ({ data }: Node<Step>) => (data!().approved ? 'Approved.' : 'Requires approval.'),
+  }),
+);
 ```
 
-To mark the wrapper of a node, an edge or a handle for your CSS or your tests, pass `data-*`, `title`, `lang` or
-`dir` in `domAttributes`:
+The name and the description follow the signals they read, so `nodes[0].data.update(...)` renames the node.
+`edgeLabel` and `edgeDescription` do the same for edges; `edgeLabel` also receives the names of the two nodes:
 
-```html
-<span vHandle handleType="target" position="left" handleId="incoming" [domAttributes]="{ 'data-port': 'review' }"></span>
+```typescript
+withAccessibility({
+  edgeLabel: ({ edge, source, target }) => `${edge.id === 'review' ? 'Review route' : 'Route'} from ${source} to ${target}`,
+});
 ```
 
 ## Name the graph
@@ -123,13 +123,13 @@ keyboard.
 
 ## Roles and names
 
-| Element | Role and name                                                                                                           | Description                                                                                                       |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Flow    | `region` named `flowLabel`, `Graph` by default                                                                          | `flowDescription`                                                                                                 |
-| Node    | `group` named by `ariaLabel`, else `Node {id}`; read as a `node`, or a `group` while other nodes reference it as parent | `ariaDescription`, the parent's name, `Selected.`, unavailable interactions, key instructions                     |
-| Edge    | `group` named by `ariaLabel`, else `Connection from {source} to {target}`                                               | `ariaDescription`, the endpoints when the name is custom, `Selected.`, unavailable interactions, key instructions |
-| Minimap | `img` named `minimapLabel`, `Graph minimap` by default                                                                  |                                                                                                                   |
-| Handle  | none: transparent to assistive technology                                                                               |                                                                                                                   |
+| Element | Role and name                                                                                                                 | Description                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Flow    | `region` named `flowLabel`, `Graph` by default                                                                                | `flowDescription`                                                                             |
+| Node    | `group` named by `nodeLabel`, `Node {id}` by default; read as a `node`, or a `group` while other nodes reference it as parent | `nodeDescription`, the parent's name, `Selected.`, unavailable interactions, key instructions |
+| Edge    | `group` named by `edgeLabel`, `Connection from {source} to {target}` by default                                               | `edgeDescription`, `Selected.`, unavailable interactions, key instructions                    |
+| Minimap | `img` named `minimapLabel`, `Graph minimap` by default                                                                        |                                                                                               |
+| Handle  | none: transparent to assistive technology                                                                                     |                                                                                               |
 
 - The tree is flat: a child names its parent in its description and is not nested inside it. The preview nodes of
   the minimap are not exposed.
@@ -172,15 +172,15 @@ programmatic changes. There is no public API for announcing other messages.
 ## Labels
 
 `AriaLabelConfig`, provided as a `Partial` with `withAccessibility()`. Omitted keys keep their English defaults,
-exported as `DEFAULT_ARIA_LABEL_CONFIG`. Names and descriptions update as soon as the labels or the entity metadata
+exported as `DEFAULT_ARIA_LABEL_CONFIG`. Names and descriptions update as soon as the labels or a signal they read
 change.
 
 | Key                                           | Default                                                                                                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `flowLabel`, `flowDescription`                | `Graph`, empty                                                                                                                                                |
 | `minimapLabel`                                | `Graph minimap`                                                                                                                                               |
-| `nodeLabel`                                   | `(id) => 'Node {id}'`                                                                                                                                         |
-| `edgeLabel`                                   | `({ source, target }) => 'Connection from {source} to {target}'`                                                                                              |
+| `nodeLabel`, `nodeDescription`                | `(node) => 'Node {id}'`, `(node) => ''`                                                                                                                       |
+| `edgeLabel`, `edgeDescription`                | `({ edge, source, target }) => 'Connection from {source} to {target}'`, `(edge) => ''`                                                                        |
 | `nodeRole`, `parentRole`, `edgeRole`          | `node`, `group`, `edge`: the `aria-roledescription` a screen reader says instead of the role; `parentRole` is for a node that other nodes reference as parent |
 | `parentDescription`                           | `(parent) => 'Parent: {parent}.'`                                                                                                                             |
 | `selected`                                    | `Selected.`                                                                                                                                                   |

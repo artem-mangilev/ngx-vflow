@@ -20,9 +20,9 @@ class Translations {
 })
 class HostComponent {
   public readonly nodes = createNodes([
-    { id: 'a', point: { x: 0, y: 0 }, ariaLabel: 'Alpha' },
-    { id: 'group', point: { x: 200, y: 0 }, width: 150, height: 100, ariaLabel: 'Group' },
-    { id: 'member', parentId: 'group', point: { x: 10, y: 10 }, ariaLabel: 'Member' },
+    { id: 'a', point: { x: 0, y: 0 } },
+    { id: 'group', point: { x: 200, y: 0 }, width: 150, height: 100 },
+    { id: 'member', parentId: 'group', point: { x: 10, y: 10 } },
   ]);
 }
 
@@ -40,8 +40,8 @@ describe('labels of vflow through withAccessibility', () => {
   }
 
   const flowLabel = () => root.querySelector('[role="region"]')?.getAttribute('aria-label');
-  const node = () => root.querySelector('[aria-label="Alpha"]')!;
-  const group = () => root.querySelector('[aria-label="Group"]')!;
+  const node = () => root.querySelector('[data-v-node="a"]')!;
+  const group = () => root.querySelector('[data-v-node="group"]')!;
   const description = (element: Element) =>
     (element.getAttribute('aria-describedby') ?? '')
       .split(' ')

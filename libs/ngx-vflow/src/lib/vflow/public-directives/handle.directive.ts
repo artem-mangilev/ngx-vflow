@@ -2,8 +2,6 @@ import { DestroyRef, Directive, ElementRef, computed, inject, input } from '@ang
 import { NODE_MODEL } from '../utils/node-model.token';
 import { HandleModel } from '../models/handle.model';
 import { ConnectionService } from '../services/connection.service';
-import { bindDomAttributes } from '../directives/entity-accessibility.directive';
-import { DomAttributes } from '../interfaces/dom-attributes.interface';
 import { HandleLayout, HandlePosition, HandleType } from '../types/handle-type.type';
 import { pressTarget } from '../utils/press-target';
 
@@ -62,8 +60,6 @@ export class VflowHandleDirective {
 
   public readonly canStart = input(true);
   public readonly canAccept = input(true);
-  /** `data-*`, `title`, `lang` and `dir` applied to the element. */
-  public readonly domAttributes = input<DomAttributes>();
 
   private readonly model = new HandleModel(
     {
@@ -98,9 +94,6 @@ export class VflowHandleDirective {
     inject(DestroyRef).onDestroy(() =>
       node.handles.update((handles) => handles.filter((handle) => handle !== this.model)),
     );
-
-    // Handles have no keyboard operation and are not exposed to assistive technology; only metadata is applied.
-    bindDomAttributes(this.domAttributes);
   }
 
   /**

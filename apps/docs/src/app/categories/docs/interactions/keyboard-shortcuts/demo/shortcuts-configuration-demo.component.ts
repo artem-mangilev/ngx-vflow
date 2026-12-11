@@ -6,6 +6,7 @@ import {
   Vflow,
   createEdges,
   createNodes,
+  Node,
   provideVflow,
   removeElements,
   withAccessibility,
@@ -71,7 +72,10 @@ const ZOOM_DEFAULTS = {
   imports: [DocsKit, DocsPresentations, Vflow],
   providers: [
     provideVflow(
-      withAccessibility({ flowLabel: 'Configured graph' }),
+      withAccessibility({
+        flowLabel: 'Configured graph',
+        nodeLabel: ({ data }: Node<{ text: string }>) => data!().text,
+      }),
       // The form changes the keys at runtime, so the factory hands the flow the signal of the demo.
       withShortcuts(() => inject(ShortcutsConfigurationDemoComponent).shortcuts),
     ),
@@ -103,16 +107,16 @@ export class ShortcutsConfigurationDemoComponent {
 
   protected readonly nodes = signal(
     createNodes([
-      { id: 'draft', point: { x: 0, y: 0 }, data: { text: 'Draft' }, ariaLabel: 'Draft' },
-      { id: 'review', point: { x: 140, y: 0 }, data: { text: 'Review' }, ariaLabel: 'Review' },
-      { id: 'done', point: { x: 280, y: 0 }, data: { text: 'Done' }, ariaLabel: 'Done' },
+      { id: 'draft', point: { x: 0, y: 0 }, data: { text: 'Draft' } },
+      { id: 'review', point: { x: 140, y: 0 }, data: { text: 'Review' } },
+      { id: 'done', point: { x: 280, y: 0 }, data: { text: 'Done' } },
     ]),
   );
 
   protected readonly edges = signal(
     createEdges([
-      { id: 'to-review', source: 'draft', target: 'review', ariaLabel: 'To review' },
-      { id: 'to-done', source: 'review', target: 'done', ariaLabel: 'To done' },
+      { id: 'to-review', source: 'draft', target: 'review' },
+      { id: 'to-done', source: 'review', target: 'done' },
     ]),
   );
 

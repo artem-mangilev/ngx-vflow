@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Vui } from '@vflow/ui';
-import { Point, Vflow, VflowComponent, createNodes } from 'ngx-vflow';
+import { Point, Vflow, VflowComponent, createNodes, provideVflow, withAccessibility } from 'ngx-vflow';
 
 type Side = 'top' | 'left' | 'right';
 
@@ -62,6 +62,7 @@ function sketch(from: Point, to: Point): string {
 @Component({
   imports: [Vflow, Vui],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideVflow(withAccessibility({ nodeLabel: () => 'Node built from the parts' }))],
   host: { class: 'block size-full' },
   template: `<vflow #flow [nodes]="nodes" (initialized)="measure()">
     <article *vNode="let ctx" vuiNode class="w-56 text-[13px]">
@@ -133,9 +134,7 @@ export class AnatomyDemoComponent {
 
   /** The node and the portal share the origin of the flow, so measured points are positions in the portal. */
   protected readonly origin: Point = { x: 0, y: 0 };
-  protected readonly nodes = createNodes([
-    { id: 'anatomy', point: this.origin, draggable: false, selectable: false, ariaLabel: 'Node built from the parts' },
-  ]);
+  protected readonly nodes = createNodes([{ id: 'anatomy', point: this.origin, draggable: false, selectable: false }]);
   protected readonly callouts = signal<Placed[]>([]);
 
   protected measure(): void {

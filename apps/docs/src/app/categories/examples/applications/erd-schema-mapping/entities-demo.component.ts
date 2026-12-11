@@ -23,11 +23,13 @@ import {
   createNodes,
   DeleteRequest,
   Edge,
+  Node,
   NodeWithDefaults,
   provideVflow,
   StaticNode,
   Vflow,
   VflowComponent,
+  withAccessibility,
 } from 'ngx-vflow';
 
 interface Field {
@@ -67,7 +69,7 @@ const FRAME_GAP = 48;
 
 @Component({
   selector: 'app-ui-entities-demo',
-  providers: [provideVflow(withSceneSettings())],
+  providers: [provideVflow(withSceneSettings(), withAccessibility({ nodeLabel: schemaLabel }))],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -435,8 +437,15 @@ export class EntitiesDemoComponent {
   }
 }
 
+/** A frame is named by its title, an entity by its title and its category. */
+function schemaLabel({ data }: Node<EntityData | FrameData>): string {
+  const { title, ...rest } = data!();
+  if (rest.kind === 'frame') return title;
+  return `${title} ${rest.category === 'table' ? 'entity' : rest.category.toLowerCase() + ' schema'}`;
+}
+
 function frame(id: string, point: { x: number; y: number }, title: string, height: number): StaticNode<FrameData> {
-  return { id, point, width: FRAME_WIDTH, height, ariaLabel: title, data: { kind: 'frame', title } };
+  return { id, point, width: FRAME_WIDTH, height, data: { kind: 'frame', title } };
 }
 
 function entity(
@@ -451,7 +460,6 @@ function entity(
     id,
     parentId,
     point,
-    ariaLabel: `${title} ${category === 'table' ? 'entity' : category.toLowerCase() + ' schema'}`,
     data: {
       kind: 'entity',
       title,

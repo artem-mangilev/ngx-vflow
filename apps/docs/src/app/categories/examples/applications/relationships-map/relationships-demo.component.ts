@@ -11,6 +11,7 @@ import {
   createNodes,
   DeleteRequest,
   Edge,
+  Node,
   NodeDragEvent,
   Point,
   provideVflow,
@@ -18,6 +19,7 @@ import {
   StaticEdge,
   Vflow,
   VflowComponent,
+  withAccessibility,
   withCurves,
 } from 'ngx-vflow';
 import {
@@ -37,6 +39,15 @@ interface Relation {
   link?: boolean;
 }
 
+/** The name a screen reader gives a card, by the kind of the card. */
+function cardLabel(node: Node): string {
+  const data = node.data!() as { title?: string; name?: string };
+  if (node.component === TeamNodeComponent) return `${data.title} team`;
+  if (node.component === PersonNodeComponent) return data.name!;
+  if (node.component === MetricNodeComponent) return 'Deploys per week metric';
+  return 'Note';
+}
+
 /** Room a dropped person keeps from the team border, the team header and other members. */
 const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
 
@@ -51,7 +62,11 @@ const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
   // Node components inject the map from here: they are created inside the flow, under this component.
   providers: [
     // Edges route around the cards between their ends, so a person moved between teams never hides one.
-    provideVflow(withSceneSettings(), withCurves({ avoid: avoidNodesCurve })),
+    provideVflow(
+      withSceneSettings(),
+      withCurves({ avoid: avoidNodesCurve }),
+      withAccessibility({ nodeLabel: cardLabel }),
+    ),
     { provide: TeamBoard, useExisting: forwardRef(() => RelationshipsDemoComponent) },
   ],
   host: { class: 'block' },
@@ -110,7 +125,6 @@ export class RelationshipsDemoComponent implements TeamBoard {
     {
       id: 'deploys',
       point: { x: 0, y: 606 },
-      ariaLabel: 'Deploys per week metric',
       component: MetricNodeComponent,
       data: {
         title: 'Deploys / week',
@@ -122,7 +136,6 @@ export class RelationshipsDemoComponent implements TeamBoard {
     {
       id: 'note',
       point: { x: 692, y: 606 },
-      ariaLabel: 'Note',
       component: NoteNodeComponent,
       data: { text: 'Q3 focus: fewer handoffs between the two teams.' },
     },
@@ -300,7 +313,6 @@ function team(
     width,
     height,
     parentId,
-    ariaLabel: `${title} team`,
     component: TeamNodeComponent,
     data: { title },
   };
@@ -320,7 +332,6 @@ function person(
     id,
     point,
     parentId,
-    ariaLabel: name,
     component: PersonNodeComponent,
     data: { name, role, initials, color, reviews },
   };

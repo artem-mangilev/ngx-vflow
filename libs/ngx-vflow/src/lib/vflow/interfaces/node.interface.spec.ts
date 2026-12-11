@@ -50,21 +50,12 @@ describe('createNode', () => {
     expect([node.width?.(), node.height?.()]).toEqual([30, 40]);
   });
 
-  it.each(['selectable', 'focusable', 'ariaLabel', 'ariaDescription', 'domAttributes'] as const)(
-    'adds the optional %s only when it is supplied',
-    (key) => {
-      const supplied = {
-        selectable: false,
-        focusable: false,
-        ariaLabel: 'label',
-        ariaDescription: 'description',
-        domAttributes: { role: 'x' },
-      };
+  it.each(['selectable', 'focusable'] as const)('adds the optional %s only when it is supplied', (key) => {
+    const supplied = { selectable: false, focusable: false };
 
-      expect(createNode({ id: 'a', point })[key]).toBeUndefined();
-      expect(createNode({ id: 'a', point, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
-    },
-  );
+    expect(createNode({ id: 'a', point })[key]).toBeUndefined();
+    expect(createNode({ id: 'a', point, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
+  });
 
   it('passes a component or a lazy factory through without wrapping it into a signal', () => {
     const factory = () => Promise.resolve(class {});

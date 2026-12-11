@@ -52,18 +52,16 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
 
   public readonly accessibility = computed(() => {
     const labels = this.settingsService.ariaLabels();
-    const endpoints = labels.edgeLabel({
-      source: this.source()?.ariaLabel() ?? labels.nodeLabel(this.edge.source),
-      target: this.target()?.ariaLabel() ?? labels.nodeLabel(this.edge.target),
-    });
-    const label = this.raw().ariaLabel?.().trim() || endpoints;
+    const edge = this.raw();
     return {
-      label,
+      label: labels.edgeLabel({
+        edge,
+        source: this.source()?.ariaLabel() ?? edge.source,
+        target: this.target()?.ariaLabel() ?? edge.target,
+      }),
       roleDescription: labels.edgeRole,
-      domAttributes: this.raw().domAttributes?.(),
       description: [
-        this.raw().ariaDescription?.(),
-        label !== endpoints ? `${endpoints}.` : '',
+        labels.edgeDescription(edge),
         this.selected() ? labels.selected : '',
         !this.selectable() ? labels.selectionUnavailable : '',
       ]

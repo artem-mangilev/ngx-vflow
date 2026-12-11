@@ -79,12 +79,12 @@ describe('settings of vflow bound from a host', () => {
       bind(
         'nodes',
         createNodes([
-          { id: 'parent', point: { x: 0, y: 0 }, width: 200, height: 200, ariaLabel: 'Parent' },
-          { id: 'child', parentId: 'parent', point: { x: 10, y: 10 }, ariaLabel: 'Child' },
+          { id: 'parent', point: { x: 0, y: 0 }, width: 200, height: 200 },
+          { id: 'child', parentId: 'parent', point: { x: 10, y: 10 } },
         ]),
       );
       await fixture.whenStable();
-      parent = fixture.nativeElement.querySelector('[aria-label="Parent"]');
+      parent = fixture.nativeElement.querySelector('[data-v-node="parent"]');
     });
 
     it('keeps parents in the layer of the edges by default', () => {

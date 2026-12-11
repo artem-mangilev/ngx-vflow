@@ -23,15 +23,21 @@ import {
   createNodes,
   DeleteRequest,
   Edge,
+  Node,
   NodeWithDefaults,
+  provideVflow,
   Rect,
   removeElements,
   Vflow,
   VflowComponent,
+  withAccessibility,
 } from 'ngx-vflow';
 
 type MixerData =
   { kind: 'color'; title: string; color: string } | { kind: 'angle'; angle: number } | { kind: 'gradient' };
+
+const mixerLabel = (data: MixerData) =>
+  data.kind === 'color' ? data.title : data.kind === 'angle' ? 'Angle' : 'Gradient';
 
 type InputId = 'start' | 'end' | 'angle';
 
@@ -101,6 +107,7 @@ const GLOW_OFFSET = 40;
 @Component({
   selector: 'app-hero-flow',
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
+  providers: [provideVflow(withAccessibility({ nodeLabel: ({ data }: Node<MixerData>) => mixerLabel(data!()) }))],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The canvas is the page: no fill of its own. `--edge-keep` is how much of its color an edge keeps on a light page.
   host: {
@@ -321,25 +328,21 @@ export class HeroFlowComponent {
       id: 'start',
       point: { x: COMPACT ? 0 : 24, y: 0 },
       data: { kind: 'color', title: 'Start color', color: '#3282b8' },
-      ariaLabel: 'Start color',
     },
     {
       id: 'end',
       point: { x: 0, y: COMPACT ? 100 : 112 },
       data: { kind: 'color', title: 'End color', color: '#ff7e6b' },
-      ariaLabel: 'End color',
     },
     {
       id: 'angle',
       point: { x: COMPACT ? 0 : 24, y: COMPACT ? 200 : 224 },
       data: { kind: 'angle', angle: 135 },
-      ariaLabel: 'Angle',
     },
     {
       id: 'gradient',
       point: { x: COMPACT ? 198 : 296, y: COMPACT ? 28 : 4 },
       data: { kind: 'gradient' },
-      ariaLabel: 'Gradient',
     },
   ]);
 

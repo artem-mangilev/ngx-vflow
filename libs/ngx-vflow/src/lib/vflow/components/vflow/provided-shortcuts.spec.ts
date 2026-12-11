@@ -23,7 +23,7 @@ class Preferences {
   ></vflow>`,
 })
 class HostComponent {
-  public readonly nodes = createNodes([{ id: 'a', point: { x: 0, y: 0 }, ariaLabel: 'Alpha' }]);
+  public readonly nodes = createNodes([{ id: 'a', point: { x: 0, y: 0 } }]);
   public readonly deleteRequests: DeleteRequest[] = [];
 }
 
@@ -45,7 +45,7 @@ describe('keys of vflow through withShortcuts', () => {
 
   /** Presses and releases a key on the focused node; returns the press. */
   function press(code: string, key: string): KeyboardEvent {
-    const node = fixture.nativeElement.querySelector('[aria-label="Alpha"]') as HTMLElement;
+    const node = fixture.nativeElement.querySelector('[data-v-node="a"]') as HTMLElement;
     node.focus();
     const event = new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true });
     node.dispatchEvent(event);

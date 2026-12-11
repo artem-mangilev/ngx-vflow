@@ -10,7 +10,7 @@ describe('static nodes and edges', () => {
 
   it('round-trips nodes through createNodes and back, keeping an unsized node unsized', () => {
     const nodes: StaticNode<{ title: string }>[] = [
-      { id: 'stage', point: { x: 20, y: 20 }, width: 240, height: 160, data: { title: 'Stage' }, ariaLabel: 'Stage' },
+      { id: 'stage', point: { x: 20, y: 20 }, width: 240, height: 160, data: { title: 'Stage' } },
       { id: 'draft', point: { x: 30, y: 40 }, parentId: 'stage', extent: null, data: { title: 'Draft' } },
       {
         id: 'task',

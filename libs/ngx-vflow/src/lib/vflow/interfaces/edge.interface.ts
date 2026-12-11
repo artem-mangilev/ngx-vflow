@@ -4,7 +4,6 @@ import { CurveFactory } from './curve-factory.interface';
 import { MarkerRef } from './marker.interface';
 import { UnwrapSignal } from '../types/unwrap-signal.type';
 import { isDefined } from '../utils/is-defined';
-import { DomAttributes } from './dom-attributes.interface';
 import { EntityComponentType, read } from './node.interface';
 import { StaticData } from '../types/static-data.type';
 import { EdgeComponentKey } from './entity-components.interface';
@@ -53,23 +52,12 @@ export interface Edge<T = unknown> extends Connection {
   interactionWidth?: WritableSignal<number>;
   selectable?: WritableSignal<boolean>;
   focusable?: WritableSignal<boolean>;
-  ariaLabel?: WritableSignal<string>;
-  ariaDescription?: WritableSignal<string>;
-  domAttributes?: WritableSignal<DomAttributes>;
 }
 
 export type StaticEdge<T = unknown> = UnwrapSignal<Edge<T>>;
 
 /** Properties that stay optional even with defaults; an edge without handle ids connects to the first handles of its nodes. */
-type OptionalProperty =
-  | 'component'
-  | 'sourceHandle'
-  | 'targetHandle'
-  | 'selectable'
-  | 'focusable'
-  | 'ariaLabel'
-  | 'ariaDescription'
-  | 'domAttributes';
+type OptionalProperty = 'component' | 'sourceHandle' | 'targetHandle' | 'selectable' | 'focusable';
 
 export type EdgeWithDefaults<T = unknown> = Omit<Required<Edge<T>>, OptionalProperty> & Pick<Edge<T>, OptionalProperty>;
 
@@ -90,9 +78,6 @@ export function createEdge<T = unknown>(edge: StaticEdge<T>): EdgeWithDefaults<T
     interactionWidth: signal(isDefined(edge.interactionWidth) ? edge.interactionWidth : EDGE_DEFAULTS.interactionWidth),
     ...(isDefined(edge.selectable) ? { selectable: signal(edge.selectable) } : {}),
     ...(isDefined(edge.focusable) ? { focusable: signal(edge.focusable) } : {}),
-    ...(isDefined(edge.ariaLabel) ? { ariaLabel: signal(edge.ariaLabel) } : {}),
-    ...(isDefined(edge.ariaDescription) ? { ariaDescription: signal(edge.ariaDescription) } : {}),
-    ...(isDefined(edge.domAttributes) ? { domAttributes: signal(edge.domAttributes) } : {}),
   };
 }
 
@@ -135,9 +120,6 @@ export function toStaticEdge<T>(edge: Edge<T>): StaticEdge<T> {
     ...read('interactionWidth', edge.interactionWidth),
     ...read('selectable', edge.selectable),
     ...read('focusable', edge.focusable),
-    ...read('ariaLabel', edge.ariaLabel),
-    ...read('ariaDescription', edge.ariaDescription),
-    ...read('domAttributes', edge.domAttributes),
     ...warnUnserializable(edge),
   }));
 }

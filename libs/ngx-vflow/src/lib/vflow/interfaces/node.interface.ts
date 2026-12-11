@@ -2,7 +2,6 @@ import { Signal, signal, Type, WritableSignal, untracked } from '@angular/core';
 import { Point } from './point.interface';
 import { UnwrapSignal } from '../types/unwrap-signal.type';
 import { isDefined } from '../utils/is-defined';
-import { DomAttributes } from './dom-attributes.interface';
 import { StaticData } from '../types/static-data.type';
 import { NodeComponentKey } from './entity-components.interface';
 
@@ -47,16 +46,12 @@ export interface Node<T = unknown> {
   selected?: WritableSignal<boolean>;
   selectable?: WritableSignal<boolean>;
   focusable?: WritableSignal<boolean>;
-  ariaLabel?: WritableSignal<string>;
-  ariaDescription?: WritableSignal<string>;
-  domAttributes?: WritableSignal<DomAttributes>;
 }
 
 export type StaticNode<T = unknown> = UnwrapSignal<Node<T>>;
 
 /** Properties that stay optional even with defaults; `width`/`height` decide the size mode. */
-type OptionalProperty =
-  'component' | 'width' | 'height' | 'selectable' | 'focusable' | 'ariaLabel' | 'ariaDescription' | 'domAttributes';
+type OptionalProperty = 'component' | 'width' | 'height' | 'selectable' | 'focusable';
 
 export type NodeWithDefaults<T = unknown> = Omit<Required<Node<T>>, OptionalProperty> & Pick<Node<T>, OptionalProperty>;
 
@@ -76,9 +71,6 @@ export function createNode<T = unknown>(node: StaticNode<T>): NodeWithDefaults<T
     ...(isDefined(node.height) ? { height: signal(node.height) } : {}),
     ...(isDefined(node.selectable) ? { selectable: signal(node.selectable) } : {}),
     ...(isDefined(node.focusable) ? { focusable: signal(node.focusable) } : {}),
-    ...(isDefined(node.ariaLabel) ? { ariaLabel: signal(node.ariaLabel) } : {}),
-    ...(isDefined(node.ariaDescription) ? { ariaDescription: signal(node.ariaDescription) } : {}),
-    ...(isDefined(node.domAttributes) ? { domAttributes: signal(node.domAttributes) } : {}),
   };
 }
 
@@ -120,9 +112,6 @@ export function toStaticNode<T>(node: Node<T>): StaticNode<T> {
     ...read('selected', node.selected),
     ...read('selectable', node.selectable),
     ...read('focusable', node.focusable),
-    ...read('ariaLabel', node.ariaLabel),
-    ...read('ariaDescription', node.ariaDescription),
-    ...read('domAttributes', node.domAttributes),
     ...warnUnserializable(node),
   }));
 }

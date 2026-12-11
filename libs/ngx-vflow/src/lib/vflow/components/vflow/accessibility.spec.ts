@@ -1,17 +1,34 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, WritableSignal, computed, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { createNodes } from '../../interfaces/node.interface';
+import { Node, createNodes } from '../../interfaces/node.interface';
 import { Edge, createEdges } from '../../interfaces/edge.interface';
 import { Vflow } from '../../vflow';
 import { AriaLabelConfig } from '../../interfaces/aria-label-config.interface';
-import { DomAttributes } from '../../interfaces/dom-attributes.interface';
 import { provideVflow } from '../../features/feature';
 import { withAccessibility } from '../../features/with-accessibility';
+
+type Text = { label?: string; description?: string };
+
+/** Names and descriptions from the data of nodes and edges, as an application would write them. */
+const fromData: Partial<AriaLabelConfig> = {
+  nodeLabel: ({ id, data }: Node<Text>) => data?.().label ?? `Node ${id}`,
+  nodeDescription: ({ data }: Node<Text>) => data?.().description ?? '',
+  edgeLabel: ({ edge, source, target }) =>
+    (edge.data?.() as Text | undefined)?.label ?? `Connection from ${source} to ${target}`,
+  edgeDescription: ({ data }: Edge<Text>) => data?.().description ?? '',
+};
 
 @Component({
   imports: [Vflow],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideVflow(withAccessibility(() => inject(AccessibilityHostComponent).labels))],
+  providers: [
+    provideVflow(
+      withAccessibility(() => {
+        const labels = inject(AccessibilityHostComponent).labels;
+        return computed(() => ({ ...fromData, ...labels() }));
+      }),
+    ),
+  ],
   template: `<vflow [nodes]="nodes" [edges]="edges" style="width: 600px; height: 350px">
     <v-minimap />
     <ng-template vNode>
@@ -22,8 +39,7 @@ import { withAccessibility } from '../../features/with-accessibility';
         position="left"
         handleId="incoming"
         [canStart]="canStart()"
-        [canAccept]="canAccept()"
-        [domAttributes]="{ 'data-port': 'incoming' }"></span>
+        [canAccept]="canAccept()"></span>
       <span vHandle handleType="source" position="right"></span>
     </ng-template>
   </vflow>`,
@@ -33,10 +49,10 @@ class AccessibilityHostComponent {
   canStart = signal(false);
   canAccept = signal(true);
   clicks = 0;
-  nodes = createNodes([
+  nodes = createNodes<Text>([
     { id: 'parent', point: { x: 0, y: 0 }, width: 250, height: 200 },
-    { id: 'a', parentId: 'parent', point: { x: 20, y: 30 }, ariaLabel: 'Request & review' },
-    { id: 'b', point: { x: 350, y: 30 }, ariaLabel: 'Approval' },
+    { id: 'a', parentId: 'parent', point: { x: 20, y: 30 }, data: { label: 'Request & review' } },
+    { id: 'b', point: { x: 350, y: 30 }, data: { label: 'Approval' } },
   ]);
   edges: Edge[] = createEdges([{ id: 'ab', source: 'a', target: 'b' }]);
 }
@@ -105,41 +121,34 @@ describe('graph accessibility', () => {
 
   describe('label factories', () => {
     function sparse(host: AccessibilityHostComponent) {
-      host.nodes = createNodes([
-        { id: 'empty', point: { x: 0, y: 0 }, ariaLabel: '  ' },
+      host.nodes = createNodes<Text>([
+        { id: 'empty', point: { x: 0, y: 0 } },
         { id: 'custom', point: { x: 250, y: 0 } },
       ]);
       host.edges = createEdges([
-        {
-          id: 'route',
-          source: 'empty',
-          target: 'custom',
-          ariaLabel: 'Route',
-          ariaDescription: 'Review route.',
-          domAttributes: { 'data-route': 'sparse' },
-        },
+        { id: 'route', source: 'empty', target: 'custom', data: { description: 'Review route.' } },
       ]);
-      host.labels.set({ nodeLabel: (id) => `Узел ${id}`, flowLabel: 'Граф' });
+      host.labels.set({ nodeLabel: ({ id }) => `Узел ${id}`, flowLabel: 'Граф' });
     }
 
-    it('names nodes with a blank or a missing aria label through the node label factory', async () => {
+    it('names nodes through the node label factory', async () => {
       const { root } = await setup(sparse);
       expect(root.querySelector('[aria-label="Узел empty"]')).not.toBeNull();
       expect(root.querySelector('[aria-label="Узел custom"]')).not.toBeNull();
     });
 
-    it('describes an edge by its own description and its ends', async () => {
+    it('names an edge by the names of its ends and describes it through the edge description factory', async () => {
       const { root } = await setup(sparse);
-      const edge = root.querySelector('[data-route="sparse"]')!;
+      const edge = root.querySelector('[aria-label="Connection from Узел empty to Узел custom"]')!;
       expect(edge.getAttribute('role')).toBe('group');
-      expect(description(edge)).toContain('Review route. Connection from Узел empty to Узел custom');
+      expect(description(edge)).toContain('Review route.');
     });
 
-    it('updates the aria label of an edge when its signal changes', async () => {
+    it('updates the name of an edge when a signal its factory reads changes', async () => {
       const { fixture, host, root } = await setup(sparse);
-      host.edges[0].ariaLabel!.set('Updated route');
+      (host.edges[0].data as WritableSignal<Text>).set({ label: 'Updated route' });
       await render(fixture);
-      expect(root.querySelector('[data-route="sparse"]')!.getAttribute('aria-label')).toBe('Updated route');
+      expect(root.querySelector('[data-v-edge="route"]')!.getAttribute('aria-label')).toBe('Updated route');
     });
 
     it('resets the translations a new configuration leaves out to the defaults', async () => {
@@ -148,30 +157,27 @@ describe('graph accessibility', () => {
       await render(fixture);
       expect(root.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe('Graph');
       expect(root.querySelector('[aria-label="Node empty"]')).not.toBeNull();
-      expect(description(root.querySelector('[data-route="sparse"]')!)).toContain(
-        'Connection from Node empty to Node custom',
-      );
+      expect(root.querySelector('[aria-label="Connection from Node empty to Node custom"]')).not.toBeNull();
     });
   });
 
   describe('descriptions', () => {
     function described(host: AccessibilityHostComponent) {
-      host.nodes = createNodes([
-        { id: 'parent', point: { x: 0, y: 0 }, ariaLabel: 'Processing' },
+      host.nodes = createNodes<Text>([
+        { id: 'parent', point: { x: 0, y: 0 }, data: { label: 'Processing' } },
         {
           id: 'a',
           point: { x: 10, y: 10 },
           parentId: 'parent',
-          ariaLabel: 'Application',
-          ariaDescription: 'Requires review.',
+          data: { label: 'Application', description: 'Requires review.' },
           selected: true,
           selectable: false,
           draggable: false,
         },
-        { id: 'b', point: { x: 350, y: 30 }, ariaLabel: 'Approval' },
+        { id: 'b', point: { x: 350, y: 30 }, data: { label: 'Approval' } },
       ]);
-      host.edges = createEdges([
-        { id: 'ab', source: 'a', target: 'b', ariaLabel: 'Approve', ariaDescription: 'Review route.' },
+      host.edges = createEdges<Text>([
+        { id: 'ab', source: 'a', target: 'b', data: { label: 'Approve', description: 'Review route.' } },
       ]);
     }
 
@@ -188,30 +194,30 @@ describe('graph accessibility', () => {
       expect(['aria-selected', 'aria-disabled'].filter((name) => node.hasAttribute(name))).toEqual([]);
     });
 
-    it('combines the own description, the ends and the select instruction of an edge', async () => {
+    it('combines the own description and the select instruction of an edge', async () => {
       const { root } = await setup(described);
       expect(description(root.querySelector('[aria-label="Approve"]')!)).toContain(
-        'Review route. Connection from Application to Approval. Press Enter or Space to select.',
+        'Review route. Press Enter or Space to select.',
       );
     });
 
-    it('updates the label and the description of a node when their signals change', async () => {
+    it('updates the label and the description of a node when a signal its factories read changes', async () => {
       const { fixture, host, root } = await setup(described);
       const node = root.querySelector('[aria-label="Application"]')!;
-      host.nodes[1].ariaLabel!.set('Заявка');
-      host.nodes[1].ariaDescription!.set('Требует проверки.');
+      (host.nodes[1].data as WritableSignal<Text>).set({ label: 'Заявка', description: 'Требует проверки.' });
       await render(fixture);
       expect(node.getAttribute('aria-label')).toBe('Заявка');
       expect(description(node)).toContain('Требует проверки.');
     });
 
     it('names the ends of an edge by their current labels', async () => {
-      const { fixture, host, root } = await setup(described);
-      host.nodes[1].ariaLabel!.set('Заявка');
+      const { fixture, host, root } = await setup((host) => {
+        described(host);
+        host.edges = createEdges([{ id: 'ab', source: 'a', target: 'b' }]);
+      });
+      (host.nodes[1].data as WritableSignal<Text>).set({ label: 'Заявка' });
       await render(fixture);
-      expect(description(root.querySelector('[aria-label="Approve"]')!)).toContain(
-        'Connection from Заявка to Approval',
-      );
+      expect(root.querySelector('[aria-label="Connection from Заявка to Approval"]')).not.toBeNull();
     });
 
     it('applies new translations to the region and the descriptions', async () => {
@@ -225,84 +231,12 @@ describe('graph accessibility', () => {
     });
   });
 
-  describe('DOM attributes', () => {
-    it('rejects library-owned roles in DomAttributes at compile time', () => {
-      // @ts-expect-error Library-owned roles are not public DOM metadata.
-      const forbidden: DomAttributes = { role: 'button' };
-      expectTypeOf(forbidden).toEqualTypeOf<DomAttributes>();
-    });
-
-    const attributes = {
-      role: 'button',
-      'data-test': 'safe-node',
-      title: 'Details',
-      lang: 'en',
-      dir: 'ltr',
-      id: 'hijacked',
-      tabindex: 8,
-      'aria-label': 'Wrong',
-      'aria-hidden': true,
-      style: 'display:none',
-      onclick: 'alert(1)',
-      'data-"bad': 'bad',
-      'data-object': {},
-    };
-
-    function safe(host: AccessibilityHostComponent) {
-      host.nodes = createNodes([
-        { id: 'safe', point: { x: 0, y: 0 }, ariaLabel: 'Safe', domAttributes: attributes as unknown as DomAttributes },
-      ]);
-    }
-
-    it.each([
-      ['data-test', 'safe-node'],
-      ['title', 'Details'],
-      ['lang', 'en'],
-      ['dir', 'ltr'],
-    ])('applies the safe attribute %s', async (name, value) => {
-      const { root } = await setup(safe);
-      expect(root.querySelector('[aria-label="Safe"]')!.getAttribute(name)).toBe(value);
-    });
-
-    it.each(['id', 'aria-hidden', 'onclick', 'data-object'])('drops the unsafe attribute %s', async (name) => {
-      const { root } = await setup(safe);
-      expect(root.querySelector('[aria-label="Safe"]')!.hasAttribute(name)).toBe(false);
-    });
-
-    it.each([
-      ['role', 'group'],
-      ['aria-label', 'Safe'],
-      ['tabindex', '0'],
-    ])('keeps the %s of the wrapper', async (name, value) => {
-      const { root } = await setup(safe);
-      expect(root.querySelector('[data-test="safe-node"]')!.getAttribute(name)).toBe(value);
-    });
-
-    it('keeps the style of the wrapper', async () => {
-      const { root } = await setup(safe);
-      expect(root.querySelector('[aria-label="Safe"]')!.getAttribute('style')).not.toContain('display: none');
-    });
-
-    it('replaces the attributes when the signal changes', async () => {
-      const { fixture, host, root } = await setup(safe);
-      host.nodes[0].domAttributes!.set({ 'data-test': 'updated', 'data-count': 2 });
-      await render(fixture);
-      const node = root.querySelector('[aria-label="Safe"]')!;
-      expect(node.getAttribute('data-test')).toBe('updated');
-      expect(node.getAttribute('data-count')).toBe('2');
-      expect(['title', 'lang'].filter((name) => node.hasAttribute(name))).toEqual([]);
-    });
-  });
-
   describe('handles and embedded controls', () => {
     function reviewer(host: AccessibilityHostComponent) {
-      host.nodes = createNodes([{ id: 'custom', point: { x: 0, y: 0 }, ariaLabel: 'Reviewer', selectable: false }]);
+      host.nodes = createNodes([
+        { id: 'custom', point: { x: 0, y: 0 }, data: { label: 'Reviewer' }, selectable: false },
+      ]);
     }
-
-    it('applies the DOM attributes of a handle', async () => {
-      const { root } = await setup(reviewer);
-      expect(root.querySelector('[data-port="incoming"]')!.getAttribute('data-v-handle-type')).toBe('target');
-    });
 
     it.each([
       { canStart: false, canAccept: true },
