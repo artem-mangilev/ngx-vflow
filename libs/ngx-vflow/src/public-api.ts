@@ -76,7 +76,8 @@ export {
 export type * from './lib/vflow/interfaces/curve-factory.interface';
 export type * from './lib/vflow/interfaces/alignment-helper-settings.interface';
 export type * from './lib/vflow/interfaces/auto-pan-settings.interface';
-export type * from './lib/vflow/interfaces/template-context.interface';
+// NodeContext and EdgeContext stay internal: applications read the template context as NodeRef / EdgeRef.
+export type { ConnectionContext, ConnectionRef } from './lib/vflow/interfaces/template-context.interface';
 export type {
   ConnectEndEvent,
   ConnectStartEvent,
