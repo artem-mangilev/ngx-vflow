@@ -276,9 +276,6 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    */
   public readonly nodeDragThreshold = input<number>();
 
-  /** Distance in CSS pixels before connection or reconnection starts. Default: 0. */
-  public readonly connectionDragThreshold = input<number>();
-
   /**
    * Background for flow
    */
@@ -307,6 +304,10 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
    */
   public readonly parentsBelowEdges = input<boolean>();
 
+  /** Default of `draggable` for nodes. Default: true. */
+  public readonly nodesDraggable = input<boolean>();
+  /** Default of `reconnectable` for edges. Default: false. */
+  public readonly edgesReconnectable = input<boolean>();
   /**
    * Default of `selectable` for nodes. The flow never writes `selected` of an unselectable entity: with both
    * `nodesSelectable` and `edgesSelectable` false the application owns the selection.
@@ -350,13 +351,11 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   public readonly elevateEdgesOnSelect = input<boolean>();
 
   /**
-   * Pans the viewport while a dragged node or connection is held near its edge. `true` enables it for node and
-   * connection drags with default speed and margin; `AutoPanSettings` tunes it. Default: true.
+   * Pans the viewport while a dragged node or connection is held near its edge, and to a keyboard-focused node that
+   * is fully offscreen. `true` enables all three with default speed and margin, `false` disables them;
+   * `AutoPanSettings` tunes them. Default: true.
    */
   public readonly autoPan = input<boolean | AutoPanSettings>();
-
-  /** Center fully offscreen keyboard-focused nodes without changing zoom. Default: true. */
-  public readonly autoPanOnNodeFocus = input<boolean>();
 
   /**
    * Snaps a dragged node, or a dragged selection as a whole, to other nodes and draws the guides that hold: aligned

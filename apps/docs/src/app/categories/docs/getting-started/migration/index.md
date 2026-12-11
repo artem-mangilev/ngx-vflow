@@ -267,7 +267,7 @@ A handle is an application element with the `vHandle` directive. The directive p
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `mode: 'loose'` of `ConnectionSettings`, `ConnectionMode`         | `handleType="any"` on handles that connect in either direction                              |
 | `type` of `ConnectionSettings`                                    | Remove. The preview uses `ng-template[vConnection]` when declared                           |
-| `marker` of `ConnectionSettings`                                  | `markerEnd`                                                                                 |
+| `marker` of `ConnectionSettings`                                  | `markers: { end }`                                                                          |
 | `ctx.marker()` in the connection template                         | `ctx.markerEnd()`                                                                           |
 | Validator argument `source`, `target`                             | `source.node.id`, `target.node.id`                                                          |
 | Validator argument `sourceHandle`, `targetHandle`                 | `source.handle.id`, `target.handle.id`                                                      |

@@ -26,7 +26,8 @@ import { CONNECTION_REF } from '../../utils/inject-connection';
         fill="none"
         stroke-width="2"
         [attr.d]="path"
-        [attr.marker-end]="markerUrl()"
+        [attr.marker-start]="markerStartUrl() || null"
+        [attr.marker-end]="markerEndUrl() || null"
         [attr.stroke]="defaultColor" />
     }
   `,
@@ -75,12 +76,19 @@ export class ConnectionComponent {
     ).path;
   });
 
-  protected markerUrl = computed(() => markerUrl(this.model().settings.markerEnd, this.flowEntitiesService.idPrefix));
+  protected markerStartUrl = computed(() =>
+    markerUrl(this.model().settings.markers?.start, this.flowEntitiesService.idPrefix),
+  );
+  protected markerEndUrl = computed(() =>
+    markerUrl(this.model().settings.markers?.end, this.flowEntitiesService.idPrefix),
+  );
 
   protected readonly defaultColor = 'var(--v-connection)';
 
   // TODO: move context to model
-  readonly context: ConnectionContext = { $implicit: { path: this.path, markerEnd: this.markerUrl } };
+  readonly context: ConnectionContext = {
+    $implicit: { path: this.path, markerStart: this.markerStartUrl, markerEnd: this.markerEndUrl },
+  };
 
   private getPathFactoryParams(
     sourcePoint: Point,
@@ -91,7 +99,11 @@ export class ConnectionComponent {
     targetNode?: NodeModel,
   ): CurveFactoryParams {
     const entities = this.flowEntitiesService;
-    const inset = { start: 0, end: markerInset(this.model().settings.markerEnd, entities.markerShapes()) };
+    const markers = this.model().settings.markers;
+    const inset = {
+      start: markerInset(markers?.start, entities.markerShapes()),
+      end: markerInset(markers?.end, entities.markerShapes()),
+    };
 
     return {
       mode: 'connection',

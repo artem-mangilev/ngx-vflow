@@ -45,12 +45,17 @@ export class KeyboardEntityDirective {
     });
   });
 
+  private readonly autoPanOnFocus = computed(() => {
+    const autoPan = this.settings.autoPan();
+    return typeof autoPan === 'boolean' ? autoPan : (autoPan.nodeFocus ?? true);
+  });
+
   protected onFocus() {
     const model = this.vflowKeyboardEntity();
     if (
       !(model instanceof NodeModel) ||
       !model.focusable() ||
-      !this.settings.autoPanOnNodeFocus() ||
+      !this.autoPanOnFocus() ||
       !this.element.matches(':focus-visible') ||
       this.element.closest('[data-v-no-keyboard]')
     )

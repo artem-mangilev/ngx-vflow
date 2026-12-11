@@ -2,7 +2,8 @@ Every node can be dragged by any point of its presentation. A node can opt out, 
 
 ## Disable dragging
 
-Set `draggable` of a node to `false`.
+Set `draggable` of a node to `false`. `[nodesDraggable]="false"` on the flow does it for every node without a
+`draggable` of its own.
 
 {{ NgDocActions.demoPane("DraggablesDemoComponent") }}
 

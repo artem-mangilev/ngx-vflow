@@ -57,7 +57,7 @@ export function resolveSettings(
       return input !== undefined ? input : (providedValue(key) ?? VFLOW_SETTINGS_DEFAULTS[key]);
     });
 
-  const distance = (key: 'paneClickDistance' | 'nodeDragThreshold' | 'connectionDragThreshold'): Signal<number> => {
+  const distance = (key: 'paneClickDistance' | 'nodeDragThreshold'): Signal<number> => {
     const value = scalar(key);
     return computed(() => nonNegative(value()));
   };
@@ -82,11 +82,12 @@ export function resolveSettings(
     panOnScroll: scalar('panOnScroll'),
     paneClickDistance: distance('paneClickDistance'),
     nodeDragThreshold: distance('nodeDragThreshold'),
-    connectionDragThreshold: distance('connectionDragThreshold'),
     background: scalar('background'),
     virtualization: scalar('virtualization'),
     lazyLoadTrigger: scalar('lazyLoadTrigger'),
     parentsBelowEdges: scalar('parentsBelowEdges'),
+    nodesDraggable: scalar('nodesDraggable'),
+    edgesReconnectable: scalar('edgesReconnectable'),
     nodesSelectable: scalar('nodesSelectable'),
     edgesSelectable: scalar('edgesSelectable'),
     nodesFocusable: scalar('nodesFocusable'),
@@ -97,7 +98,6 @@ export function resolveSettings(
     elevateNodesOnSelect: scalar('elevateNodesOnSelect'),
     elevateEdgesOnSelect: scalar('elevateEdgesOnSelect'),
     autoPan: booleanOrObject('autoPan'),
-    autoPanOnNodeFocus: scalar('autoPanOnNodeFocus'),
     alignmentHelper: booleanOrObject('alignmentHelper'),
   };
 }

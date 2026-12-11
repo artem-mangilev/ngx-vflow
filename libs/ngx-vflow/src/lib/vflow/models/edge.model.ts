@@ -73,7 +73,9 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
   public readonly source = signal<NodeModel | null>(null);
   public readonly target = signal<NodeModel | null>(null);
   public readonly curve = computed<Curve>(() => this.raw().curve?.() ?? EDGE_DEFAULTS.curve);
-  public readonly reconnectable = computed(() => this.raw().reconnectable?.() ?? EDGE_DEFAULTS.reconnectable);
+  public readonly reconnectable = computed(
+    () => this.raw().reconnectable?.() ?? this.settingsService.edgesReconnectable(),
+  );
   public readonly interactionWidth = computed(() => this.raw().interactionWidth?.() ?? EDGE_DEFAULTS.interactionWidth);
   public readonly markers = computed<{ start?: MarkerRef; end?: MarkerRef }>(
     () => this.raw().markers?.() ?? EDGE_DEFAULTS.markers,

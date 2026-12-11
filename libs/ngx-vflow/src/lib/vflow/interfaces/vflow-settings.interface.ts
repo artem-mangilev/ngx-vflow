@@ -30,8 +30,6 @@ export interface VflowSettings {
   paneClickDistance: number;
   /** @see {VflowComponent.nodeDragThreshold} */
   nodeDragThreshold: number;
-  /** @see {VflowComponent.connectionDragThreshold} */
-  connectionDragThreshold: number;
   /** @see {VflowComponent.background} */
   background: Background | null;
   /** @see {VflowComponent.virtualization} */
@@ -40,6 +38,10 @@ export interface VflowSettings {
   lazyLoadTrigger: LazyLoadTrigger;
   /** @see {VflowComponent.parentsBelowEdges} */
   parentsBelowEdges: boolean;
+  /** @see {VflowComponent.nodesDraggable} */
+  nodesDraggable: boolean;
+  /** @see {VflowComponent.edgesReconnectable} */
+  edgesReconnectable: boolean;
   /** @see {VflowComponent.nodesSelectable} */
   nodesSelectable: boolean;
   /** @see {VflowComponent.edgesSelectable} */
@@ -60,8 +62,6 @@ export interface VflowSettings {
   elevateEdgesOnSelect: boolean;
   /** @see {VflowComponent.autoPan} */
   autoPan: boolean | AutoPanSettings;
-  /** @see {VflowComponent.autoPanOnNodeFocus} */
-  autoPanOnNodeFocus: boolean;
   /** @see {VflowComponent.alignmentHelper} */
   alignmentHelper: AlignmentHelperSettings | boolean;
 }
@@ -77,11 +77,12 @@ export const VFLOW_SETTINGS_DEFAULTS: Readonly<VflowSettings> = {
   panOnScroll: false,
   paneClickDistance: 6,
   nodeDragThreshold: 3,
-  connectionDragThreshold: 0,
   background: null,
   virtualization: false,
   lazyLoadTrigger: 'immediate',
   parentsBelowEdges: false,
+  nodesDraggable: true,
+  edgesReconnectable: false,
   nodesSelectable: true,
   edgesSelectable: true,
   nodesFocusable: true,
@@ -92,6 +93,5 @@ export const VFLOW_SETTINGS_DEFAULTS: Readonly<VflowSettings> = {
   elevateNodesOnSelect: true,
   elevateEdgesOnSelect: true,
   autoPan: true,
-  autoPanOnNodeFocus: true,
   alignmentHelper: false,
 };

@@ -17,6 +17,8 @@ export type FlowSettingsSources = {
 @Injectable()
 export class FlowSettingsService {
   public ariaLabels = bindableSignal(DEFAULT_ARIA_LABEL_CONFIG);
+  public nodesDraggable = bindableSignal(true);
+  public edgesReconnectable = bindableSignal(false);
   public nodesSelectable = bindableSignal(true);
   public edgesSelectable = bindableSignal(true);
   public nodesFocusable = bindableSignal(true);
@@ -25,7 +27,6 @@ export class FlowSettingsService {
   public elevateNodesOnSelect = bindableSignal(true);
   public elevateEdgesOnSelect = bindableSignal(true);
   public autoPan = bindableSignal<boolean | AutoPanSettings>(true);
-  public autoPanOnNodeFocus = bindableSignal(true);
 
   /** Measured width of the flow element in CSS pixels; the application sizes the element with CSS. */
   public computedFlowWidth = signal(0);
@@ -41,7 +42,6 @@ export class FlowSettingsService {
   public panOnScroll = bindableSignal(false);
   public paneClickDistance = bindableSignal(6);
   public nodeDragThreshold = bindableSignal(3);
-  public connectionDragThreshold = bindableSignal(0);
 
   public minZoom = bindableSignal(0.5);
 

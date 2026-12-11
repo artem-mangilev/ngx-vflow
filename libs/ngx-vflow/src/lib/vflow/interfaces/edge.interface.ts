@@ -13,7 +13,6 @@ export const EDGE_DEFAULTS = {
   curve: 'bezier' as Curve,
   data: {},
   markers: {},
-  reconnectable: false,
   selected: false,
   interactionWidth: 20,
 };
@@ -57,7 +56,7 @@ export interface Edge<T = unknown> extends Connection {
 export type StaticEdge<T = unknown> = UnwrapSignal<Edge<T>>;
 
 /** Properties that stay optional even with defaults; an edge without handle ids connects to the first handles of its nodes. */
-type OptionalProperty = 'component' | 'sourceHandle' | 'targetHandle' | 'selectable' | 'focusable';
+type OptionalProperty = 'component' | 'sourceHandle' | 'targetHandle' | 'reconnectable' | 'selectable' | 'focusable';
 
 export type EdgeWithDefaults<T = unknown> = Omit<Required<Edge<T>>, OptionalProperty> & Pick<Edge<T>, OptionalProperty>;
 
@@ -73,9 +72,9 @@ export function createEdge<T = unknown>(edge: StaticEdge<T>): EdgeWithDefaults<T
     curve: signal(isDefined(edge.curve) ? edge.curve : EDGE_DEFAULTS.curve),
     data: signal(isDefined(edge.data) ? edge.data : EDGE_DEFAULTS.data) as WritableSignal<T>,
     markers: signal(isDefined(edge.markers) ? edge.markers : EDGE_DEFAULTS.markers),
-    reconnectable: signal(isDefined(edge.reconnectable) ? edge.reconnectable : EDGE_DEFAULTS.reconnectable),
     selected: signal(isDefined(edge.selected) ? edge.selected : EDGE_DEFAULTS.selected),
     interactionWidth: signal(isDefined(edge.interactionWidth) ? edge.interactionWidth : EDGE_DEFAULTS.interactionWidth),
+    ...(isDefined(edge.reconnectable) ? { reconnectable: signal(edge.reconnectable) } : {}),
     ...(isDefined(edge.selectable) ? { selectable: signal(edge.selectable) } : {}),
     ...(isDefined(edge.focusable) ? { focusable: signal(edge.focusable) } : {}),
   };

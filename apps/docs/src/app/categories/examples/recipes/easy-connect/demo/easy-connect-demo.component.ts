@@ -107,7 +107,7 @@ export class EasyConnectDemoComponent {
 
   /** The preview line of a connection in progress is drawn like the edges. */
   protected readonly connection = computed<ConnectionSettings>(() => ({
-    markerEnd: { type: 'arrow-closed' },
+    markers: { end: { type: 'arrow-closed' } },
     curve: this.settings.curve(),
   }));
 

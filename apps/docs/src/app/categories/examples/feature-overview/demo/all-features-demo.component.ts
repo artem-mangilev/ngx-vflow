@@ -111,7 +111,7 @@ export class AllFeaturesDemoComponent {
    * being dragged does not count: the connection replaces it.
    */
   protected readonly connection: ConnectionSettings = {
-    markerEnd: 'arrow-closed',
+    markers: { end: 'arrow-closed' },
     validator: ({ target, reconnectedEdge }) =>
       !this.store
         .edges()

@@ -9,7 +9,6 @@ export const NODE_DEFAULTS = {
   point: { x: 0, y: 0 },
   width: 100,
   height: 50,
-  draggable: true,
   parentId: null,
   extent: 'parent' as const,
   selected: false,
@@ -51,7 +50,7 @@ export interface Node<T = unknown> {
 export type StaticNode<T = unknown> = UnwrapSignal<Node<T>>;
 
 /** Properties that stay optional even with defaults; `width`/`height` decide the size mode. */
-type OptionalProperty = 'component' | 'width' | 'height' | 'selectable' | 'focusable';
+type OptionalProperty = 'component' | 'width' | 'height' | 'draggable' | 'selectable' | 'focusable';
 
 export type NodeWithDefaults<T = unknown> = Omit<Required<Node<T>>, OptionalProperty> & Pick<Node<T>, OptionalProperty>;
 
@@ -61,7 +60,6 @@ export function createNode<T = unknown>(node: StaticNode<T>): NodeWithDefaults<T
     id: node.id,
     point: signal(node.point),
     data: signal(node.data ?? (NODE_DEFAULTS.data as T)),
-    draggable: signal(isDefined(node.draggable) ? node.draggable : NODE_DEFAULTS.draggable),
     parentId: signal(isDefined(node.parentId) ? node.parentId : NODE_DEFAULTS.parentId),
     extent: signal(isDefined(node.extent) ? node.extent : NODE_DEFAULTS.extent),
     selected: signal(isDefined(node.selected) ? node.selected : NODE_DEFAULTS.selected),
@@ -69,6 +67,7 @@ export function createNode<T = unknown>(node: StaticNode<T>): NodeWithDefaults<T
     // No default size: a content-sized node stays `auto` until the application or the resizer sets one.
     ...(isDefined(node.width) ? { width: signal(node.width) } : {}),
     ...(isDefined(node.height) ? { height: signal(node.height) } : {}),
+    ...(isDefined(node.draggable) ? { draggable: signal(node.draggable) } : {}),
     ...(isDefined(node.selectable) ? { selectable: signal(node.selectable) } : {}),
     ...(isDefined(node.focusable) ? { focusable: signal(node.focusable) } : {}),
   };

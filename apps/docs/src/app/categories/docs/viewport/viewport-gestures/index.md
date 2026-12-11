@@ -79,7 +79,7 @@ A hand moves a little between a press and its release. So that such a press stay
 If you want other distances, set them in CSS pixels. Zero starts a drag at the press:
 
 ```html
-<vflow [nodes]="nodes" [nodeDragThreshold]="6" [connectionDragThreshold]="3" [paneClickDistance]="10" />
+<vflow [nodes]="nodes" [nodeDragThreshold]="6" [connection]="{ dragThreshold: 3 }" [paneClickDistance]="10" />
 ```
 
 ## Keep controls inside nodes usable
@@ -123,17 +123,17 @@ margin, or to turn it off for one of the two, pass `AutoPanSettings`:
 
 ## Settings
 
-| Input                     | Default    | Behavior                                                                                                                                                                                                                                                         |
-| ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minZoom`, `maxZoom`      | `0.5`, `3` | Limits of the zoom, for gestures and for programmatic changes.                                                                                                                                                                                                   |
-| `panOnDrag`               | `true`     | Drag to pan with any mouse button or one finger. Use an array of mouse button numbers, such as `[0, 1]`, to restrict mouse buttons. Arrays do not disable touch panning; `false` does.                                                                           |
-| `panOnScroll`             | `false`    | Wheel or two-finger trackpad scrolling pans the viewport.                                                                                                                                                                                                        |
-| `zoomOnScroll`            | `true`     | Ordinary wheel/trackpad scrolling zooms.                                                                                                                                                                                                                         |
-| `zoomOnPinch`             | `true`     | Trackpad or touchscreen pinch zooms.                                                                                                                                                                                                                             |
-| `zoomOnDoubleClick`       | `false`    | Double-click zooms.                                                                                                                                                                                                                                              |
-| `paneClickDistance`       | `6`        | Distance in CSS pixels a press that pans may move and still be a click. Within it the click reaches the pressed element, such as an edge or a control in an edge label, and on the empty pane it clears the selection. Zero requires a press that does not move. |
-| `nodeDragThreshold`       | `3`        | Distance in CSS pixels a press on a node moves before the drag and its start event begin. A press released within it is a click: the node keeps its place and is selected.                                                                                       |
-| `connectionDragThreshold` | `0`        | Client-space distance before connection or reconnection dragging and its start event begin.                                                                                                                                                                      |
+| Input                      | Default    | Behavior                                                                                                                                                                                                                                                         |
+| -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minZoom`, `maxZoom`       | `0.5`, `3` | Limits of the zoom, for gestures and for programmatic changes.                                                                                                                                                                                                   |
+| `panOnDrag`                | `true`     | Drag to pan with any mouse button or one finger. Use an array of mouse button numbers, such as `[0, 1]`, to restrict mouse buttons. Arrays do not disable touch panning; `false` does.                                                                           |
+| `panOnScroll`              | `false`    | Wheel or two-finger trackpad scrolling pans the viewport.                                                                                                                                                                                                        |
+| `zoomOnScroll`             | `true`     | Ordinary wheel/trackpad scrolling zooms.                                                                                                                                                                                                                         |
+| `zoomOnPinch`              | `true`     | Trackpad or touchscreen pinch zooms.                                                                                                                                                                                                                             |
+| `zoomOnDoubleClick`        | `false`    | Double-click zooms.                                                                                                                                                                                                                                              |
+| `paneClickDistance`        | `6`        | Distance in CSS pixels a press that pans may move and still be a click. Within it the click reaches the pressed element, such as an edge or a control in an edge label, and on the empty pane it clears the selection. Zero requires a press that does not move. |
+| `nodeDragThreshold`        | `3`        | Distance in CSS pixels a press on a node moves before the drag and its start event begin. A press released within it is a click: the node keeps its place and is selected.                                                                                       |
+| `connection.dragThreshold` | `0`        | Client-space distance before connection or reconnection dragging and its start event begin.                                                                                                                                                                      |
 
 Positive activation thresholds must be exceeded to start a drag. They are independent of viewport zoom. Releasing below the threshold does not emit drag start/end events. Negative or non-finite distance inputs are treated as zero. The selection-box minimum size is unchanged.
 
@@ -191,6 +191,7 @@ creation and reconnection; `false` disables all three.
 | ---------------- | ------- | --------------------------------------------------------------------------------------------------- |
 | `nodeDrag`       | `true`  | Auto-pan while dragging nodes.                                                                      |
 | `connectionDrag` | `true`  | Auto-pan while creating or reconnecting an edge.                                                    |
+| `nodeFocus`      | `true`  | Center a node that receives keyboard focus while fully offscreen, at the current zoom.              |
 | `speed`          | `600`   | Maximum speed per axis in viewport pixels per second, independent of zoom and display refresh rate. |
 | `margin`         | `48`    | Distance from each viewport edge, in pixels, where auto-pan starts.                                 |
 
@@ -198,7 +199,5 @@ Speed and margin are shared by both operations. Movement accelerates quadratical
 
 Omitted fields use their defaults. Setting either `speed` or `margin` to zero disables auto-pan. Negative numbers, `NaN`, and infinities fall back to the corresponding default.
 
-Settings are captured when the editor is created. Updating the input or mutating its options afterward has no effect; recreate the editor to apply different settings. Auto-pan for selection and keyboard focus is not supported.
-
-`autoPanOnNodeFocus`, `true` by default, centers a node that receives keyboard focus while fully offscreen, at the
-current zoom.
+`[autoPan]="false"` turns off all three. The flow follows a new binding of `autoPan`, during a drag as well;
+changing the object in place has no effect. The selection box does not auto-pan.

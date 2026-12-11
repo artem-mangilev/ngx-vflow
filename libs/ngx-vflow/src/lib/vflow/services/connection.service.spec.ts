@@ -72,7 +72,7 @@ describe('ConnectionService', () => {
   }
 
   describe('with a drag threshold', () => {
-    beforeEach(() => TestBed.inject(FlowSettingsService).bind({ connectionDragThreshold: signal(10) }));
+    beforeEach(() => TestBed.inject(FlowEntitiesService).connectionSettings.bind(signal({ dragThreshold: 10 })));
 
     it('does not start a connection before the pointer crosses the threshold', () => {
       connection.start(createHandle(createNodeModel('source'), 'source'), pointerEvent('pointerdown', { x: 100 }));

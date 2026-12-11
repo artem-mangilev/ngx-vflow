@@ -9,7 +9,6 @@ describe('createNode', () => {
 
   it.each([
     ['data', 'data', {}],
-    ['draggable', 'draggable', true],
     ['parentId', 'parentId', null],
     ['extent', 'extent', 'parent'],
     ['selected', 'selected', false],
@@ -28,7 +27,7 @@ describe('createNode', () => {
       selected: true,
     });
 
-    expect([node.data(), node.draggable(), node.parentId(), node.extent(), node.selected()]).toEqual([
+    expect([node.data(), node.draggable?.(), node.parentId(), node.extent(), node.selected()]).toEqual([
       { title: 'x' },
       false,
       'group',
@@ -50,8 +49,8 @@ describe('createNode', () => {
     expect([node.width?.(), node.height?.()]).toEqual([30, 40]);
   });
 
-  it.each(['selectable', 'focusable'] as const)('adds the optional %s only when it is supplied', (key) => {
-    const supplied = { selectable: false, focusable: false };
+  it.each(['draggable', 'selectable', 'focusable'] as const)('adds the optional %s only when it is supplied', (key) => {
+    const supplied = { draggable: false, selectable: false, focusable: false };
 
     expect(createNode({ id: 'a', point })[key]).toBeUndefined();
     expect(createNode({ id: 'a', point, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);

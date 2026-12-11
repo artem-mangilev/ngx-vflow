@@ -109,7 +109,7 @@ shape, set the token per node from a global stylesheet, since the halo is drawn 
 
 - To remove all nodes or all edges, set `[nodesFocusable]="false"` or `[edgesFocusable]="false"`.
 - To remove one entity, set its `focusable` signal to `false`.
-- To keep the view still when focus moves to an offscreen node, set `[autoPanOnNodeFocus]="false"`.
+- To keep the view still when focus moves to an offscreen node, set `[autoPan]="{ nodeFocus: false }"`.
 
 ## Keep typing inside a node from running commands
 
@@ -146,7 +146,7 @@ keyboard.
 - When the focused entity is removed or stops being focusable, focus returns to the page. It does not move to
   another node or edge.
 - A node that receives keyboard focus while fully offscreen is centered at the current zoom, unless
-  `autoPanOnNodeFocus` is `false`. Edges and arrow movement never pan.
+  `autoPan` is `false` or its `nodeFocus` is `false`. Edges and arrow movement never pan.
 - `nodesFocusable`, `edgesFocusable` and the `focusable` signal of an entity remove Tab stops; embedded controls are
   not affected.
 - With virtualization enabled, hidden entities are skipped by Tab and by focus recovery.

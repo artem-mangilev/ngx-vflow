@@ -15,7 +15,6 @@ describe('createEdge', () => {
     ['curve', 'bezier'],
     ['data', {}],
     ['markers', {}],
-    ['reconnectable', false],
     ['selected', false],
     ['interactionWidth', 20],
   ] as const)('defaults %s', (key, value) => {
@@ -37,7 +36,7 @@ describe('createEdge', () => {
       edge.curve(),
       edge.data(),
       edge.markers(),
-      edge.reconnectable(),
+      edge.reconnectable?.(),
       edge.selected(),
       edge.interactionWidth(),
     ]).toEqual(['step', { n: 1 }, { end: { type: 'arrow' } }, 'source', true, 0]);
@@ -50,12 +49,15 @@ describe('createEdge', () => {
     expect(edge.targetHandle).toBeUndefined();
   });
 
-  it.each(['selectable', 'focusable'] as const)('adds the optional %s only when it is supplied', (key) => {
-    const supplied = { selectable: false, focusable: false };
+  it.each(['reconnectable', 'selectable', 'focusable'] as const)(
+    'adds the optional %s only when it is supplied',
+    (key) => {
+      const supplied = { reconnectable: true, selectable: false, focusable: false };
 
-    expect(createEdge(connection)[key]).toBeUndefined();
-    expect(createEdge({ ...connection, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
-  });
+      expect(createEdge(connection)[key]).toBeUndefined();
+      expect(createEdge({ ...connection, [key]: supplied[key] })[key]!()).toEqual(supplied[key]);
+    },
+  );
 
   it('keeps a component key or class as given', () => {
     class Probe {}

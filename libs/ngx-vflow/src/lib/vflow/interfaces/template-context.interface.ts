@@ -17,7 +17,8 @@ export interface NodeContext<T = any> {
 export interface ConnectionRef {
   /** Path of the connection line; `null` before the gesture has a path. */
   path: Signal<string | null>;
-  /** The `url(#…)` reference of the end marker, from the `markerEnd` connection setting. */
+  /** The `url(#…)` references of the markers, from the `markers` connection setting. */
+  markerStart: Signal<string>;
   markerEnd: Signal<string>;
 }
 

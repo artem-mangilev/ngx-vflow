@@ -25,8 +25,8 @@ describe('static nodes and edges', () => {
     const statics = toStaticNodes(createNodes(nodes));
 
     expect(statics).toEqual([
-      { ...nodes[0], draggable: true, parentId: null, extent: 'parent', selected: false },
-      { ...nodes[1], draggable: true, selected: false },
+      { ...nodes[0], parentId: null, extent: 'parent', selected: false },
+      { ...nodes[1], selected: false },
       { ...nodes[2], parentId: null, extent: 'parent' },
     ]);
     expect(statics[1]).not.toHaveProperty('width');
@@ -50,7 +50,7 @@ describe('static nodes and edges', () => {
     const statics = toStaticEdges(createEdges(edges));
 
     expect(statics).toEqual([
-      { ...edges[0], markers: {}, reconnectable: false, selected: false, interactionWidth: 20 },
+      { ...edges[0], markers: {}, selected: false, interactionWidth: 20 },
       { ...edges[1], data: {}, selected: false, interactionWidth: 20 },
     ]);
     expect(toStaticEdges(createEdges(JSON.parse(JSON.stringify(statics))))).toEqual(statics);

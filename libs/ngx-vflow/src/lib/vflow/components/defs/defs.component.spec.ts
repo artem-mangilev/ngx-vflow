@@ -17,7 +17,7 @@ import { whenInitialized } from '../vflow/initialized.testing';
     style="width: 600px; height: 400px"
     [nodes]="nodes"
     [edges]="edges()"
-    [connection]="{ markerEnd: 'diamond' }">
+    [connection]="{ markers: { end: 'diamond' } }">
     <div *vNode style="width: 60px; height: 30px">
       <span vHandle handleType="target" position="left"></span
       ><span vHandle handleType="source" position="right"></span>

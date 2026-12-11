@@ -91,7 +91,7 @@ export class CustomMarkersDemoComponent {
   );
 
   /** A declared shape ends the connection line as well. */
-  protected readonly connection: ConnectionSettings = { markerEnd: 'circle-closed' };
+  protected readonly connection: ConnectionSettings = { markers: { end: 'circle-closed' } };
 
   // The new edge takes the marker of the connection line.
   protected connect(connection: Connection): void {

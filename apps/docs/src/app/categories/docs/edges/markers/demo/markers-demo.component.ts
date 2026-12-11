@@ -49,7 +49,7 @@ export class MarkersDemoComponent {
   );
 
   /** The marker of the line that follows the pointer while a connection is dragged. */
-  protected readonly connection: ConnectionSettings = { markerEnd: 'arrow' };
+  protected readonly connection: ConnectionSettings = { markers: { end: 'arrow' } };
 
   // The new edge takes the marker of the connection line.
   protected connect(connection: Connection): void {

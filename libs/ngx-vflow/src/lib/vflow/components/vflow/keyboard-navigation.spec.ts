@@ -46,7 +46,6 @@ const namesFromData: Partial<AriaLabelConfig> = {
       [nodesFocusable]="nodesFocusable()"
       [nodesSelectable]="nodesSelectable()"
       [edgesSelectable]="edgesSelectable()"
-      [autoPanOnNodeFocus]="autoPanOnNodeFocus()"
       [autoPan]="autoPan()"
       [minZoom]="minZoom()">
       <div *vNode style="width: 100px; height: 50px">
@@ -63,7 +62,6 @@ class KeyboardHostComponent {
   ariaLabelConfig = signal<Partial<AriaLabelConfig>>({});
   nodesSelectable = signal(true);
   edgesSelectable = signal(true);
-  autoPanOnNodeFocus = signal(true);
   autoPan = signal<boolean | AutoPanSettings>(true);
   minZoom = signal(0.5);
   nodes = signal(
@@ -407,10 +405,12 @@ describe('keyboard graph navigation', () => {
     });
 
     it('moves no selected node when the focused node is not draggable', async () => {
-      const { host, child } = await setup();
+      const { host, child, settle } = await setup();
       host.nodes()[0].selected.set(true);
-      host.nodes()[0].draggable.set(false);
+      host.nodes()[0].draggable = signal(false);
+      host.nodes.update((nodes) => [...nodes]);
       host.nodes()[1].selected.set(true);
+      await settle();
       child.focus();
       key(child, 'ArrowRight');
       expect(host.nodes()[1].point()).toEqual({ x: 20, y: 20 });
@@ -507,9 +507,9 @@ describe('keyboard graph navigation', () => {
       expect(flow.viewport()).toEqual({ x: 0, y: 0, zoom: 1 });
     });
 
-    it('does not pan to an offscreen node with autoPanOnNodeFocus disabled', async () => {
+    it('does not pan to an offscreen node with autoPan.nodeFocus disabled', async () => {
       const { host, flow, child, settle } = await setup();
-      host.autoPanOnNodeFocus.set(false);
+      host.autoPan.set({ nodeFocus: false });
       host.nodes()[1].point.set({ x: 0, y: 0 });
       host.nodes()[0].point.set({ x: 1000, y: 0 });
       await settle();
@@ -520,7 +520,7 @@ describe('keyboard graph navigation', () => {
 
     it('pans to an offscreen node with drag auto-pan disabled', async () => {
       const { host, flow, child, settle } = await setup();
-      host.autoPan.set(false);
+      host.autoPan.set({ nodeDrag: false, connectionDrag: false });
       host.nodes()[1].point.set({ x: 0, y: 0 });
       host.nodes()[0].point.set({ x: 1000, y: 0 });
       await settle();
@@ -721,14 +721,14 @@ describe('keyboard graph navigation', () => {
     });
 
     it('announces the zoom after a zoom key', async () => {
-      const { child, spoken } = await setupAnnouncements((host) => host.autoPanOnNodeFocus.set(false));
+      const { child, spoken } = await setupAnnouncements((host) => host.autoPan.set({ nodeFocus: false }));
       child.focus();
       key(child, '=', 'Equal');
       expect(await spoken()).toBe('Zoom 120%.');
     });
 
     it('announces the zoom after fit view', async () => {
-      const { flow, child, spoken } = await setupAnnouncements((host) => host.autoPanOnNodeFocus.set(false));
+      const { flow, child, spoken } = await setupAnnouncements((host) => host.autoPan.set({ nodeFocus: false }));
       child.focus();
       key(child, '0', 'Digit0');
       expect(await spoken()).toBe(`Zoom ${Math.round(flow.viewport().zoom * 100)}%.`);
@@ -866,7 +866,7 @@ describe('keyboard graph navigation', () => {
   describe('viewport keys', () => {
     async function setupViewport() {
       const context = await setup();
-      context.host.autoPanOnNodeFocus.set(false);
+      context.host.autoPan.set({ nodeFocus: false });
       await context.settle();
       return context;
     }
@@ -1028,7 +1028,7 @@ describe('keyboard graph navigation', () => {
   describe('a key shared by two commands', () => {
     async function setupShared() {
       const context = await setup();
-      context.host.autoPanOnNodeFocus.set(false);
+      context.host.autoPan.set({ nodeFocus: false });
       context.host.keyboardShortcuts.set({ commands: { moveRight: ['d'], panRight: ['d'] } });
       await context.settle();
       return context;

@@ -197,7 +197,7 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
 
   public readonly handles = signal<HandleModel[]>([]);
 
-  public readonly draggable = computed(() => this.raw().draggable?.() ?? NODE_DEFAULTS.draggable);
+  public readonly draggable = computed(() => this.raw().draggable?.() ?? this.settingsService.nodesDraggable());
 
   public readonly dragHandlesCount = signal(0);
 

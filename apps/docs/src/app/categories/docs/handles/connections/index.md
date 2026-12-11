@@ -53,12 +53,13 @@ The `validator` of the demo passes a connection only when both of its ends carry
 
 Edges can be reconnected. To reconnect an edge, follow these steps:
 
-1. Mark the `Edge` object as `reconnectable`
+1. Mark the `Edge` object as `reconnectable`, or every edge with `[edgesReconnectable]="true"` on the flow
 2. Create a handler for the `(reconnect)` event
 3. This handler accepts a `ReconnectEvent` argument, which contains the `edge` you are reconnecting and its new `Connection`
 4. Pass the event to `reconnectEdges`: `edges = reconnectEdges([event], { nodes, edges })`
 
-`reconnectable` is `true` for both ends of an edge, or `'source'` or `'target'` for one of them; the edges of the
+`reconnectable` is `true` for both ends of an edge, or `'source'` or `'target'` for one of them, and wins over
+`edgesReconnectable`; the edges of the
 demo are labeled with the ends that can be dragged.
 
 `(reconnectEnd)` reports where the dragged end was released. Its `to` is the handle under the pointer, or `null`

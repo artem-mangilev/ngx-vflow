@@ -89,7 +89,8 @@ export class FlowEntitiesService {
       add(markers?.end);
     });
 
-    add(this.connection().settings.markerEnd);
+    add(this.connection().settings.markers?.start);
+    add(this.connection().settings.markers?.end);
 
     return markersMap;
   });

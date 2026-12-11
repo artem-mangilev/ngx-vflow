@@ -35,8 +35,10 @@ export interface ConnectionSettings<N extends Node = Node, E extends Edge = Edge
    * release, for a new connection and for a reconnected edge alike, after the built-in rules accepted the connection.
    */
   validator?: ConnectionValidatorFn<N, E>;
-  /** End marker of the connection line, see `MarkerRef`. The line has no start marker. */
-  markerEnd?: MarkerRef;
+  /** Markers of the connection line, the same shape as the `markers` of an edge; see `MarkerRef`. */
+  markers?: { start?: MarkerRef; end?: MarkerRef };
+  /** Distance in CSS pixels a press on a handle moves before connection or reconnection starts. Default: 0. */
+  dragThreshold?: number;
   /** Lets the gesture connect a node to itself. Default: false. */
   allowSelfConnections?: boolean;
   /**

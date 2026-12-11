@@ -80,7 +80,10 @@ export class ConnectionService {
 
   private readonly tracker = createPointerTracker(
     {
-      threshold: () => this.settings.connectionDragThreshold(),
+      threshold: () => {
+        const threshold = this.entities.connection().settings.dragThreshold ?? 0;
+        return Number.isFinite(threshold) ? Math.max(0, threshold) : 0;
+      },
       onStart: ({ point }) => {
         this.pointer.set(point);
         const begin = this.pendingStart;

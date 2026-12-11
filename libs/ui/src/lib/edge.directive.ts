@@ -36,6 +36,7 @@ export class VuiEdge {
   host: {
     class: LINE,
     '[attr.d]': 'connection.path()',
+    '[attr.marker-start]': 'connection.markerStart() || null',
     '[attr.marker-end]': 'connection.markerEnd() || null',
   },
 })

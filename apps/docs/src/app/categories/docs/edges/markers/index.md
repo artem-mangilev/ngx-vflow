@@ -3,7 +3,7 @@ You can create markers for both edges and connections.
 - **Edges**: Specify `start` and `end` markers for corresponding parts of the edge. The built-in markers are two
   `type`s: `arrow` and `arrow-closed`. `width`, `height`, `orient` and `strokeWidth` are optional. Any other shape
   is a custom marker, see below.
-- **Connections**: You can specify an end marker using the `markerEnd` property in `ConnectionSettings`.
+- **Connections**: `markers` in `ConnectionSettings` takes the same `{ start, end }` as an edge.
 
 A marker is an object with a `type` and optional size, or the type alone: `markers: { end: 'arrow' }`. Markers
 take the stroke color of the edge that references them (`context-stroke`), so a themed or selected edge colors its
@@ -17,7 +17,7 @@ marker width; through an open arrow it runs to just short of the tip. `sourcePoi
 curve receives are already moved by that distance when the edge has a marker on that end.
 
 In the demo each edge is labeled with its markers. `Mobile` and `API` are not connected: drag from one to the other
-to see the connection line end with the `arrow` of `markerEnd`. The demo gives the new edge the same marker.
+to see the connection line end with the `arrow` of `markers.end`. The demo gives the new edge the same marker.
 
 {{ NgDocActions.demoPane("MarkersDemoComponent") }}
 
@@ -26,7 +26,7 @@ to see the connection line end with the `arrow` of `markerEnd`. The demo gives t
 The built-in types are shapes the library ships; any other `type` is a shape you declare with `ng-template[vMarker]`.
 The flow renders one `<marker>` element per distinct marker for both, with the `width`, `height`, `orient` and
 `strokeWidth` the marker asks for and the stroke of the edge, so a declared shape is used exactly like an arrow:
-as the type alone, or as an object with a size. The connection line accepts it in `markerEnd` as well.
+as the type alone, or as an object with a size. The connection line accepts it in its `markers` as well.
 
 {% raw %}
 

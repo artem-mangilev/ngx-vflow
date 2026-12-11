@@ -128,7 +128,7 @@ describe('connection line', () => {
   });
 
   it('references the end marker of the connection settings, which the flow renders', async () => {
-    await setup((host) => host.connection.set({ markerEnd: 'arrow' }));
+    await setup((host) => host.connection.set({ markers: { end: 'arrow' } }));
 
     await dragFromSourceTo(250, 150);
 
@@ -141,14 +141,14 @@ describe('connection line', () => {
 
     await dragFromSourceTo(250, 150);
 
-    expect(defaultLine()!.getAttribute('marker-end')).toBe('');
+    expect(defaultLine()!.hasAttribute('marker-end')).toBe(false);
   });
 
   describe('with a vConnection template', () => {
     beforeEach(async () => {
       await setup((host) => {
         host.customLine.set(true);
-        host.connection.set({ curve: 'straight', markerEnd: 'arrow' });
+        host.connection.set({ curve: 'straight', markers: { end: 'arrow' } });
       });
     });
 
@@ -180,7 +180,7 @@ describe('connection line', () => {
   it('gives a directive inside the template the connection through injectConnection()', async () => {
     await setup((host) => {
       host.injectedLine.set(true);
-      host.connection.set({ curve: 'straight', markerEnd: 'arrow' });
+      host.connection.set({ curve: 'straight', markers: { end: 'arrow' } });
     });
 
     await dragFromSourceTo(250, 150);
