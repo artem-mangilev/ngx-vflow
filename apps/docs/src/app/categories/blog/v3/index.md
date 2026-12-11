@@ -75,6 +75,24 @@ keyboard, and screen readers understand it too.
 Connecting and resizing still need a mouse for now. More in
 [Accessibility](/docs/interactions/accessibility).
 
+## Performance
+
+[Virtualization](/docs/performance/virtualization) works differently now. 2.x destroyed a node when it left the view,
+created it again when it came back, and drew boxes on a canvas in between. 3.0 creates a node the first time you get
+to it, and then only hides it.
+
+On the same graph, 3.0 wins here:
+
+- **Loading.** 10,000 nodes show up in 0.45 s instead of 3 s.
+- **Panning.** It takes 1.5 to 3 times less work, and the gap grows with the graph.
+- **Real nodes at any zoom.** No more boxes in place of your nodes.
+
+And loses here:
+
+- **Zooming far out.** Creating thousands of real nodes costs about five times more than drawing boxes. Set `minZoom`
+  so the view never holds that many.
+- **Memory.** Every node you've been to stays in memory: about a quarter more after a walk around 10,000 nodes.
+
 ## What else is new
 
 - **Configuration in one place.** Set up all your flows at once with `provideVflow()`: for the whole app, a route or
