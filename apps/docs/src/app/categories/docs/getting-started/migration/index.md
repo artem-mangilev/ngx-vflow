@@ -70,19 +70,19 @@ Private DOM structure (layers, wrappers, nesting) is not a public contract.
 `Node` is one interface. The `type` discriminator is removed. A node with `component` renders that component;
 any other node renders the `vNode` template. The library reads no node kind: keep a discriminator in `data`.
 
-| v2                                                                                                                           | v3                                                                                        |
-| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `type: 'html-template'`                                                                                                      | Remove the field                                                                          |
-| `type: 'svg-template'`                                                                                                       | Remove the field; render HTML in `vNode`                                                  |
-| `type: 'template-group'`                                                                                                     | Remove the field; keep `width` and `height`; mark the group in `data`                     |
-| `type: 'default'`, `text`                                                                                                    | Remove both; render the text from `data` in `vNode`; `ariaLabel` sets the accessible name |
-| `type: 'default-group'`, `color`, `resizable`                                                                                | Node with `width`, `height` and a group marker in `data`; `[vResizable]` in its branch    |
-| `type: NodeComponent` or a lazy import function                                                                              | `component: NodeComponent` or the same function                                           |
-| `DefaultNode`, `DefaultGroupNode`, `HtmlTemplateNode`, `SvgTemplateNode`, `TemplateGroupNode`, `ComponentNode`, `SharedNode` | `Node`                                                                                    |
-| `isDefaultNode`, `isDefaultGroupNode`, `isTemplateNode`, `isSvgTemplateNode`, `isTemplateGroupNode`, `isComponentNode`       | Check `node.component` or the application's own `data`                                    |
-| `preview` field, `NodePreview`                                                                                               | Remove                                                                                    |
-| `NODE_DEFAULTS`                                                                                                              | Remove                                                                                    |
-| `createNode(node, { useDefaults })`                                                                                          | `createNode(node)`; the factory always creates the signals                                |
+| v2                                                                                                                           | v3                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type: 'html-template'`                                                                                                      | Remove the field                                                                                                                                                                                                                                                                                          |
+| `type: 'svg-template'`                                                                                                       | Remove the field; render HTML in `vNode`                                                                                                                                                                                                                                                                  |
+| `type: 'template-group'`                                                                                                     | Remove the field; keep `width` and `height`; mark the group in `data`                                                                                                                                                                                                                                     |
+| `type: 'default'`, `text`                                                                                                    | Remove both; render the text from `data` in `vNode`; `ariaLabel` sets the accessible name. v2 drew this node with a target handle on the left and a source handle on the right: add both as `vHandle` elements, or its edges stay detached. v2 rendered `text` as HTML: bind `[innerHTML]` to keep markup |
+| `type: 'default-group'`, `color`, `resizable`                                                                                | Node with `width`, `height` and a group marker in `data`; `[vResizable]` in its branch                                                                                                                                                                                                                    |
+| `type: NodeComponent` or a lazy import function                                                                              | `component: NodeComponent` or the same function                                                                                                                                                                                                                                                           |
+| `DefaultNode`, `DefaultGroupNode`, `HtmlTemplateNode`, `SvgTemplateNode`, `TemplateGroupNode`, `ComponentNode`, `SharedNode` | `Node`                                                                                                                                                                                                                                                                                                    |
+| `isDefaultNode`, `isDefaultGroupNode`, `isTemplateNode`, `isSvgTemplateNode`, `isTemplateGroupNode`, `isComponentNode`       | Check `node.component` or the application's own `data`                                                                                                                                                                                                                                                    |
+| `preview` field, `NodePreview`                                                                                               | Remove                                                                                                                                                                                                                                                                                                    |
+| `NODE_DEFAULTS`                                                                                                              | Remove                                                                                                                                                                                                                                                                                                    |
+| `createNode(node, { useDefaults })`                                                                                          | `createNode(node)`; the factory always creates the signals                                                                                                                                                                                                                                                |
 
 Rules:
 
@@ -167,17 +167,17 @@ Rules:
 
 ### Edges
 
-| v2                                                                                             | v3                                                                                                   |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Edge `type: 'default'`, `type: 'template'`, `EdgeType`                                         | Remove. Every edge renders through the `vEdge` template or its `component`                           |
-| `floating: true`                                                                               | `position="auto"` on the node's handle: the edge meets the side facing the other end                 |
-| `edgeLabels`, `EdgeLabel`, `DefaultEdgeLabel`, `HtmlTemplateEdgeLabel`, `HtmlEdgeLabelContext` | A `vEdgeLabel` element in the edge presentation; label text in edge `data`                           |
-| `ng-template[edgeLabelHtml]` with `ctx.label`                                                  | `vEdgeLabel` reading `ctx.data()` of the edge                                                        |
-| `color`, `markerUnits` of `Marker`                                                             | Remove. Markers take the edge stroke (`context-stroke`); `strokeWidth` is in flow units, default `2` |
-| `orient` of `Marker` as any string                                                             | `'auto'`, `'auto-start-reverse'` (default) or an angle in degrees as a number                        |
-| `EDGE_DEFAULTS`                                                                                | Remove                                                                                               |
-| `createEdge(edge, { useDefaults })`                                                            | `createEdge(edge)`                                                                                   |
-| `EdgeSelectChange`                                                                             | `EdgeSelectedChange`                                                                                 |
+| v2                                                                                             | v3                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Edge `type: 'default'`, `type: 'template'`, `EdgeType`                                         | Remove. Every edge renders through the `vEdge` template or its `component`                                                             |
+| `floating: true`                                                                               | `position="auto"` on the node's handle: the edge meets the side facing the other end                                                   |
+| `edgeLabels`, `EdgeLabel`, `DefaultEdgeLabel`, `HtmlTemplateEdgeLabel`, `HtmlEdgeLabelContext` | A `vEdgeLabel` element in the edge presentation; label text in edge `data`. The `style` of a default label becomes CSS of that element |
+| `ng-template[edgeLabelHtml]` with `ctx.label`                                                  | `vEdgeLabel` reading `ctx.data()` of the edge                                                                                          |
+| `color`, `markerUnits` of `Marker`                                                             | Remove. Markers take the edge stroke (`context-stroke`); `strokeWidth` is in flow units, default `2`                                   |
+| `orient` of `Marker` as any string                                                             | `'auto'`, `'auto-start-reverse'` (default) or an angle in degrees as a number                                                          |
+| `EDGE_DEFAULTS`                                                                                | Remove                                                                                                                                 |
+| `createEdge(edge, { useDefaults })`                                                            | `createEdge(edge)`                                                                                                                     |
+| `EdgeSelectChange`                                                                             | `EdgeSelectedChange`                                                                                                                   |
 
 Rules:
 
@@ -185,7 +185,8 @@ Rules:
   is `<svg:g>`, the stroke is its first child, so `:hover` on the group sees it.
 - A label element must be a sibling of the SVG root, not inside `svg:g`: Angular compiles HTML inside SVG in the
   SVG namespace and it does not render.
-- The label position is `start`, `center` (default) or `end`, written as an expression: `'end'`.
+- The label position is `start`, `center` (default) or `end`: `<span *vEdgeLabel="'end'">`, or `<ng-template vEdgeLabel="end">`.
+  An edge with labels at several positions has one `vEdgeLabel` element per position.
 - `createEdge()` no longer fills missing `sourceHandle` / `targetHandle` with `''`; they stay `undefined`.
 
 Before:
@@ -235,16 +236,16 @@ edges = createEdges([{ id: 'a-b', source: 'a', target: 'b', data: { label: 'Appr
 
 A handle is an application element with the `vHandle` directive. The directive positions it on the node side.
 
-| v2                                                    | v3                                                                                 |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `<handle type="source" position="right" id="out" />`  | `<span vHandle handleType="source" position="right" handleId="out"></span>`        |
-| `type` input (required)                               | `handleType`: `'source'` (default), `'target'` or `'any'`                          |
-| `id` input                                            | `handleId`                                                                         |
-| `position` input (required)                           | `position`: a side, `'top'` by default, or `'auto'` / `'center'`                   |
-| `[template]` / `ng-template[handle]`, `HandleContext` | Content and CSS of the `vHandle` element                                           |
-| `ctx.state()` of the handle template                  | `[data-v-handle-state]` attribute, or the `state` signal of `VflowHandleDirective` |
-| `ctx.point()` of the handle template                  | Remove. Placement belongs to the directive                                         |
-| `offsetX`, `offsetY`                                  | Same inputs with the opposite sign: positive moves right and down                  |
+| v2                                                    | v3                                                                                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `<handle type="source" position="right" id="out" />`  | `<span vHandle handleType="source" position="right" handleId="out"></span>`                                                   |
+| `type` input (required)                               | `handleType`: `'source'` (default), `'target'` or `'any'`                                                                     |
+| `id` input                                            | `handleId`                                                                                                                    |
+| `position` input (required)                           | `position`: a side, `'top'` by default, or `'auto'` / `'center'`                                                              |
+| `[template]` / `ng-template[handle]`, `HandleContext` | Content and CSS of the `vHandle` element                                                                                      |
+| `ctx.state()` of the handle template                  | `[data-v-handle-state]` attribute (`idle`, `connecting`, `valid`, `invalid`), or the `state` signal of `VflowHandleDirective` |
+| `ctx.point()` of the handle template                  | Remove. Placement belongs to the directive                                                                                    |
+| `offsetX`, `offsetY`                                  | Same inputs with the opposite sign: positive moves right and down                                                             |
 
 {% raw %}
 
@@ -387,7 +388,8 @@ Rules:
 - `VflowComponent<N, E>` is generic. `$event` of drag and connection outputs, `getNodesAtPoint()`,
   `getIntersectingNodes()` and `detachedEdges()` carry the application's node and edge types. In code:
   `viewChild.required<VflowComponent<MyNode>>(VflowComponent)`. In a template, the `of`
-  option types `ctx`: `let ctx; of: nodes`.
+  option types `ctx`: `<div *vNode="let ctx; of: nodes">`, or `[vNodeOf]="nodes"` on `ng-template`; the same for `vEdge`.
+  A signal call does not narrow a union in a template: read it once with `@let data = ctx.data();` before `@if`.
 - `NodeDragEvent` carries `node`, `nodes` (every node the gesture moves) and `sourceEvent`.
 
 ### Change events
@@ -433,7 +435,9 @@ Rules:
 - Put `[vResizable]` on an HTML element, the root element of the node template. SVG elements are not supported.
 - `resizerColor` → `--v-resize-control` and `--v-resize-control-border` CSS tokens.
 - The `[vResizable]` element is the sizing box: the library sets its `width` / `height` inline for each explicit
-  axis, with `box-sizing: border-box`. Remove size bindings from that element.
+  axis, with `box-sizing: border-box`, also while `[vResizable]` is `false`. Remove size bindings from that element;
+  bind `ctx.width()` / `ctx.height()` only on elements without `[vResizable]`, as the group in [Nodes](#nodes) does.
+  CSS `min-width`, `max-width`, `min-height` and `max-height` of the element limit the resize.
 
 ### Minimap
 
