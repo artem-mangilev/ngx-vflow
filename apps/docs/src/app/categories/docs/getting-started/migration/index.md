@@ -6,14 +6,23 @@ This page lists every breaking change between ngx-vflow 2.7 and 3.0. Apply the s
 - **Rules** describe behavior that changed under the same API. Check the code that depends on it.
 - An API not named here is unchanged. Old names have no aliases.
 
-### Requirements
+### Start here
 
-- Angular 20 or later: `@angular/core` and `@angular/common` 20, 21 or 22.
-- Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless the application imports them
-  itself. Gestures run on Pointer Events.
-- The `ngx-vflow/testing` entry point is removed. See [Testing](#testing).
-- Core renders no ready-made presentation. Every node and edge needs a template or a component, written by the
-  application or taken from [@vflow/ui](/packages/ui/overview) (`npx @vflow/cli ui`, requires Tailwind CSS 4).
+Every application goes through these steps. The sections below hold the details.
+
+1. Update the packages. `ngx-vflow` 3 needs Angular 20 or later (`@angular/core` and `@angular/common` 20, 21 or 22) and `rxjs` 7.4 or later. Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless the
+   application imports them itself: gestures run on Pointer Events.
+2. Give `vflow` a size in CSS. v2 drew a 400 × 400 flow without `[view]`. v3 fills its parent
+   (`width: 100%; height: 100%`), so a parent without a height gives a flow 0 px high. See [vflow inputs](#vflow-inputs).
+3. Write a presentation for every node and edge. Core draws no default node, group, edge, label or handle: the
+   application renders them in a `vNode` / `vEdge` template or a component, see [Nodes](#nodes) and [Edges](#edges).
+   Ready-made parts come from [@vflow/ui](/packages/ui/overview): run `npx @vflow/cli ui` (requires Tailwind CSS 4).
+4. Rename templates, components and directives with [Selectors and classes](#selectors-and-classes), and replace
+   `<handle>` with `vHandle` on the application's own elements, see [Handles](#handles).
+5. Compile and fix the remaining errors with the tables of each section.
+6. Read the rules of each section. They cover behavior that changed under the same name: node sizes, selection by
+   click, connections without an output binding, one change array per tick, keyboard commands.
+7. Replace tests that used `ngx-vflow/testing`, see [Testing](#testing).
 
 ### Selectors and classes
 
@@ -284,7 +293,7 @@ Every input is a signal input. Template bindings are unchanged.
 
 | v2                                                                     | v3                                                                        |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `[view]="[400, 400]"`, `[view]="'auto'"`                               | Remove. Size the `vflow` element with CSS; it fills its parent by default |
+| `[view]="[400, 400]"`, `[view]="'auto'"`, no `[view]` (400 × 400)      | Remove. Size the `vflow` element with CSS; it fills its parent by default |
 | `[optimization]="{ virtualization }"`                                  | `[virtualization]` (default `false`)                                      |
 | `[optimization]="{ lazyLoadTrigger }"`                                 | `lazyLoadTrigger` (default `'immediate'`)                                 |
 | `[optimization]="{ detachedGroupsLayer }"`                             | `[parentsBelowEdges]`                                                     |
