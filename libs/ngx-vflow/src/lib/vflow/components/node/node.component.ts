@@ -135,7 +135,7 @@ export class NodeComponent implements OnInit, OnDestroy {
     this.model().isMeasured.set(false);
     this.model().nodeElement.set(this.hostRef.nativeElement);
     // A view that exists stays: virtualization turned on later hides it instead of destroying it.
-    this.model().mountRequested.set(true);
+    this.model().requestMount();
 
     let wasCulled = false;
     effect(

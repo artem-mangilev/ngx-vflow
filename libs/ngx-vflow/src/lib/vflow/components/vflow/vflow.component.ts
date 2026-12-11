@@ -15,6 +15,7 @@ import {
   signal,
   output,
   Signal,
+  untracked,
 } from '@angular/core';
 import { Node } from '../../interfaces/node.interface';
 import { ViewportGesturesDirective } from '../../directives/viewport-gestures.directive';
@@ -378,7 +379,8 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
 
   protected orderedNodes = computed(() => {
     const nodes = this.flowEntitiesService.nodes();
-    return this.flowSettingsService.virtualization() ? nodes.filter((node) => node.mounted()) : nodes;
+    if (!this.mountsOnRequest()) return nodes;
+    return untracked(() => nodes.filter((node) => node.mountRequested()));
   });
 
   /**
@@ -388,10 +390,19 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
 
   protected orderedEdges = computed(() => {
     const edges = this.flowEntitiesService.validEdges();
-    return this.flowSettingsService.virtualization()
-      ? edges.filter((edge) => edge.source()!.mounted() && edge.target()!.mounted())
-      : edges;
+    if (!this.mountsOnRequest()) return edges;
+    return untracked(() => edges.filter((edge) => edge.source()!.mountRequested() && edge.target()!.mountRequested()));
   });
+
+  /**
+   * Whether only the requested nodes have a view, see `NodeModel.mounted`. Read by the lists of nodes and edges to
+   * render, which then follow the count of the requests: one signal, not the request of every node.
+   */
+  private mountsOnRequest(): boolean {
+    if (!this.flowSettingsService.virtualization() || this.flowRenderingService.mountsEveryNode()) return false;
+    this.flowRenderingService.mounts();
+    return true;
+  }
   // #endregion
 
   // #region OUTPUTS

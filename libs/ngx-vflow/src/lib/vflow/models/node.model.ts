@@ -69,10 +69,18 @@ export class NodeModel<T = unknown> implements FlowEntity, Contextable<NodeConte
    */
   public readonly mountRequested = signal(false);
   private readonly mountsEveryNode = inject(FlowRenderingService).mountsEveryNode;
+  private readonly mounts = inject(FlowRenderingService).mounts;
   /** Under virtualization a node's view is created once it is requested, or for a flow that mounts every node. */
   public readonly mounted = computed(
     () => !this.settingsService.virtualization() || this.mountRequested() || this.mountsEveryNode(),
   );
+
+  /** Requests the view of the node and counts the request for the flow. */
+  public requestMount(): void {
+    if (untracked(this.mountRequested)) return;
+    this.mountRequested.set(true);
+    this.mounts.update((count) => count + 1);
+  }
 
   /** CSS culling retains the view and its last measured geometry. */
   public readonly culled = computed(() => {

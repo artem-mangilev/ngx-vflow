@@ -18,11 +18,12 @@ export const ZOOM_STEP = 1.2;
 
 /**
  * A programmatic viewport change. `target` gives the state it leads to from `from`, the state where the previous
- * change leads, with `center` the pane center; `null` when there is nothing to change. `done` reports whether the
- * viewport reached the target.
+ * change leads; `null` when there is nothing to change. `center` reads the pane center, which costs a layout, so
+ * only a change that zooms around it or places a point in it calls it. `done` reports whether the viewport reached
+ * the target.
  */
 interface ViewportChange {
-  target: (from: ViewportState, center: Point) => ViewportState | null;
+  target: (from: ViewportState, center: () => Point) => ViewportState | null;
   duration: number;
   done: (reached: boolean) => void;
 }
@@ -106,18 +107,18 @@ export class ViewportService implements OnDestroy {
       const zoom = this.clampZoom(state.zoom ?? from.zoom);
       return isDefined(state.x) || isDefined(state.y)
         ? { x: state.x ?? from.x, y: state.y ?? from.y, zoom }
-        : zoomAround(from, zoom, center);
+        : zoomAround(from, zoom, center());
     }, duration);
   }
 
   /** Multiplies the zoom around the pane center; see {@link change}. */
   public zoomBy(factor: number, duration = 0): Promise<boolean> {
-    return this.request((from, center) => zoomAround(from, this.clampZoom(from.zoom * factor), center), duration);
+    return this.request((from, center) => zoomAround(from, this.clampZoom(from.zoom * factor), center()), duration);
   }
 
   /** Puts a flow point in the pane center, at the given zoom or the current one; see {@link change}. */
   public setCenter(point: Point, zoom: number | undefined, duration = 0): Promise<boolean> {
-    return this.request((from, center) => placeFlowPoint(this.clampZoom(zoom ?? from.zoom), center, point), duration);
+    return this.request((from, center) => placeFlowPoint(this.clampZoom(zoom ?? from.zoom), center(), point), duration);
   }
 
   /**
@@ -222,7 +223,7 @@ export class ViewportService implements OnDestroy {
   private apply({ target, duration, done }: ViewportChange) {
     const previousTarget = this.animationTarget;
     this.interruptAnimation();
-    const to = target(previousTarget ?? untracked(this.readableViewport), this.paneCenter());
+    const to = target(previousTarget ?? untracked(this.readableViewport), () => this.paneCenter());
     if (!to) {
       done(false);
       return;

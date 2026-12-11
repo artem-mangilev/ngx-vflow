@@ -30,6 +30,12 @@ export class FlowRenderingService {
   /** Viewport culling has placed every node against a viewport of non-zero size at least once. */
   public readonly cullingSynced = signal(false);
 
+  /**
+   * How many nodes have had their view requested. The lists of mounted nodes and edges follow this one signal: a
+   * read of the request of every node would make each mount cost the whole graph.
+   */
+  public readonly mounts = signal(0);
+
   /** The gate on the flow element has let the flow paint, or there is no gate; `null` until the flow is measured. */
   private readonly gateOpen = signal<boolean | null>(null);
   private readonly openGate = () => this.gateOpen.set(true);

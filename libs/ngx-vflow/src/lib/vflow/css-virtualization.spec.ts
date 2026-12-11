@@ -515,6 +515,61 @@ describe('CSS viewport virtualization', () => {
       vi.useRealTimers();
       await release();
     });
+
+    it('takes the entities it moved out of the viewport out of layout 300 ms later, although it goes on', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      dispatchPointer(pane, 'pointerdown', { x: 100, y: 100 });
+      dispatchPointer(window, 'pointermove', { x: -900, y: 100 });
+      TestBed.tick();
+      vi.advanceTimersByTime(200);
+      dispatchPointer(window, 'pointermove', { x: -910, y: 100 });
+      TestBed.tick();
+      expect([nodeHosts()[0], edgeHosts()[0]].map(inLayout)).toEqual([true, true]);
+
+      vi.advanceTimersByTime(100);
+      TestBed.tick();
+
+      expect([nodeHosts()[0], edgeHosts()[0]].map(inLayout)).toEqual([false, false]);
+      vi.useRealTimers();
+      await release();
+    });
+  });
+
+  describe('a flow with more nodes than one tracker follows', () => {
+    // Culling follows the rects of 64 entities with one effect; these 70 nodes take two.
+    beforeEach(() => render(row(Array.from({ length: 70 }, () => 0))));
+
+    it('takes a node of the second tracker out of layout when it leaves the viewport', async () => {
+      flow.nodes()[69].point.set({ x: 5000, y: 5000 });
+      await update();
+
+      expect([nodeHosts()[68], nodeHosts()[69]].map(inLayout)).toEqual([true, false]);
+    });
+
+    it('follows a node added after another one was removed', async () => {
+      const added = createNode({ id: 'added', component: PlainNodeComponent, point: { x: 0, y: 0 } });
+      fixture.componentRef.setInput('nodes', [...flow.nodes().slice(1), added]);
+      await update();
+      expect(inLayout(nodeHosts()[69])).toBe(true);
+
+      added.point.set({ x: 5000, y: 5000 });
+      await update();
+
+      expect([nodeHosts()[68], nodeHosts()[69]].map(inLayout)).toEqual([true, false]);
+    });
+
+    it('keeps the nodes a pan moved out of the viewport in layout when one of them moves', async () => {
+      dispatchPointer(root.querySelector('.v-pane')!, 'pointerdown', { x: 300, y: 200 });
+      dispatchPointer(window, 'pointermove', { x: -700, y: 200 });
+      await update();
+
+      flow.nodes()[1].point.set({ x: 0, y: 5000 });
+      await update();
+
+      expect([nodeHosts()[0], nodeHosts()[1]].map(inLayout)).toEqual([true, false]);
+      dispatchPointer(window, 'pointerup', { x: -700, y: 200 });
+      await update();
+    });
   });
 
   describe('a node that moves without a viewport change', () => {
