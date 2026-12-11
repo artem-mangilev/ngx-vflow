@@ -52,9 +52,6 @@ class ChangesHostComponent {
 }
 
 describe('change outputs of the flow', () => {
-  /** Node changes reach the application 25 ms after the tick that made them. */
-  const DELIVERY = 25;
-
   afterEach(() => vi.useRealTimers());
 
   async function render() {
@@ -67,7 +64,7 @@ describe('change outputs of the flow', () => {
 
     const stable = async () => {
       TestBed.tick();
-      await vi.advanceTimersByTimeAsync(DELIVERY);
+      await vi.advanceTimersByTimeAsync(0);
     };
     await stable();
 
@@ -102,6 +99,17 @@ describe('change outputs of the flow', () => {
     expect(host.all).toEqual(expected as NodeChange[][]);
     expect(host.positions).toEqual(expected as NodePositionChange[][]);
     expect(code).toEqual(expected as NodeChange[][]);
+  });
+
+  it('delivers the node and edge changes of one tick in the same task', async () => {
+    const { host } = await setup();
+    host.nodes()[0].selected.set(true);
+    host.edges[0].selected!.set(true);
+    TestBed.tick();
+
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect([host.all.length, host.edgeChanges.length]).toEqual([1, 1]);
   });
 
   it('puts every type of one tick into (nodesChanges)', async () => {

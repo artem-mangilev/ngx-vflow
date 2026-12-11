@@ -36,14 +36,13 @@ describe('NodesChangeService', () => {
 
   /**
    * Runs the effects that read the signals, a few times over since observing a node starts effects of its own, and
-   * lets the 25 ms delay of the batch pass.
+   * lets the timer of the batch fire.
    */
   async function settle() {
     for (let i = 0; i < 3; i++) {
       TestBed.tick();
       await vi.advanceTimersByTimeAsync(0);
     }
-    await vi.advanceTimersByTimeAsync(25);
   }
 
   function node(id: string) {

@@ -6,10 +6,6 @@ import { distinctUntilChanged, map, share, skip, switchMap } from 'rxjs/operator
 import { NodeChange, NodePositionChange, NodeSelectedChange, NodeSizeChange } from '../types/node-change.type';
 import { batchChanges } from '../utils/batch-changes';
 
-// this delay fixes the cases when change triggered
-// but the flow not yet fylly re-rendered
-const DELAY_FOR_SCHEDULER = 25;
-
 @Injectable()
 export class NodesChangeService {
   protected entitiesService = inject(FlowEntitiesService);
@@ -77,8 +73,8 @@ export class NodesChangeService {
 
   private deliver<T>(changes$: Observable<T[]>): Observable<T[]> {
     return changes$.pipe(
-      // The delay lets the flow finish rendering the change before the application hears of it.
-      batchChanges(DELAY_FOR_SCHEDULER),
+      // In the same task as the edge changes, so the application hears of one gesture at once.
+      batchChanges(),
       share(),
     );
   }
