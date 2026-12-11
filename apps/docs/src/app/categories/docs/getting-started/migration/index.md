@@ -276,9 +276,14 @@ A handle is an application element with the `vHandle` directive. The directive p
 
 ```ts
 // v2
-validator: (c) => typeOf(c.source) === typeOf(c.target),
-// v3
-validator: ({ source, target }) => source.node.data().type === target.node.data().type,
+connection: ConnectionSettings = {
+  validator: (c) => kindOf(c.source) === kindOf(c.target),
+};
+
+// v3: the type argument types `node`, so `data()` is defined and typed
+connection: ConnectionSettings<NodeWithDefaults<{ kind: string }>> = {
+  validator: ({ source, target }) => source.node.data().kind === target.node.data().kind,
+};
 ```
 
 Rules:
@@ -302,11 +307,11 @@ Every input is a signal input. Template bindings are unchanged.
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `[view]="[400, 400]"`, `[view]="'auto'"`, no `[view]` (400 × 400)      | Remove. Size the `vflow` element with CSS; it fills its parent by default |
 | `[optimization]="{ virtualization }"`                                  | `[virtualization]` (default `false`)                                      |
-| `[optimization]="{ lazyLoadTrigger }"`                                 | `lazyLoadTrigger` (default `'immediate'`)                                 |
+| `[optimization]="{ lazyLoadTrigger }"`                                 | `[lazyLoadTrigger]` (default `'immediate'`)                               |
 | `[optimization]="{ detachedGroupsLayer }"`                             | `[parentsBelowEdges]`                                                     |
 | `[optimization]="{ virtualizationZoomThreshold }"`                     | Remove                                                                    |
 | `Optimization`, `DEFAULT_OPTIMIZATION`                                 | Remove                                                                    |
-| `[selectionBox]="{ mode }"`, `SelectionBoxSettings`                    | `selectionBoxMode` (default `'full'`)                                     |
+| `[selectionBox]="{ mode }"`, `SelectionBoxSettings`                    | `[selectionBoxMode]` (default `'full'`)                                   |
 | `[selectionBox]="{ color }"`                                           | `--v-selection-box` CSS token                                             |
 | `[entitiesSelectable]`                                                 | `[nodesSelectable]` and `[edgesSelectable]`                               |
 | `[keyboardShortcuts]`                                                  | `provideVflow(withShortcuts(...))`, see [Keyboard](#keyboard)             |
@@ -452,7 +457,7 @@ Rules:
 - Off-screen views are hidden with `display: none`; component instances are kept. Canvas previews and hiding all
   edges at low zoom are removed, with `virtualizationZoomThreshold`, `NodePreview` and the `preview` field of `Node`.
 - With virtualization on, a node gets its view when the viewport first reaches it, and keeps it. Until then it has
-  no measured size: `getNodeRect()` returns `undefined`. A flow with an initialization gate, such as `vxLayout`,
+  no measured size: `getNodeRect()` returns `undefined`. A flow with `vxLayout` of `@vflow/layout`, which waits for every size,
   mounts every node.
 
 ### Gestures
