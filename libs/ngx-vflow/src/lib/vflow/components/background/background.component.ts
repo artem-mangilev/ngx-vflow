@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { FlowSettingsService } from '../../services/flow-settings.service';
 import { ViewportService } from '../../services/viewport.service';
-import { id } from '../../utils/id';
+import { FlowEntitiesService } from '../../services/flow-entities.service';
 
 const DEFAULT_GAP = 20;
 const DEFAULT_DOT_SIZE = 2;
@@ -89,9 +89,8 @@ export class BackgroundComponent {
     }
   });
 
-  // Without ID there will be pattern collision for several flows on the page
-  // Later pattern ID may be exposed to API
-  protected patternId = id();
+  // Unique in the document: `url(#…)` resolves to the first element of the id, which may be another flow's.
+  protected patternId = `${inject(FlowEntitiesService).idPrefix}-background`;
   protected patternUrl = `url(#${this.patternId})`;
 }
 

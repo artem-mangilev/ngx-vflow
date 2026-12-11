@@ -144,3 +144,56 @@ describe('Flow defs', () => {
     expect(root.querySelectorAll('defs[flowDefs] marker[data-v-marker=hexagon]').length).toBe(2);
   });
 });
+
+@Component({
+  template: `
+    @for (flow of flows; track flow) {
+      <vflow
+        style="width: 300px; height: 200px"
+        [style.display]="flow === 'hidden' ? 'none' : null"
+        [attr.data-flow]="flow"
+        [nodes]="nodes"
+        [edges]="edges"
+        [background]="{ type: 'dots' }">
+        <div *vNode style="width: 60px; height: 30px">
+          <span vHandle handleType="target" position="left"></span
+          ><span vHandle handleType="source" position="right"></span>
+        </div>
+        <svg:path *vEdge="let ctx" fill="none" [attr.d]="ctx.path()" [attr.marker-end]="ctx.markerEnd()" />
+      </vflow>
+    }
+  `,
+  imports: [VflowComponent, VflowNodeTemplateDirective, VflowEdgeTemplateDirective, VflowHandleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class TwoFlowsComponent {
+  flows = ['hidden', 'shown'];
+  nodes = createNodes([
+    { id: 'a', point: { x: 0, y: 0 } },
+    { id: 'b', point: { x: 200, y: 0 } },
+  ]);
+  edges = createEdges([{ id: 'a-b', source: 'a', target: 'b', markers: { end: 'arrow' } }]);
+}
+
+describe('Flow defs of two flows on a page', () => {
+  // `url(#…)` resolves to the first element of the id in the document, here the one of the hidden flow.
+  const referenced = (url: string | null) => document.getElementById(/^url\(#(.+)\)$/.exec(url ?? '')![1]);
+
+  it('references the markers and the background pattern of the flow itself', async () => {
+    const fixture = TestBed.createComponent(TwoFlowsComponent);
+    document.body.append(fixture.nativeElement);
+    onTestFinished(() => fixture.nativeElement.remove());
+    fixture.detectChanges();
+    const [, flow] = fixture.debugElement.queryAll(By.directive(VflowComponent));
+    await whenInitialized(flow.componentInstance as VflowComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const shown = flow.nativeElement as HTMLElement;
+
+    const marker = referenced(shown.querySelector('svg[edge] path[marker-end]')!.getAttribute('marker-end'));
+    const pattern = referenced(shown.querySelector('[background] [fill^="url"]')!.getAttribute('fill'));
+
+    expect(shown.contains(marker)).toBe(true);
+    expect(shown.contains(pattern)).toBe(true);
+  });
+});

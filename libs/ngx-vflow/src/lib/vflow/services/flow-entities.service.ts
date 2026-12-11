@@ -9,8 +9,14 @@ import { FlowEntity } from '../interfaces/flow-entity.interface';
 import { ConnectionSettings } from '../interfaces/connection-settings.interface';
 import { bindableSignal } from '../utils/signals/bindable-signal';
 
+/** Ids of the elements a flow references by `url(#…)` are unique in the document, across flows. */
+let nextFlowId = 0;
+
 @Injectable()
 export class FlowEntitiesService {
+  /** Prefix of the ids of the elements of this flow that `url(#…)` references: markers and the background pattern. */
+  public readonly idPrefix = `v-flow-${nextFlowId++}`;
+
   public readonly nodes = signal<NodeModel[]>([], {
     // empty arrays considered equal, other arrays may not be equal
     equal: (a, b) => (!a.length && !b.length ? true : a === b),
@@ -69,11 +75,11 @@ export class FlowEntitiesService {
   public readonly markerShapes = signal<MarkerShapes>(new Map());
 
   /** Distinct markers of the edges and the connection line, by the id of their shared `<marker>` element. */
-  public readonly markers: Signal<ReadonlyMap<number, Marker>> = computed(() => {
-    const markersMap = new Map<number, Marker>();
+  public readonly markers: Signal<ReadonlyMap<string, Marker>> = computed(() => {
+    const markersMap = new Map<string, Marker>();
     const add = (marker: MarkerRef | undefined) => {
       if (marker) {
-        markersMap.set(markerId(marker), normalizeMarker(marker));
+        markersMap.set(markerId(marker, this.idPrefix), normalizeMarker(marker));
       }
     };
 

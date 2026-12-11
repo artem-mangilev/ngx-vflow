@@ -75,7 +75,7 @@ export class ConnectionComponent {
     ).path;
   });
 
-  protected markerUrl = computed(() => markerUrl(this.model().settings.markerEnd));
+  protected markerUrl = computed(() => markerUrl(this.model().settings.markerEnd, this.flowEntitiesService.idPrefix));
 
   protected readonly defaultColor = 'var(--v-connection)';
 

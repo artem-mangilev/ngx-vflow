@@ -282,7 +282,7 @@ describe('EdgeModel in a flow', () => {
     await stable();
 
     const edge = root.querySelector('[data-testid="edge"]')!;
-    expect(edge.getAttribute('marker-start')).toMatch(/^url\(#-?\d+\)$/);
+    expect(edge.getAttribute('marker-start')).toMatch(/^url\(#v-flow-\d+-marker--?\d+\)$/);
     expect(edge.getAttribute('marker-start')).toBe(edge.getAttribute('marker-end'));
   });
 

@@ -14,12 +14,15 @@ export function normalizeMarker(ref: MarkerRef): Marker {
   return marker;
 }
 
-/** Id of the `<marker>` element the flow renders for a marker; equal markers share one element. */
-export function markerId(ref: MarkerRef): number {
-  return hashCode(JSON.stringify(normalizeMarker(ref)));
+/**
+ * Id of the `<marker>` element a flow renders for a marker: equal markers of one flow share one element. The prefix
+ * of the flow keeps the ids of two flows apart, as `url(#…)` resolves to the first element of the id in the document.
+ */
+export function markerId(ref: MarkerRef, flowIdPrefix: string): string {
+  return `${flowIdPrefix}-marker-${hashCode(JSON.stringify(normalizeMarker(ref)))}`;
 }
 
-/** Value of `marker-start` / `marker-end` for a marker. */
-export function markerUrl(ref: MarkerRef | undefined): string {
-  return ref ? `url(#${markerId(ref)})` : '';
+/** Value of `marker-start` / `marker-end` for a marker of the flow. */
+export function markerUrl(ref: MarkerRef | undefined, flowIdPrefix: string): string {
+  return ref ? `url(#${markerId(ref, flowIdPrefix)})` : '';
 }

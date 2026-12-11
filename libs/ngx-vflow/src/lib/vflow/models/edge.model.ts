@@ -177,9 +177,9 @@ export class EdgeModel implements FlowEntity, Contextable<EdgeContext> {
     return handles.find((handle) => handle.type() === type || handle.type() === 'any') ?? null;
   }
 
-  public readonly markerStartUrl = computed(() => markerUrl(this.markers()?.start));
+  public readonly markerStartUrl = computed(() => markerUrl(this.markers()?.start, this.flowEntitiesService.idPrefix));
 
-  public readonly markerEndUrl = computed(() => markerUrl(this.markers()?.end));
+  public readonly markerEndUrl = computed(() => markerUrl(this.markers()?.end, this.flowEntitiesService.idPrefix));
 
   public readonly context: EdgeContext;
 

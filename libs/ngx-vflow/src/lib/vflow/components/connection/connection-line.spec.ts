@@ -132,7 +132,7 @@ describe('connection line', () => {
 
     await dragFromSourceTo(250, 150);
 
-    const [, id] = /^url\(#(-?\d+)\)$/.exec(defaultLine()!.getAttribute('marker-end')!)!;
+    const [, id] = /^url\(#(.+)\)$/.exec(defaultLine()!.getAttribute('marker-end')!)!;
     expect(root.querySelector(`marker[id="${id}"]`)).not.toBeNull();
   });
 
@@ -171,7 +171,9 @@ describe('connection line', () => {
     it('gives the template the end marker reference', async () => {
       await dragFromSourceTo(250, 150);
 
-      expect(root.querySelector('.custom-line')!.getAttribute('marker-end')).toMatch(/^url\(#-?\d+\)$/);
+      expect(root.querySelector('.custom-line')!.getAttribute('marker-end')).toMatch(
+        /^url\(#v-flow-\d+-marker--?\d+\)$/,
+      );
     });
   });
 
@@ -187,6 +189,6 @@ describe('connection line', () => {
 
     const line = root.querySelector('.injected-line')!;
     expect(line.getAttribute('d')).toMatch(/^M [\d.]+,20L 1\d\d(\.\d+)?,100$/);
-    expect(line.getAttribute('marker-end')).toMatch(/^url\(#-?\d+\)$/);
+    expect(line.getAttribute('marker-end')).toMatch(/^url\(#v-flow-\d+-marker--?\d+\)$/);
   });
 });
