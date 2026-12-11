@@ -14,7 +14,8 @@
 </div>
 
 3.0 started small: I wanted to fix a few old bugs in Safari. But the more I dug, the more things I found that just
-didn't feel right anymore. In the end I rewrote almost the whole library, and even added a few new ones.
+didn't feel right anymore. In the end I rewrote almost the whole library, and vflow grew into a family of libraries:
+the core, a UI kit and a few extensions.
 
 ## A brand new renderer
 
