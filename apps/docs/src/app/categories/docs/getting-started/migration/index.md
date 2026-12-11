@@ -48,14 +48,17 @@ still contains everything public.
 
 v2 CSS classes are removed. Style through data attributes:
 
-| v2 class                                                        | v3 attribute                                         |
-| --------------------------------------------------------------- | ---------------------------------------------------- |
-| `.vflow-node`                                                   | `[data-v-node="<id>"]` on the node host              |
-| `.vflow-drag-handle`                                            | `[data-v-drag-handle]`                               |
-| `.selection-box`                                                | `[data-v-selection-box]`                             |
-| `.reconnect-handle`                                             | `[data-v-reconnect-handle]`                          |
-| `.interactive-edge`                                             | `[data-v-interactive-edge]`                          |
-| `.default-handle`, `.magnet`, `.wrapper`, `.edge-label-wrapper` | No replacement. Style the application's own elements |
+| v2 class                                                                                                                    | v3 attribute                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `.vflow-node`                                                                                                               | `[data-v-node="<id>"]` on the node host                                                                       |
+| `.vflow-drag-handle`                                                                                                        | `[data-v-drag-handle]`                                                                                        |
+| `.selection-box`                                                                                                            | `[data-v-selection-box]`                                                                                      |
+| `.reconnect-handle`                                                                                                         | `[data-v-reconnect-handle]`                                                                                   |
+| `.interactive-edge`                                                                                                         | `[data-v-interactive-edge]`                                                                                   |
+| `.selected`, `.preselected`, `.edge_selected`, `.edge_preselected`, `.default-group-node_selected`                          | `[data-v-selected]` on the node or edge host; `ctx.preselected()` tells preselection apart                    |
+| `.vflow-node--undraggable`, `.vflow-node--drag-handles-only`                                                                | No replacement. Read `ctx.node.draggable` in the presentation                                                 |
+| `.marker__arrow_closed`, `.marker__arrow_default`                                                                           | `[data-v-marker="arrow-closed"]`, `[data-v-marker="arrow"]`                                                   |
+| `.default-handle`, `.magnet`, `.wrapper`, `.edge-label-wrapper`, `.edge`, `.default-group-node`, `.selectable`, `.root-svg` | No replacement: the default presentations and private wrappers are gone. Style the application's own elements |
 
 New entity attributes: `data-v-edge="<id>"`, `data-v-handle`, `data-v-handle-state`, `data-v-selected`,
 `data-v-node-toolbar="top|right|bottom|left"`, `data-v-resize-control` with `data-v-resize-control-position`.
@@ -170,6 +173,7 @@ Rules:
 | `edgeLabels`, `EdgeLabel`, `DefaultEdgeLabel`, `HtmlTemplateEdgeLabel`, `HtmlEdgeLabelContext` | A `vEdgeLabel` element in the edge presentation; label text in edge `data`                           |
 | `ng-template[edgeLabelHtml]` with `ctx.label`                                                  | `vEdgeLabel` reading `ctx.data()` of the edge                                                        |
 | `color`, `markerUnits` of `Marker`                                                             | Remove. Markers take the edge stroke (`context-stroke`); `strokeWidth` is in flow units, default `2` |
+| `orient` of `Marker` as any string                                                             | `'auto'`, `'auto-start-reverse'` (default) or an angle in degrees as a number                        |
 | `EDGE_DEFAULTS`                                                                                | Remove                                                                                               |
 | `createEdge(edge, { useDefaults })`                                                            | `createEdge(edge)`                                                                                   |
 | `EdgeSelectChange`                                                                             | `EdgeSelectedChange`                                                                                 |
@@ -233,6 +237,9 @@ A handle is an application element with the `vHandle` directive. The directive p
 | v2                                                    | v3                                                                                 |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `<handle type="source" position="right" id="out" />`  | `<span vHandle handleType="source" position="right" handleId="out"></span>`        |
+| `type` input (required)                               | `handleType`: `'source'` (default), `'target'` or `'any'`                          |
+| `id` input                                            | `handleId`                                                                         |
+| `position` input (required)                           | `position`: a side, `'top'` by default, or `'auto'` / `'center'`                   |
 | `[template]` / `ng-template[handle]`, `HandleContext` | Content and CSS of the `vHandle` element                                           |
 | `ctx.state()` of the handle template                  | `[data-v-handle-state]` attribute, or the `state` signal of `VflowHandleDirective` |
 | `ctx.point()` of the handle template                  | Remove. Placement belongs to the directive                                         |
@@ -325,12 +332,13 @@ Rules:
 
 v2 had two held modifiers. v3 has held modifiers and commands, provided through `provideVflow(withShortcuts(...))`.
 
-| v2                                                   | v3                                                       |
-| ---------------------------------------------------- | -------------------------------------------------------- |
-| `[keyboardShortcuts]="{ selection: ['ShiftLeft'] }"` | `withShortcuts({ modifiers: { selection: ['Shift'] } })` |
-| `{ multiSelection: ['MetaLeft'] }`                   | `{ modifiers: { multiSelection: ['Mod'] } }`             |
-| `null` to disable an entry                           | `[]`                                                     |
-| `KeyboardAction`                                     | `KeyboardModifierName`, `KeyboardCommandName`            |
+| v2                                                     | v3                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| `[keyboardShortcuts]="{ selection: ['ShiftLeft'] }"`   | `withShortcuts({ modifiers: { selection: ['Shift'] } })` |
+| `{ multiSelection: ['MetaLeft'] }`                     | `{ modifiers: { multiSelection: ['Mod'] } }`             |
+| `null` to disable an entry                             | `[]`                                                     |
+| `KeyboardAction`                                       | `KeyboardModifierName`, `KeyboardCommandName`            |
+| `KeyboardShortcuts` as `{ selection, multiSelection }` | `KeyboardShortcuts` as `{ modifiers, commands }`         |
 
 Rules:
 
@@ -344,20 +352,22 @@ Rules:
 
 ### Flow methods and outputs
 
-| v2                                                                   | v3                                                                                 |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `viewportTo(state)`                                                  | `setViewport(state)`                                                               |
-| `panTo({ x, y })`                                                    | `setViewport({ ...flow.viewport(), x, y })`, or `setCenter(point)`                 |
-| `documentPointToFlowPoint(point)`                                    | `clientToFlowPosition(point)`; inverse: `flowToClientPosition(point)`              |
-| `documentPointToFlowPoint(point, { spaces: true })`, `SpacePoint`    | `getNodesAtPoint(clientToFlowPosition(point))`                                     |
-| `toNodeSpace(nodeId, spaceNodeId)`                                   | Subtract `flow.getNodeRect(id)`: `{ x: p.x - rect.x, y: p.y - rect.y }`            |
-| `getIntesectingNodes<T>(id, options)`                                | `getIntersectingNodes(id, options)`                                                |
-| `getNode(id)`                                                        | `nodes.find((node) => node.id === id)` on the application's array                  |
-| `getDetachedEdges()`                                                 | `flow.detachedEdges()`                                                             |
-| `initialized` signal, `initialized$`                                 | `(initialized)` output                                                             |
-| `nodesChange$`, `edgesChange$`, `nodesChange`, `edgesChange` signals | `flow.nodesChanges` / `flow.edgesChanges` outputs; `outputToObservable()` for RxJS |
-| `connection` getter                                                  | Remove                                                                             |
-| `NodeDragStartEvent`, `NodeDragEndEvent`                             | `NodeDragEvent` for all three drag outputs                                         |
+| v2                                                                   | v3                                                                                                                                                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `viewportTo(state)`                                                  | `setViewport(state)`                                                                                                                                                                                   |
+| `panTo({ x, y })`                                                    | `setViewport({ ...flow.viewport(), x, y })`, or `setCenter(point)`                                                                                                                                     |
+| `documentPointToFlowPoint(point)`                                    | `clientToFlowPosition(point)`; inverse: `flowToClientPosition(point)`                                                                                                                                  |
+| `documentPointToFlowPoint(point, { spaces: true })`, `SpacePoint`    | `getNodesAtPoint(clientToFlowPosition(point))`: `{ node, nodeSpacePoint }` for every node under the point, not only groups, topmost first. The entry with `spaceNodeId: null` is the flow point itself |
+| `toNodeSpace(nodeId, null)`                                          | `flow.getNodeRect(nodeId)`: its `x` and `y` are the absolute position                                                                                                                                  |
+| `toNodeSpace(nodeId, spaceNodeId)`                                   | Subtract the rects: `{ x: rect.x - space.x, y: rect.y - space.y }` with `rect = flow.getNodeRect(nodeId)`, `space = flow.getNodeRect(spaceNodeId)`                                                     |
+| `getIntesectingNodes<T>(id, options)`                                | `getIntersectingNodes(id, options)`                                                                                                                                                                    |
+| `getNode(id)`                                                        | `nodes.find((node) => node.id === id)` on the application's array                                                                                                                                      |
+| `getDetachedEdges()`                                                 | `flow.detachedEdges()`                                                                                                                                                                                 |
+| `initialized` signal, `initialized$`                                 | `(initialized)` output                                                                                                                                                                                 |
+| `viewportChange$`                                                    | `toObservable(flow.viewport)` (emits the current viewport first), or the `(viewportChangeEnd)` output                                                                                                  |
+| `nodesChange$`, `edgesChange$`, `nodesChange`, `edgesChange` signals | `flow.nodesChanges` / `flow.edgesChanges` outputs; `outputToObservable()` for RxJS                                                                                                                     |
+| `connection` getter                                                  | Remove                                                                                                                                                                                                 |
+| `NodeDragStartEvent`, `NodeDragEndEvent`                             | `NodeDragEvent` for all three drag outputs                                                                                                                                                             |
 
 Rules:
 
@@ -413,6 +423,7 @@ Rules:
 
 ### Resizer
 
+- `[resizable]` → `[vResizable]`, also with a condition: `[vResizable]="ctx.selected()"`. `gap` is unchanged.
 - Put `[vResizable]` on an HTML element, the root element of the node template. SVG elements are not supported.
 - `resizerColor` → `--v-resize-control` and `--v-resize-control-border` CSS tokens.
 - The `[vResizable]` element is the sizing box: the library sets its `width` / `height` inline for each explicit
@@ -420,7 +431,8 @@ Rules:
 
 ### Minimap
 
-- `<mini-map>` → `<v-minimap>`. `position` → `vPanel="bottom-right"` (or another `PanelPosition`) on the element.
+- `<mini-map>` → `<v-minimap>`. `position` → `vPanel="bottom-right"` on the element. The four `MiniMapPosition`
+  values are `PanelPosition` values; `vPanel` has no default, so add it where v2 relied on `bottom-right`.
 - `maskColor` → `--v-minimap-mask` (full color including alpha). `strokeColor` → `--v-minimap-viewport`.
 - `scaleOnHover` → remove.
 - The element is the minimap box: it has no frame and defaults to `clamp(120px, 20%, 240px)` wide at 4:3. Add
