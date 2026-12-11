@@ -130,7 +130,8 @@ tables. Go through it from top to bottom, and you'll be fine.
 
 - a BPMN extension, for building BPMN diagrams on top of vflow;
 - an extension for creating nodes by drag and drop;
-- a code playground in the docs, so you can try things right on the page.
+- a code playground in the docs, so you can try things right on the page. It's based on
+  [mimic](https://www.mimicjs.com/) (which I built myself, btw).
 
 A big thank you to everyone who reported bugs, sent pull requests and kept using vflow while I was rewriting it.
 Give 3.0 a try, and if something breaks or feels wrong, tell me on [GitHub](https://github.com/vflowjs/vflow).
