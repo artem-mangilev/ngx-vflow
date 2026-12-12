@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { KeyValuePipe, NgTemplateOutlet } from '@angular/common';
 import { MARKER_DEFAULT_TYPE, Marker } from '../../interfaces/marker.interface';
-import { MarkerShapes, markerSize, markerStrokeWidth, markerTipInset } from '../../utils/marker-inset';
+import { MarkerShapes, markerRefX, markerSize, markerStrokeWidth } from '../../utils/marker-inset';
 
 /**
  * Shared `<marker>` elements of the flow, one per distinct marker of its edges and connection line. The element is
- * the library's for every type: it sets the viewBox, size, orientation, `refX` from the inset of the shape, and the
+ * the library's for every type: it sets the viewBox, size, orientation, `refX` of the shape, and the
  * stroke of the edge as inherited presentation attributes, `strokeWidth` flow units wide whatever the marker
  * size; application CSS may override them through the `data-v-marker="<type>"` attribute. Built-in shapes
  * render inline; other types render the shape the application declared with `ng-template[vMarker]`, and a type
@@ -26,8 +26,8 @@ export class DefsComponent {
 
   protected readonly size = markerSize;
 
-  protected tipInset(marker: Marker): number {
-    return markerTipInset(marker, this.shapes());
+  protected refX(marker: Marker): number {
+    return markerRefX(marker, this.shapes());
   }
 
   protected readonly strokeWidth = markerStrokeWidth;

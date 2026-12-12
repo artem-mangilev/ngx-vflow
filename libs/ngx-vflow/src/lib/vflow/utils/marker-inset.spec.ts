@@ -1,4 +1,4 @@
-import { insetPoint, markerInset, markerScale, markerSize, markerStrokeWidth, markerTipInset } from './marker-inset';
+import { insetPoint, markerInset, markerRefX, markerScale, markerSize, markerStrokeWidth } from './marker-inset';
 
 describe('markerInset', () => {
   it('should be zero without a marker', () => {
@@ -6,17 +6,17 @@ describe('markerInset', () => {
   });
 
   describe('with declared shapes', () => {
-    const shapes = new Map([['diamond', { template: null as never, inset: 10 }]]);
+    const shapes = new Map([['diamond', { template: null as never, refX: -10 }]]);
 
     it('is zero for a shape that is not declared', () => {
       expect(markerInset('diamond')).toBe(0);
     });
 
-    it('takes the inset of a declared shape, scaled to the default marker size', () => {
+    it('ends the path at the refX of a declared shape, scaled to the default marker size', () => {
       expect(markerInset('diamond', shapes)).toBe((10 * 16.5) / 20);
     });
 
-    it('scales the inset of a declared shape with the marker width', () => {
+    it('scales the refX of a declared shape with the marker width', () => {
       expect(markerInset({ type: 'diamond', width: 20 }, shapes)).toBe(10);
     });
 
@@ -26,11 +26,11 @@ describe('markerInset', () => {
   });
 
   it('should end the path at the base of a closed arrow', () => {
-    expect(markerTipInset({ type: 'arrow-closed' })).toBe(7);
+    expect(markerRefX({ type: 'arrow-closed' })).toBe(-7);
   });
 
   it('should treat a marker without a type as a closed arrow', () => {
-    expect(markerTipInset({})).toBe(7);
+    expect(markerRefX({})).toBe(-7);
   });
 
   it('should scale the inset of a closed arrow to the marker size', () => {
@@ -39,7 +39,7 @@ describe('markerInset', () => {
   });
 
   it('should end the path just short of the tip of an open arrow', () => {
-    expect(markerTipInset({ type: 'arrow' })).toBe(2);
+    expect(markerRefX({ type: 'arrow' })).toBe(-2);
   });
 
   it('should scale the inset of an open arrow to the marker size', () => {
