@@ -1,6 +1,6 @@
 {
   "name": "ngx-vflow",
-  "version": "2.7.0",
+  "version": "3.0.0",
   "description": "The core of vflow, a set of Angular libraries for building node-based editors and interactive diagrams",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",

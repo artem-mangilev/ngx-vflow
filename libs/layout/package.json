@@ -1,6 +1,6 @@
 {
   "name": "@vflow/layout",
-  "version": "2.7.0",
+  "version": "3.0.0",
   "description": "Automatic layouts for ngx-vflow: a layout contract, a host that applies positions, and adapters",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",

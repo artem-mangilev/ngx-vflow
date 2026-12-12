@@ -1,6 +1,6 @@
 {
   "name": "@vflow/cli",
-  "version": "2.7.0",
+  "version": "3.0.0",
   "description": "Copies the vflow UI parts into an Angular workspace and points coding agents at the ngx-vflow docs",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/packages/cli",

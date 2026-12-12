@@ -1,6 +1,6 @@
 {
   "name": "@vflow/auto-size",
-  "version": "2.7.0",
+  "version": "3.0.0",
   "description": "Parent nodes that grow around their children for ngx-vflow",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",
