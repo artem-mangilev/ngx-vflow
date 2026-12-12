@@ -13,13 +13,16 @@ const site = 'https://www.ngx-vflow.org';
 const read = (path) => readFileSync(path, 'utf8');
 const field = (source, name) => source.match(new RegExp(`${name}:\\s*(['"\`])(.*?)\\1`))?.[2];
 const order = (source) => Number(source.match(/order:\s*(\d+)/)?.[1] ?? 999);
+// Routes left out of the skill, with their subpages: they teach nothing about writing code with the library. Links to
+// them point at the site.
+const skipped = ['blog', 'docs/getting-started/working-with-ai', 'examples/recipes/stress-test'];
 
 /** The category tree under `dir`, ordered as the docs sidebar orders it. */
 function tree(dir) {
   const children = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === 'demo') continue;
     const path = join(dir, entry.name);
+    if (!entry.isDirectory() || entry.name === 'demo' || skipped.includes(relative(categories, path))) continue;
     const page = join(path, 'ng-doc.page.ts');
     const category = join(path, 'ng-doc.category.ts');
     if (existsSync(page)) {
