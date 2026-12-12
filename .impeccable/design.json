@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T11:29:19+00:00",
+  "title": "Design System: vflow",
+  "extensions": {
+    "colorMeta": {
+      "brand-ink": {
+        "role": "primary",
+        "displayName": "Slate Ink",
+        "tonalRamp": [
+          "oklch(0.15 0.011 230)",
+          "oklch(0.27 0.019 230)",
+          "oklch(0.39 0.025 230)",
+          "oklch(0.51 0.025 230)",
+          "oklch(0.63 0.023 230)",
+          "oklch(0.75 0.016 230)",
+          "oklch(0.86 0.01 230)",
+          "oklch(0.95 0.004 230)"
+        ]
+      },
+      "brand-deep": {
+        "role": "primary",
+        "displayName": "Deep Harbor Blue",
+        "tonalRamp": [
+          "oklch(0.15 0.045 245)",
+          "oklch(0.27 0.075 245)",
+          "oklch(0.39 0.1 245)",
+          "oklch(0.51 0.1 245)",
+          "oklch(0.63 0.09 245)",
+          "oklch(0.75 0.065 245)",
+          "oklch(0.86 0.04 245)",
+          "oklch(0.95 0.018 245)"
+        ]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "Workbench Blue",
+        "tonalRamp": [
+          "oklch(0.15 0.05 245)",
+          "oklch(0.27 0.083 245)",
+          "oklch(0.39 0.11 245)",
+          "oklch(0.51 0.11 245)",
+          "oklch(0.63 0.099 245)",
+          "oklch(0.75 0.072 245)",
+          "oklch(0.86 0.044 245)",
+          "oklch(0.95 0.02 245)"
+        ]
+      },
+      "brand-pale": {
+        "role": "primary",
+        "displayName": "Pale Sky",
+        "tonalRamp": [
+          "oklch(0.15 0.032 235)",
+          "oklch(0.27 0.053 235)",
+          "oklch(0.39 0.07 235)",
+          "oklch(0.51 0.07 235)",
+          "oklch(0.63 0.063 235)",
+          "oklch(0.75 0.046 235)",
+          "oklch(0.86 0.028 235)",
+          "oklch(0.95 0.013 235)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Signal Blue",
+        "tonalRamp": [
+          "oklch(0.15 0.11 263)",
+          "oklch(0.27 0.184 263)",
+          "oklch(0.39 0.245 263)",
+          "oklch(0.51 0.245 263)",
+          "oklch(0.63 0.221 263)",
+          "oklch(0.75 0.159 263)",
+          "oklch(0.86 0.098 263)",
+          "oklch(0.95 0.044 263)"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Valid Green",
+        "tonalRamp": [
+          "oklch(0.15 0.086 149)",
+          "oklch(0.27 0.143 149)",
+          "oklch(0.39 0.19 149)",
+          "oklch(0.51 0.19 149)",
+          "oklch(0.63 0.171 149)",
+          "oklch(0.75 0.124 149)",
+          "oklch(0.86 0.076 149)",
+          "oklch(0.95 0.034 149)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Refused Red",
+        "tonalRamp": [
+          "oklch(0.15 0.108 27)",
+          "oklch(0.27 0.18 27)",
+          "oklch(0.39 0.24 27)",
+          "oklch(0.51 0.24 27)",
+          "oklch(0.63 0.216 27)",
+          "oklch(0.75 0.156 27)",
+          "oklch(0.86 0.096 27)",
+          "oklch(0.95 0.043 27)"
+        ]
+      },
+      "doc-page": {
+        "role": "neutral",
+        "displayName": "Page White",
+        "tonalRamp": [
+          "oklch(0.15 0.002 265)",
+          "oklch(0.27 0.003 265)",
+          "oklch(0.39 0.004 265)",
+          "oklch(0.51 0.004 265)",
+          "oklch(0.63 0.004 265)",
+          "oklch(0.75 0.003 265)",
+          "oklch(0.86 0.002 265)",
+          "oklch(0.95 0.001 265)"
+        ]
+      },
+      "doc-surface": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "tonalRamp": [
+          "oklch(0.15 0.005 262)",
+          "oklch(0.27 0.009 262)",
+          "oklch(0.39 0.012 262)",
+          "oklch(0.51 0.012 262)",
+          "oklch(0.63 0.011 262)",
+          "oklch(0.75 0.008 262)",
+          "oklch(0.86 0.005 262)",
+          "oklch(0.95 0.002 262)"
+        ]
+      },
+      "doc-surface-strong": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "tonalRamp": [
+          "oklch(0.15 0.005 268)",
+          "oklch(0.27 0.007 268)",
+          "oklch(0.39 0.01 268)",
+          "oklch(0.51 0.01 268)",
+          "oklch(0.63 0.009 268)",
+          "oklch(0.75 0.007 268)",
+          "oklch(0.86 0.004 268)",
+          "oklch(0.95 0.002 268)"
+        ]
+      },
+      "doc-border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "oklch(0.15 0.004 268)",
+          "oklch(0.27 0.006 268)",
+          "oklch(0.39 0.008 268)",
+          "oklch(0.51 0.008 268)",
+          "oklch(0.63 0.007 268)",
+          "oklch(0.75 0.005 268)",
+          "oklch(0.86 0.003 268)",
+          "oklch(0.95 0.001 268)"
+        ]
+      },
+      "doc-heading": {
+        "role": "neutral",
+        "displayName": "Heading Ink",
+        "tonalRamp": [
+          "oklch(0.15 0.004 270)",
+          "oklch(0.27 0.006 270)",
+          "oklch(0.39 0.008 270)",
+          "oklch(0.51 0.008 270)",
+          "oklch(0.63 0.007 270)",
+          "oklch(0.75 0.005 270)",
+          "oklch(0.86 0.003 270)",
+          "oklch(0.95 0.001 270)"
+        ]
+      },
+      "doc-text": {
+        "role": "neutral",
+        "displayName": "Body Graphite",
+        "tonalRamp": [
+          "oklch(0.15 0.004 265)",
+          "oklch(0.27 0.006 265)",
+          "oklch(0.39 0.008 265)",
+          "oklch(0.51 0.008 265)",
+          "oklch(0.63 0.007 265)",
+          "oklch(0.75 0.005 265)",
+          "oklch(0.86 0.003 265)",
+          "oklch(0.95 0.001 265)"
+        ]
+      },
+      "doc-muted": {
+        "role": "neutral",
+        "displayName": "Quiet Graphite",
+        "tonalRamp": [
+          "oklch(0.15 0.004 265)",
+          "oklch(0.27 0.006 265)",
+          "oklch(0.39 0.008 265)",
+          "oklch(0.51 0.008 265)",
+          "oklch(0.63 0.007 265)",
+          "oklch(0.75 0.005 265)",
+          "oklch(0.86 0.003 265)",
+          "oklch(0.95 0.001 265)"
+        ]
+      },
+      "doc-link": {
+        "role": "neutral",
+        "displayName": "Link Blue",
+        "tonalRamp": [
+          "oklch(0.15 0.09 262)",
+          "oklch(0.27 0.15 262)",
+          "oklch(0.39 0.2 262)",
+          "oklch(0.51 0.2 262)",
+          "oklch(0.63 0.18 262)",
+          "oklch(0.75 0.13 262)",
+          "oklch(0.86 0.08 262)",
+          "oklch(0.95 0.036 262)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "oklch(0.15 0.001 286)",
+          "oklch(0.27 0.002 286)",
+          "oklch(0.39 0.003 286)",
+          "oklch(0.51 0.003 286)",
+          "oklch(0.63 0.003 286)",
+          "oklch(0.75 0.002 286)",
+          "oklch(0.86 0.001 286)",
+          "oklch(0.95 0.001 286)"
+        ]
+      },
+      "node-surface": {
+        "role": "neutral",
+        "displayName": "Node White",
+        "tonalRamp": [
+          "oklch(0.15 0.001 286)",
+          "oklch(0.27 0.002 286)",
+          "oklch(0.39 0.003 286)",
+          "oklch(0.51 0.003 286)",
+          "oklch(0.63 0.003 286)",
+          "oklch(0.75 0.002 286)",
+          "oklch(0.86 0.001 286)",
+          "oklch(0.95 0.001 286)"
+        ]
+      },
+      "node-border": {
+        "role": "neutral",
+        "displayName": "Node Hairline",
+        "tonalRamp": [
+          "oklch(0.15 0.003 286)",
+          "oklch(0.27 0.005 286)",
+          "oklch(0.39 0.006 286)",
+          "oklch(0.51 0.006 286)",
+          "oklch(0.63 0.005 286)",
+          "oklch(0.75 0.004 286)",
+          "oklch(0.86 0.002 286)",
+          "oklch(0.95 0.001 286)"
+        ]
+      },
+      "node-foreground": {
+        "role": "neutral",
+        "displayName": "Node Ink",
+        "tonalRamp": [
+          "oklch(0.15 0.003 286)",
+          "oklch(0.27 0.005 286)",
+          "oklch(0.39 0.006 286)",
+          "oklch(0.51 0.006 286)",
+          "oklch(0.63 0.005 286)",
+          "oklch(0.75 0.004 286)",
+          "oklch(0.86 0.002 286)",
+          "oklch(0.95 0.001 286)"
+        ]
+      },
+      "node-muted": {
+        "role": "neutral",
+        "displayName": "Zinc Whisper",
+        "tonalRamp": [
+          "oklch(0.15 0.007 286)",
+          "oklch(0.27 0.012 286)",
+          "oklch(0.39 0.016 286)",
+          "oklch(0.51 0.016 286)",
+          "oklch(0.63 0.014 286)",
+          "oklch(0.75 0.01 286)",
+          "oklch(0.86 0.006 286)",
+          "oklch(0.95 0.003 286)"
+        ]
+      },
+      "group-fill": {
+        "role": "neutral",
+        "displayName": "Group Tint",
+        "tonalRamp": [
+          "oklch(0.15 0.007 286)",
+          "oklch(0.27 0.012 286)",
+          "oklch(0.39 0.016 286)",
+          "oklch(0.51 0.016 286)",
+          "oklch(0.63 0.014 286)",
+          "oklch(0.75 0.01 286)",
+          "oklch(0.86 0.006 286)",
+          "oklch(0.95 0.003 286)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The h1 of a docs page."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "The h2 of a docs page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Article text."
+      },
+      "body-landing": {
+        "displayName": "Landing body",
+        "purpose": "Paragraphs of the landing, in Quiet Graphite."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section tabs, sidebar items, footer links."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "The numbers band; tabular figures."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The line under a code block and the note under the install command."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commands, package names, inline code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "node",
+        "value": "0 1px 0 oklch(0 0 0 / 0.04)",
+        "purpose": "An unblurred 1px line under a node at rest."
+      },
+      {
+        "name": "floating",
+        "value": "0 4px 16px oklch(0 0 0 / 0.12), 0 0 0 0.5px oklch(0 0 0 / 0.08)",
+        "purpose": "Toolbars and viewport controls above the canvas."
+      },
+      {
+        "name": "selection-ring",
+        "value": "0 0 0 1px var(--vui-accent)",
+        "purpose": "A selected node or group, with an accent border."
+      },
+      {
+        "name": "port-halo",
+        "value": "0 0 0 1px var(--vui-tone), 0 0 0 4px color-mix(in oklab, var(--vui-tone) 28%, transparent)",
+        "purpose": "A port that is hovered, dragged from, valid or refused."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-strong",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Something that arrives: fast at first, a long settle."
+      },
+      {
+        "name": "flow-enter",
+        "value": "300ms",
+        "purpose": "A flow fades in once it has laid itself out."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover, focus and port state changes."
+      },
+      {
+        "name": "hero-wire",
+        "value": "500ms",
+        "purpose": "One wire of the hero drawing itself; starts at 150/290/400ms."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tiles-one-column",
+        "value": "520px"
+      },
+      {
+        "name": "hero-short",
+        "value": "600px"
+      },
+      {
+        "name": "narrow-gutter",
+        "value": "640px"
+      },
+      {
+        "name": "one-column",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of the landing.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Read the quickstart</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--color-brand-deep, #0f4c75); border-radius: 8px; background: var(--color-brand-deep, #0f4c75); color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; font-weight: 600; text-decoration: none; } .ds-btn-primary:hover { background: var(--color-brand-ink, #1b262c); border-color: var(--color-brand-ink, #1b262c); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The second action beside the primary button.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">See examples</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--ng-doc-border-color, #dfe1e6); border-radius: 8px; color: var(--ng-doc-heading-color, #18191d); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; font-weight: 600; text-decoration: none; } .ds-btn-secondary:hover { border-color: var(--color-brand, #3282b8); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Install Box",
+      "kind": "input",
+      "refersTo": "install-box",
+      "description": "A command to copy, with its copy button.",
+      "html": "<div class=\"ds-install\"><code>npm i ngx-vflow</code><button type=\"button\">Copy</button></div>",
+      "css": ".ds-install { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 260px; padding: 6px 6px 6px 16px; border: 1px solid var(--ng-doc-border-color, #dfe1e6); border-radius: 8px; background: var(--ng-doc-base-1, #f4f7fc); } .ds-install code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; color: var(--ng-doc-heading-color, #18191d); white-space: nowrap; } .ds-install button { height: 32px; min-width: 72px; border: none; border-radius: 5px; background: transparent; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.85rem; color: var(--ng-doc-text-muted, #67696d); cursor: pointer; } .ds-install button:hover { background: var(--ng-doc-base-2, #eef0f5); color: var(--ng-doc-heading-color, #18191d); } .ds-install button:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "The sections of the site in the navbar; the current one is filled.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">Docs</a><a href=\"#\">Examples</a><a href=\"#\">Packages</a><a href=\"#\">Showcase</a></nav>",
+      "css": ".ds-tabs { display: flex; gap: 4px; } .ds-tabs a { padding: 6px 12px; border-radius: 6px; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ng-doc-text-muted, #67696d); text-decoration: none; } .ds-tabs a:hover { background: var(--ng-doc-base-1, #f4f7fc); color: var(--ng-doc-heading-color, #18191d); } .ds-tabs a[aria-current=\"page\"] { background: var(--ng-doc-base-2, #eef0f5); color: var(--ng-doc-heading-color, #18191d); } .ds-tabs a:focus-visible { outline: 2px solid var(--ng-doc-primary, #1d60e2); outline-offset: 1px; }"
+    },
+    {
+      "name": "Package Row",
+      "kind": "custom",
+      "refersTo": "package-row",
+      "description": "One package of the family as a ruled row: name and install command on one line, one sentence under them.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-top\"><code class=\"ds-row-name\">@vflow/routing</code><code class=\"ds-row-cmd\">npm i @vflow/routing</code></span><span>Edges that find their way around nodes.</span></a>",
+      "css": ".ds-row { display: grid; gap: 4px; max-width: 420px; padding: 16px 0; border-top: 1px solid var(--ng-doc-border-color, #dfe1e6); border-bottom: 1px solid var(--ng-doc-border-color, #dfe1e6); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem; line-height: 1.5; color: var(--ng-doc-text-muted, #67696d); text-decoration: none; } .ds-row:focus-visible { outline: 2px solid var(--color-brand, #3282b8); outline-offset: 2px; } .ds-row-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; } .ds-row-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 600; color: var(--ng-doc-heading-color, #18191d); text-underline-offset: 4px; } .ds-row:hover .ds-row-name { text-decoration: underline; } .ds-row-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }"
+    },
+    {
+      "name": "Node",
+      "kind": "card",
+      "refersTo": "node",
+      "description": "The card shell of @vflow/ui with a header, meta text and two ports.",
+      "html": "<div class=\"ds-node\" tabindex=\"0\"><span class=\"ds-port ds-port-left\"></span><div class=\"ds-node-header\">Check stock <span class=\"ds-meta\">Warehouse API</span></div><div class=\"ds-node-body\">In stock: 42</div><span class=\"ds-port ds-port-right\"></span></div>",
+      "css": ".ds-node { position: relative; width: 200px; border: 1px solid var(--vui-border); border-radius: 10px; background: var(--vui-surface); color: var(--vui-foreground); box-shadow: var(--vui-shadow-node); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; } .ds-node:hover, .ds-node:focus-visible { border-color: var(--vui-accent); box-shadow: 0 0 0 1px var(--vui-accent); outline: none; } .ds-node-header { display: flex; align-items: baseline; gap: 8px; padding: 12px; border-bottom: 1px solid color-mix(in oklab, var(--vui-border) 50%, transparent); font-weight: 600; } .ds-meta { font-size: 12px; font-weight: 400; color: var(--vui-muted); } .ds-node-body { padding: 12px; } .ds-port { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; box-sizing: border-box; border: 1.5px solid var(--vui-muted); border-radius: 50%; background: var(--vui-surface); transition: border-color 150ms, box-shadow 150ms; } .ds-port-left { left: -4px; } .ds-port-right { right: -4px; } .ds-port:hover { border-color: var(--vui-accent); box-shadow: 0 0 0 1px var(--vui-accent), 0 0 0 4px color-mix(in oklab, var(--vui-accent) 28%, transparent); }"
+    },
+    {
+      "name": "Group",
+      "kind": "card",
+      "refersTo": "group",
+      "description": "A tinted surface with a title around other nodes.",
+      "html": "<div class=\"ds-group\"><div class=\"ds-group-header\">Fulfilment</div></div>",
+      "css": ".ds-group { width: 200px; height: 96px; border: 1px solid var(--vui-border); border-radius: 10px; background: var(--vui-surface-muted); color: var(--vui-foreground); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; } .ds-group:hover { border-color: var(--vui-accent); box-shadow: 0 0 0 1px var(--vui-accent); } .ds-group-header { padding: 8px 12px; border-bottom: 1px solid color-mix(in oklab, var(--vui-border) 50%, transparent); font-weight: 600; }"
+    },
+    {
+      "name": "Viewport Controls",
+      "kind": "custom",
+      "refersTo": "toolbar",
+      "description": "The floating toolbar material with square icon buttons: zoom in, zoom out, fit view.",
+      "html": "<div class=\"ds-controls\" role=\"group\" aria-label=\"Viewport controls\"><button type=\"button\" aria-label=\"Zoom in\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 3v10M3 8h10\"/></svg></button><button type=\"button\" aria-label=\"Zoom out\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 8h10\"/></svg></button><button type=\"button\" aria-label=\"Fit view\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4\"/></svg></button></div>",
+      "css": ".ds-controls { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: color-mix(in oklab, var(--vui-surface) 85%, transparent); backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--vui-shadow-floating); } .ds-controls button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--vui-muted); cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-controls button:hover { background: var(--vui-surface-muted); color: var(--vui-foreground); } .ds-controls button:focus-visible { outline: 2px solid var(--vui-accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Edge Label",
+      "kind": "chip",
+      "refersTo": "edge-label",
+      "description": "A small label surface that sits on an edge.",
+      "html": "<span class=\"ds-edge-label\">In stock</span>",
+      "css": ".ds-edge-label { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--vui-border); border-radius: 6px; background: var(--vui-surface); color: var(--vui-foreground); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 12px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Workbench",
+    "overview": "The site is a plain bench and the flows are the work lying on it. The page itself is white (or near-black), set in the reader's system typeface, divided by hairlines. Color, motion and depth belong to the live flows: a node the reader can drag, a wire that draws itself, a gradient that turns. A flow stands on the page without a stage around it, or inside one thin frame, and it works before the reader has read a word.\n\nThe mood is soft and friendly, and hands-on. Soft comes from the rounded node–edge–node mark, the heavy rounded wordmark, pale blue tints and fades that settle slowly. Hands-on comes from the fact that every illustration is the real library running: the hero is a working flow, the feature rows are working flows, the docs pages open on working flows. Nothing on the page is a picture of the product.\n\nThere are three layers and each has one owner. The **shell** (navbar, sidebar, article, code) is the NgDoc theme, light and dark, untouched. The **brand** (four blues of the logo) appears only on the landing and in the lockup. The **canvas** (nodes, ports, edges, toolbars) is `@vflow/ui`: zinc neutrals and one blue accent, the same parts a consumer copies into their app.",
+    "keyCharacteristics": [
+      "Live flows are the only illustration; they carry all the color and motion.",
+      "A neutral page in the system typeface, ruled by 1px hairlines, not by boxes.",
+      "Flat at rest: no blurred shadow on a node, ever.",
+      "One accent on the canvas, and it means interaction: selection, focus, a connection in progress.",
+      "Light and dark are equals; every part is checked in both, and the site follows the operating system until the reader picks one."
+    ],
+    "rules": [
+      {
+        "name": "The Two Blues Rule",
+        "body": "Brand blues belong to the landing and the logo; Signal Blue belongs to the canvas. A brand blue never marks a selection or tints a node, and the accent never paints a button of the page. Link Blue is the shell's: it marks links in running text and nothing else. A link that stands alone on the landing is a brand blue, so the page outside its flows has one family of blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning Rule",
+        "body": "Color inside a flow says something: a data type, a state, a kind of step. A demo is never tinted to look less gray.",
+        "section": "colors"
+      },
+      {
+        "name": "The Both Themes Rule",
+        "body": "A color is chosen as a pair. If it holds 4.5:1 for text, or 3:1 for a mark that carries meaning (an edge, a port ring, an icon, a focus outline), in one theme only, it is not chosen. A hairline that only divides is exempt.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Webfont Rule",
+        "body": "The site sets nothing but system stacks. Personality comes from the wordmark and from the flows.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Heads Rule",
+        "body": "Tracking tightens as size grows: -0.04em at display, -0.03em at headline, -0.025em at title, none at body.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rem Rule",
+        "body": "Text sizes on the landing are in rem, code blocks included, so the page follows the font size the reader has set in the browser. Text inside a flow stays in px: it belongs to the canvas, which has its own zoom.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Blur On Nodes Rule",
+        "body": "A node at rest has no blurred shadow. Only a floating layer may blur, and there is one per flow, not one per node.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do illustrate with a working flow. Keep it small and about one idea.",
+      "Do keep landing content inside the 1080px column and start text at the top of what sits beside it.",
+      "Do use the brand blues on the landing and the single accent on the canvas, and nowhere else.",
+      "Do check every new color and state in light and in dark, and in forced colors for canvas parts.",
+      "Do give every interactive element a visible 2px focus outline at an offset.",
+      "Do keep corners concentric: a wrapper's radius is its child's plus the gap.",
+      "Do respect reduced motion in every animation."
+    ],
+    "donts": [
+      "Don't put a blurred shadow on a node at rest.",
+      "Don't load a webfont or set the wordmark's typeface as text.",
+      "Don't add color to a demo for decoration; color in a flow carries a type, a state or a role.",
+      "Don't add a palette, icon tile, badge or button to `@vflow/ui`; those are the consumer's design system.",
+      "Don't scale or translate nodes in an entrance animation.",
+      "Don't put on the landing what does not help someone decide to adopt (version tables). The one line under the install command that names the Angular version it needs is the exception.",
+      "Don't restyle NgDoc's own parts (sidebar, search, code blocks); the shell stays the stock theme."
+    ]
+  }
+}

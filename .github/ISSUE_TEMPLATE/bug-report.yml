@@ -47,7 +47,6 @@ body:
         - Firefox
         - Safari
         - Edge
-        - IE
         - Other
     validations:
       required: true

@@ -1,0 +1,20 @@
+{
+  "name": "@vflow/ui",
+  "version": "2.7.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vflowjs/vflow",
+    "directory": "libs/ui"
+  },
+  "peerDependencies": {
+    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "ngx-vflow": "^3.0.0-alpha.0"
+  },
+  "devDependencies": {
+    "@angular/core": "catalog:libs",
+    "ngx-vflow": "workspace:*",
+    "tslib": "^2.3.0"
+  }
+}

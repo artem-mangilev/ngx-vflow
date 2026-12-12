@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Until the reader picks a theme, the docs follow the operating system. -->
+<html lang="en" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <title>vflow — Angular libraries for node-based editors and diagrams</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="vflow is a set of Angular libraries for building node-based editors and interactive diagrams." />
+    <link rel="canonical" href="https://www.ngx-vflow.org/" />
+    <!-- `sizes` on the fallback keeps Chrome from preferring it to the SVG. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.ngx-vflow.org/" />
+    <meta property="og:title" content="vflow — Angular libraries for node-based editors and diagrams" />
+    <meta
+      property="og:description"
+      content="vflow is a set of Angular libraries for building node-based editors and interactive diagrams." />
+    <meta property="og:image" content="https://www.ngx-vflow.org/assets/og.png" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="vflow — Angular libraries for node-based editors and diagrams" />
+    <meta
+      name="twitter:description"
+      content="vflow is a set of Angular libraries for building node-based editors and interactive diagrams." />
+    <meta name="twitter:image" content="https://www.ngx-vflow.org/assets/og.png" />
+
+    <script>
+      // The theme of the vflow UI parts before the page is painted, from the theme NgDoc stores for the reader: the
+      // application sets the same attribute once it runs, and a prerendered page would show the light parts until
+      // then.
+      (() => {
+        const id = localStorage.getItem('ng-doc-theme-id') ?? 'auto';
+        const dark = id === 'dark' || (id === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+
+        document.documentElement.setAttribute('data-vui-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "vflow",
+        "description": "vflow is a set of Angular libraries for building node-based editors and interactive diagrams.",
+        "url": "https://www.ngx-vflow.org/",
+        "codeRepository": "https://github.com/vflowjs/vflow",
+        "programmingLanguage": "TypeScript",
+        "runtimePlatform": "Web browser",
+        "license": "https://github.com/vflowjs/vflow/blob/main/LICENSE"
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
