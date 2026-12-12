@@ -43,22 +43,27 @@
       <!-- DOM order follows application input; z-index controls visual elevation. -->
       <div class="v-nodes-layer">
         <!-- Read once: a read per item would re-link this signal to the template on every check of every item. -->
-        @let nodeTemplate = nodeTemplateDirective()?.templateRef;
+        @let nodeTemplateList = nodeTemplates();
         @for (model of orderedNodes(); track trackNodes($index, model)) {
           <div
             node
             [vflowA11y]="model"
             [vflowKeyboardEntity]="model"
             [model]="model"
-            [nodeTemplate]="nodeTemplate"></div>
+            [nodeTemplates]="nodeTemplateList"></div>
         }
       </div>
 
       <!-- Edges -->
       <div class="v-edges-layer">
-        @let edgeTemplate = edgeTemplateDirective()?.templateRef;
+        @let edgeTemplateList = edgeTemplates();
         @for (model of orderedEdges(); track trackEdges($index, model)) {
-          <svg edge [vflowA11y]="model" [vflowKeyboardEntity]="model" [model]="model" [edgeTemplate]="edgeTemplate" />
+          <svg
+            edge
+            [vflowA11y]="model"
+            [vflowKeyboardEntity]="model"
+            [model]="model"
+            [edgeTemplates]="edgeTemplateList" />
         }
       </div>
 

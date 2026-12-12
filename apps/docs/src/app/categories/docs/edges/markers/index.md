@@ -32,10 +32,16 @@ as the type alone, or as an object with a size. The connection line accepts it i
 
 ```html
 <vflow [nodes]="nodes" [edges]="edges">
-  <ng-template vMarker="diamond" inset="8">
+  <ng-template vMarker="diamond" vMarkerInset="8">
     <svg:polygon fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
   </ng-template>
 </vflow>
+```
+
+A shape of one element can use the structural form, where the inset is the `inset` key:
+
+```html
+<svg:polygon *vMarker="'diamond'; inset: 8" fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
 ```
 
 ```ts
@@ -45,7 +51,7 @@ edges = createEdges([{ id: 'order-line-item', source: 'order', target: 'line-ite
 {% endraw %}
 
 The shape draws in the viewBox `-10 -10 20 20` with its tip vertex at `x = -1`, so that its stroke ends at `0`,
-the point that touches the handle, and its body towards negative `x`. `inset` is where the path ends, in marker
+the point that touches the handle, and its body towards negative `x`. `vMarkerInset` is where the path ends, in marker
 units before that point. Put it one unit inside the back vertex of the shape, under its stroke: the diamond above
 reaches `x = -9`, so its inset is `8`. The line then neither leaves a gap at the back nor runs through an open
 circle or diamond; for a bar the inset is on the bar. Set `fill="none"` or `fill="context-stroke"` on the shape

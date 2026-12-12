@@ -7,7 +7,6 @@ import {
   effect,
   Injector,
   Renderer2,
-  TemplateRef,
   ViewContainerRef,
   inject,
   input,
@@ -18,6 +17,7 @@ import {
 
 import { EdgeModel } from '../../models/edge.model';
 import { EdgeContext } from '../../interfaces/template-context.interface';
+import { EntityTemplate, entityTemplate } from '../../utils/entity-template';
 import { SelectionService } from '../../services/selection.service';
 import { FlowSettingsService } from '../../services/flow-settings.service';
 import { ConnectionService } from '../../services/connection.service';
@@ -81,7 +81,11 @@ export class EdgeComponent {
   // graph list's consumer, O(n²) over a first render.
   protected readonly selectedAttr = computed(() => (this.model().selected() || this.model().preselected() ? '' : null));
 
-  public readonly edgeTemplate = input<TemplateRef<EdgeContext>>();
+  public readonly edgeTemplates = input<readonly EntityTemplate<EdgeContext>[]>([]);
+
+  protected readonly edgeTemplate = computed(() =>
+    entityTemplate(this.edgeTemplates(), this.model().context.$implicit.data),
+  );
 
   private templateOutlet = viewChild('templateOutlet', { read: ViewContainerRef });
   private interactionStroke = viewChild<ElementRef<SVGPathElement>>('interactionStroke');

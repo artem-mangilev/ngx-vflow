@@ -58,8 +58,24 @@ the template renders with `of`; the flow never reads this input, it only tells t
 
 {% endraw %}
 
-Every node without `component` renders through this template. The library does not read a node kind: if your flow has
-several kinds of nodes, keep a discriminator in `data` and branch on it with `@if` or `@switch` in the template.
+Every node without `component` renders through these templates. The library does not read a node kind: if your flow
+has several kinds of nodes, keep a discriminator in `data` and declare one template per kind with `when`. It takes the
+data of a node and picks the template: the first one whose `when` passes, in declaration order, else the template
+without `when`. A type guard narrows `ctx.data()` to its type, and a node whose data changes kind switches templates. A
+node that no template picks renders empty.
+
+{% raw %}
+
+```html
+<article *vNode="let ctx of nodes; when: isQueue" class="queue">{{ ctx.data().waiting }} waiting</article>
+<article *vNode="let ctx of nodes" class="service">{{ ctx.data().name }}</article>
+```
+
+```ts
+isQueue = (data: ServiceData | QueueData): data is QueueData => data.kind === 'queue';
+```
+
+{% endraw %}
 
 {{ NgDocActions.demoPane("TemplateNodesDemoComponent") }}
 

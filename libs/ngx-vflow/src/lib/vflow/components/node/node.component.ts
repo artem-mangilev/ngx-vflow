@@ -5,7 +5,6 @@ import {
   Injector,
   OnDestroy,
   OnInit,
-  TemplateRef,
   computed,
   effect,
   inject,
@@ -27,6 +26,7 @@ import {
 } from '../../directives/entity-component-outlet.directive';
 import { NODE_REF } from '../../utils/inject-node';
 import { NodeContext } from '../../interfaces/template-context.interface';
+import { EntityTemplate, entityTemplate } from '../../utils/entity-template';
 import { NODE_MODEL } from '../../utils/node-model.token';
 import { HandleModel } from '../../models/handle.model';
 import { NodeHandlesControllerDirective } from '../../directives/node-handles-controller.directive';
@@ -85,7 +85,11 @@ export class NodeComponent implements OnInit, OnDestroy {
     return model.resizerTemplate() ? null : { width: model.explicitWidth(), height: model.explicitHeight() };
   });
 
-  public readonly nodeTemplate = input<TemplateRef<NodeContext>>();
+  public readonly nodeTemplates = input<readonly EntityTemplate<NodeContext>[]>([]);
+
+  protected readonly nodeTemplate = computed(() =>
+    entityTemplate(this.nodeTemplates(), this.model().context.$implicit.data),
+  );
 
   constructor() {
     effect(() => {

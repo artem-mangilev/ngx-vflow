@@ -62,6 +62,25 @@ to type it; the flow never reads this input:
 
 {% endraw %}
 
+## Several templates
+
+Edges of different kinds can each have their own template. `when` takes the data of an edge and picks the template:
+the first one whose `when` passes, in declaration order, else the template without `when`. A type guard narrows
+`ctx.data()` to its type. An edge that no template picks has no presentation, only its interaction stroke.
+
+{% raw %}
+
+```html
+<svg:path *vEdge="let ctx of edges; when: isStandby" stroke-dasharray="6 4" [attr.d]="ctx.path()" />
+<svg:path *vEdge="let ctx" [attr.d]="ctx.path()" />
+```
+
+```ts
+isStandby = (data: LinkData) => data.role === 'standby';
+```
+
+{% endraw %}
+
 ## Example
 
 The template of the demo reads the `role` of a link from the edge `data` and draws a standby link dashed. The

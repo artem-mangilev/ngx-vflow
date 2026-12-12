@@ -3,42 +3,34 @@ import { DocsPresentations } from '@docs/shared';
 import { Vui } from '@vflow/ui';
 import { Vflow, createEdges, createNodes } from 'ngx-vflow';
 
-/** The application's own fields live in `data`; `kind` tells the template which card to draw. */
+/** The application's own fields live in `data`; `kind` tells the flow which template draws the node. */
 type ServiceData = { kind: 'service'; name: string; runtime: string; requests: string };
 type QueueData = { kind: 'queue'; name: string; waiting: number };
 
 @Component({
   template: `<vflow #flow [nodes]="nodes" [edges]="edges" (initialized)="flow.fitView({ maxZoom: 1 })">
-    <ng-template let-ctx vNode [vNodeOf]="nodes">
-      @let data = ctx.data();
+    <!-- One template per kind: when picks it and narrows ctx.data() to its type. -->
+    <article *vNode="let ctx of nodes; when: isQueue" vuiNode class="text-[13px]">
+      <div vuiRow>
+        <span vuiTitle>{{ ctx.data().name }}</span>
+        <span vuiMeta>{{ ctx.data().waiting }} waiting</span>
+      </div>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
+    </article>
 
-      @switch (data.kind) {
-        @case ('service') {
-          <article vuiNode class="w-48 text-[13px]">
-            <header vuiNodeHeader>
-              <span vuiTitle>{{ data.name }}</span>
-              <span vuiMeta>{{ data.runtime }}</span>
-            </header>
-            <div vuiRow>
-              <span vuiMeta>Requests</span>
-              <span class="ms-auto tabular-nums">{{ data.requests }}</span>
-            </div>
-            <span vuiHandle handleType="target" position="left"></span>
-            <span vuiHandle handleType="source" position="right"></span>
-          </article>
-        }
-        @case ('queue') {
-          <article vuiNode class="text-[13px]">
-            <div vuiRow>
-              <span vuiTitle>{{ data.name }}</span>
-              <span vuiMeta>{{ data.waiting }} waiting</span>
-            </div>
-            <span vuiHandle handleType="target" position="left"></span>
-            <span vuiHandle handleType="source" position="right"></span>
-          </article>
-        }
-      }
-    </ng-template>
+    <article *vNode="let ctx of nodes; when: isService" vuiNode class="w-48 text-[13px]">
+      <header vuiNodeHeader>
+        <span vuiTitle>{{ ctx.data().name }}</span>
+        <span vuiMeta>{{ ctx.data().runtime }}</span>
+      </header>
+      <div vuiRow>
+        <span vuiMeta>Requests</span>
+        <span class="ms-auto tabular-nums">{{ ctx.data().requests }}</span>
+      </div>
+      <span vuiHandle handleType="target" position="left"></span>
+      <span vuiHandle handleType="source" position="right"></span>
+    </article>
 
     <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />
   </vflow>`,
@@ -47,6 +39,9 @@ type QueueData = { kind: 'queue'; name: string; waiting: number };
   imports: [DocsPresentations, Vflow, Vui],
 })
 export class TemplateNodesDemoComponent {
+  protected readonly isService = (data: ServiceData | QueueData): data is ServiceData => data.kind === 'service';
+  protected readonly isQueue = (data: ServiceData | QueueData): data is QueueData => data.kind === 'queue';
+
   protected readonly nodes = createNodes<ServiceData | QueueData>([
     {
       id: 'gateway',

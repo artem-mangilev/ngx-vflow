@@ -34,18 +34,33 @@ import { Node } from '../interfaces/node.interface';
  * <svg:g *vEdge="let ctx; of: edges()">{{ ctx.data().weight }}</svg:g>
  * <ng-template let-ctx vEdge [vEdgeOf]="edges()">…</ng-template>
  * ```
+ *
+ * Several templates draw different edges: `when` takes the edge data and picks the template, the first one whose
+ * `when` passes in declaration order, else the one without `when`. A type guard narrows `ctx.data()` to its type.
+ * An edge no template picks has no presentation.
+ *
+ * ```html
+ * <svg:g *vEdge="let ctx of edges; when: isFlow">{{ ctx.data().rate }}</svg:g>
+ * <svg:path *vEdge="let ctx" [attr.d]="ctx.path()" />
+ * ```
  */
 @Directive({
   standalone: true,
   selector: 'ng-template[vEdge]',
 })
-export class VflowEdgeTemplateDirective<T = any> {
-  public readonly templateRef = inject<TemplateRef<EdgeContext<T>>>(TemplateRef);
+export class VflowEdgeTemplateDirective<T = any, U extends T = T> {
+  public readonly templateRef = inject<TemplateRef<EdgeContext<U>>>(TemplateRef);
 
   /** Type witness: the edges the template renders. The flow never reads it. */
   public readonly vEdgeOf = input<readonly Edge<T>[]>();
 
-  static ngTemplateContextGuard<T>(dir: VflowEdgeTemplateDirective<T>, ctx: unknown): ctx is EdgeContext<T> {
+  /** Picks the edges this template draws by their data; a type guard narrows the data type of the context. */
+  public readonly vEdgeWhen = input<((data: T) => data is U) | ((data: T) => boolean)>();
+
+  static ngTemplateContextGuard<T, U extends T>(
+    dir: VflowEdgeTemplateDirective<T, U>,
+    ctx: unknown,
+  ): ctx is EdgeContext<U> {
     return true;
   }
 }
@@ -138,13 +153,15 @@ export class VflowEdgeLabelTemplateDirective {
  * inherit from the marker element.
  *
  * ```html
- * <ng-template vMarker="diamond" inset="8">
+ * <ng-template vMarker="diamond" vMarkerInset="8">
  *   <svg:polygon fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
  * </ng-template>
+ *
+ * <svg:polygon *vMarker="'diamond'; inset: 8" fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
  * ```
  *
- * `inset` is where the path ends, in marker units before the connection point: one unit inside the back vertex
- * of the shape, the line ends under its stroke.
+ * `vMarkerInset`, `inset` in the structural form, is where the path ends, in marker units before the connection
+ * point: one unit inside the back vertex of the shape, the line ends under its stroke.
  */
 @Directive({
   standalone: true,
@@ -157,7 +174,7 @@ export class VflowMarkerTemplateDirective {
   public readonly vMarker = input.required<string>();
 
   /** Marker units between the path end and the tip of the shape. */
-  public readonly inset = input(0, { transform: numberAttribute });
+  public readonly vMarkerInset = input(0, { transform: numberAttribute });
 }
 
 /**
@@ -179,18 +196,37 @@ export class VflowMarkerTemplateDirective {
  * <div *vNode="let ctx; of: nodes()">{{ ctx.data().text }}</div>
  * <ng-template let-ctx vNode [vNodeOf]="nodes()">…</ng-template>
  * ```
+ *
+ * Several templates draw different nodes: `when` takes the node data and picks the template, the first one whose
+ * `when` passes in declaration order, else the one without `when`. A type guard narrows `ctx.data()` to its type,
+ * and the template follows the data when it changes. A node no template picks renders empty.
+ *
+ * ```html
+ * <div *vNode="let ctx of nodes; when: isGroup">{{ ctx.data().title }}</div>
+ * <div *vNode="let ctx of nodes">{{ ctx.data().text }}</div>
+ * ```
+ *
+ * ```ts
+ * isGroup = (data: Group | Task): data is Group => data.kind === 'group';
+ * ```
  */
 @Directive({
   standalone: true,
   selector: 'ng-template[vNode]',
 })
-export class VflowNodeTemplateDirective<T = any> {
-  public readonly templateRef = inject<TemplateRef<NodeContext<T>>>(TemplateRef);
+export class VflowNodeTemplateDirective<T = any, U extends T = T> {
+  public readonly templateRef = inject<TemplateRef<NodeContext<U>>>(TemplateRef);
 
   /** Type witness: the nodes the template renders. The flow never reads it. */
   public readonly vNodeOf = input<readonly Node<T>[]>();
 
-  static ngTemplateContextGuard<T>(dir: VflowNodeTemplateDirective<T>, ctx: unknown): ctx is NodeContext<T> {
+  /** Picks the nodes this template draws by their data; a type guard narrows the data type of the context. */
+  public readonly vNodeWhen = input<((data: T) => data is U) | ((data: T) => boolean)>();
+
+  static ngTemplateContextGuard<T, U extends T>(
+    dir: VflowNodeTemplateDirective<T, U>,
+    ctx: unknown,
+  ): ctx is NodeContext<U> {
     return true;
   }
 }

@@ -39,6 +39,8 @@ import { SetCenterOptions, ViewportOptions, ViewportState } from '../../interfac
 import { ConnectionService } from '../../services/connection.service';
 import { FlowEntitiesService } from '../../services/flow-entities.service';
 import { MarkerShapes } from '../../utils/marker-inset';
+import { EntityTemplate } from '../../utils/entity-template';
+import { EdgeContext, NodeContext } from '../../interfaces/template-context.interface';
 import { ConnectionSettings } from '../../interfaces/connection-settings.interface';
 import { NodesChangeService } from '../../services/node-changes.service';
 import { EdgeChangesService } from '../../services/edge-changes.service';
@@ -477,9 +479,24 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
   // #endregion
 
   // #region TEMPLATES
-  protected nodeTemplateDirective = contentChild(VflowNodeTemplateDirective);
+  // `descendants`, as `contentChild` matched: a template may sit in an `ng-container` or a control-flow block.
+  private nodeTemplateDirectives = contentChildren(VflowNodeTemplateDirective, { descendants: true });
 
-  protected edgeTemplateDirective = contentChild(VflowEdgeTemplateDirective);
+  protected nodeTemplates = computed<EntityTemplate<NodeContext>[]>(() =>
+    this.nodeTemplateDirectives().map((directive) => ({
+      templateRef: directive.templateRef,
+      when: directive.vNodeWhen,
+    })),
+  );
+
+  private edgeTemplateDirectives = contentChildren(VflowEdgeTemplateDirective, { descendants: true });
+
+  protected edgeTemplates = computed<EntityTemplate<EdgeContext>[]>(() =>
+    this.edgeTemplateDirectives().map((directive) => ({
+      templateRef: directive.templateRef,
+      when: directive.vEdgeWhen,
+    })),
+  );
 
   protected connectionTemplateDirective = contentChild(VflowConnectionTemplateDirective);
 
@@ -491,7 +508,7 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
       new Map(
         this.markerTemplateDirectives().map((directive) => [
           directive.vMarker(),
-          { template: directive.templateRef, inset: directive.inset() },
+          { template: directive.templateRef, inset: directive.vMarkerInset() },
         ]),
       ),
   );
