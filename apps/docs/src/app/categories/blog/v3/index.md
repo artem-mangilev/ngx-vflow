@@ -131,7 +131,7 @@ npx @vflow/cli agents
 ```
 
 It tells Claude Code, Codex, Cursor and Copilot where the skill is, so they read it before writing vflow code. More
-in [CLI](/packages/cli).
+in [Working with AI](/docs/getting-started/working-with-ai).
 
 ## What else is new
 

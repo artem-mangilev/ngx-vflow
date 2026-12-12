@@ -34,6 +34,7 @@ const withoutFlow = new Set([
   '/docs/getting-started/configuration',
   '/docs/getting-started/migration',
   '/docs/getting-started/styling',
+  '/docs/getting-started/working-with-ai',
   '/docs/graph/geometry-utilities',
   '/docs/graph/graph-operations',
   '/docs/interactions/accessibility',

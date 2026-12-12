@@ -5,7 +5,7 @@ const Page: NgDocPage = {
   title: 'Migration',
   mdFile: './index.md',
   category: GettingStartedCategory,
-  order: 4,
+  order: 5,
 };
 
 export default Page;
