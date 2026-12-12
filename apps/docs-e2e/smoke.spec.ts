@@ -31,7 +31,6 @@ function routes(): string[] {
  */
 const withoutFlow = new Set([
   '/showcase', // a list of projects
-  '/blog/v3',
   '/docs/getting-started/configuration',
   '/docs/getting-started/migration',
   '/docs/getting-started/styling',

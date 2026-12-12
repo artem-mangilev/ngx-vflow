@@ -3,7 +3,13 @@
   .post-author img { width: 40px; height: 40px; border-radius: 50%; }
   .post-author-name { display: block; font-weight: 600; color: var(--ng-doc-heading-color); }
   .post-author time { display: block; font-size: 0.875em; color: var(--ng-doc-text-muted); }
+  .post-cover { display: block; width: 100%; height: auto; margin: 8px 0 24px; border-radius: 12px; }
+  .post-cover-dark, [data-vui-theme='dark'] .post-cover-light { display: none; }
+  [data-vui-theme='dark'] .post-cover-dark { display: block; }
 </style>
+
+<img class="post-cover post-cover-light" src="assets/blog/cover-light.png" alt="vflow: two color nodes and an angle node wired into a gradient node" width="1800" height="959" />
+<img class="post-cover post-cover-dark" src="assets/blog/cover-dark.png" alt="" width="1800" height="959" />
 
 <div class="post-author">
   <img src="https://github.com/artem-mangilev.png?size=80" alt="" width="40" height="40" />
@@ -13,9 +19,9 @@
   </div>
 </div>
 
-3.0 started small: I wanted to fix a few old bugs in Safari. But the more I dug, the more things I found that just
-didn't feel right anymore. In the end I rewrote almost the whole library, and vflow grew into a family of libraries:
-the core, a UI kit and a few extensions.
+3.0 was supposed to be tiny: fix a few old Safari bugs and ship. Instead, the more I dug, the more I found things that
+just didn't feel right anymore, and I kept rewriting. Six months and 400+ commits later, almost every line is new, and
+vflow is no longer one library but a family: the core, a UI kit and official extensions. And it's finally out.
 
 ## A brand new renderer
 
@@ -95,6 +101,37 @@ And loses here:
 - **Zooming far out.** Creating thousands of real nodes costs about five times more than drawing boxes. Set `minZoom`
   so the view never holds that many.
 - **Memory.** Every node you've been to stays in memory: about a quarter more after a walk around 10,000 nodes.
+
+## New docs and app examples
+
+The docs got a redesign, and every page is now prerendered on the server, so it opens fast.
+
+There are also new examples:
+
+- **Applications.** Bigger demos that look and work like real products: a [Workflow](/examples/applications/workflow)
+  that runs tickets through its branches, an [Image pipeline](/examples/applications/pipeline) where pictures flow
+  along the edges, an [ERD and schema mapping](/examples/applications/erd-schema-mapping) editor and a
+  [Relationships map](/examples/applications/relationships-map) of teams and people.
+- **Recipes.** Short answers to "how do I…": [undo and redo](/examples/recipes/undo-redo),
+  [copy and paste](/examples/recipes/copy-paste), [a context menu](/examples/recipes/context-menu),
+  [drag and drop nodes](/examples/recipes/drag-and-drop-nodes) and more.
+
+{{ NgDocActions.demo("ApplicationsCarouselComponent", { container: false }) }}
+
+## Working with AI
+
+Ask an AI agent to build a flow, and it will most likely write 2.x code: that's what most of the internet knows. To
+fix that, `ngx-vflow` now ships its docs as an agent skill: the guides, the examples and the code of every demo, for
+the exact version you have installed.
+
+Run this once in your project:
+
+```bash
+npx @vflow/cli agents
+```
+
+It tells Claude Code, Codex, Cursor and Copilot where the skill is, so they read it before writing vflow code. More
+in [CLI](/packages/cli).
 
 ## What else is new
 
