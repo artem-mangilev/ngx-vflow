@@ -69,6 +69,8 @@ npx @vflow/cli agents
 - `ngx-vflow/SKILL.md` in `.claude/skills` and `.agents/skills`, a skill that only points at the one in
   `node_modules`. Claude Code reads the first folder, Codex the second, Cursor and Copilot both.
 
-The files name a path and hold no docs, so they stay correct when `ngx-vflow` is updated. Commit them. A second run
-replaces the block between its `vflow:start` and `vflow:end` comments and keeps the rest of the file. It keeps a
-`SKILL.md` that differs from the stub, and reports it as `KEEP`: delete the file to get the stub again.
+In a workspace where `ngx-vflow` is installed in a package rather than in the root, as pnpm does, the files point at
+the `node_modules` of that package. The files name a path and hold no docs, so they stay correct when `ngx-vflow` is
+updated. Commit them. A second run replaces the block between its `vflow:start` and `vflow:end` comments and keeps
+the rest of the file. It keeps a `SKILL.md` that differs from the stub, and reports it as `KEEP`: delete the file to
+get the stub again.

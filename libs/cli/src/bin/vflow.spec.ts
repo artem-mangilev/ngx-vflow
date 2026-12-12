@@ -54,6 +54,21 @@ describe('vflow bin', () => {
       );
     });
 
+    it('points the files at ngx-vflow installed in a workspace package', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'vflow-cli-'));
+      writeFileSync(join(dir, 'package.json'), '{}');
+      mkdirSync(join(dir, 'apps/web/node_modules/ngx-vflow/skills/ngx-vflow'), { recursive: true });
+      writeFileSync(join(dir, 'apps/web/node_modules/ngx-vflow/skills/ngx-vflow/SKILL.md'), '');
+
+      const { log } = await load(['agents'], dir);
+
+      await vi.waitFor(() => expect(log).toHaveBeenCalled());
+      expect(log).not.toHaveBeenCalledWith(expect.stringContaining('is not installed yet'));
+      expect(readFileSync(join(dir, 'AGENTS.md'), 'utf-8')).toContain(
+        '`apps/web/node_modules/ngx-vflow/skills/ngx-vflow/SKILL.md`',
+      );
+    });
+
     it('prints the usage and fails for an argument', async () => {
       const { log } = await load(['agents', '--force']);
 

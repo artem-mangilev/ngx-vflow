@@ -2,7 +2,7 @@
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SKILL, writeAgentFiles } from './agents';
+import { findSkill, SKILL, writeAgentFiles } from './agents';
 import { parseOptions, USAGE } from './options';
 
 /**
@@ -15,12 +15,13 @@ async function main(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
   if (command === 'agents' && rest.length === 0) {
     const root = process.cwd();
-    const changed = writeAgentFiles(root);
+    const skill = findSkill(root);
+    const changed = writeAgentFiles(root, skill);
     console.log(changed.length ? changed.join('\n') : 'Nothing to change.');
     if (changed.some((line) => line.startsWith('KEEP '))) {
       console.log('\nA kept skill file is not the stub this version writes: delete it to get the stub again.');
     }
-    if (!existsSync(join(root, SKILL))) {
+    if (!skill) {
       console.log(`\n${SKILL} is not installed yet: install ngx-vflow 3 or later, the files point at it.`);
     }
     return;
