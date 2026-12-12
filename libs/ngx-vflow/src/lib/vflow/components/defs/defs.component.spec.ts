@@ -28,8 +28,8 @@ import { whenInitialized } from '../vflow/initialized.testing';
       [attr.d]="ctx.path()"
       [attr.marker-start]="ctx.markerStart()"
       [attr.marker-end]="ctx.markerEnd()" />
-    <!-- The structural form: the inset key binds vMarkerInset. -->
-    <svg:polygon *vMarker="'diamond'; inset: 10" fill="context-stroke" points="0,0 -5,-4 -10,0 -5,4" />
+    <!-- The structural form: the refX key binds vMarkerRefX. -->
+    <svg:polygon *vMarker="'diamond'; refX: -10" fill="context-stroke" points="0,0 -5,-4 -10,0 -5,4" />
   </vflow>`,
   imports: [
     VflowComponent,

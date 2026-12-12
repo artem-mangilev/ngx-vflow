@@ -153,15 +153,16 @@ export class VflowEdgeLabelTemplateDirective {
  * inherit from the marker element.
  *
  * ```html
- * <ng-template vMarker="diamond" vMarkerInset="8">
+ * <ng-template vMarker="diamond" vMarkerRefX="-8">
  *   <svg:polygon fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
  * </ng-template>
  *
- * <svg:polygon *vMarker="'diamond'; inset: 8" fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
+ * <svg:polygon *vMarker="'diamond'; refX: -8" fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
  * ```
  *
- * `vMarkerInset`, `inset` in the structural form, is where the path ends, in marker units before the connection
- * point: one unit inside the back vertex of the shape, the line ends under its stroke.
+ * `vMarkerRefX`, `refX` in the structural form, is the `refX` of the SVG marker: the x of the shape where the path
+ * ends, in the coordinates the shape is drawn in. Put it one unit inside the back vertex of the shape, so the line
+ * ends under its stroke; the flow ends the path that far before the connection point, so the tip still touches it.
  */
 @Directive({
   standalone: true,
@@ -173,8 +174,8 @@ export class VflowMarkerTemplateDirective {
   /** Type of the markers that render this shape. */
   public readonly vMarker = input.required<string>();
 
-  /** Marker units between the path end and the tip of the shape. */
-  public readonly vMarkerInset = input(0, { transform: numberAttribute });
+  /** The x of the shape where the path ends, as the SVG `refX`: `0` is the tip, the body is towards negative x. */
+  public readonly vMarkerRefX = input(0, { transform: numberAttribute });
 }
 
 /**

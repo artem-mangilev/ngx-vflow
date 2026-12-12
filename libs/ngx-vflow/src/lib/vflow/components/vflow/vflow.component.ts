@@ -508,7 +508,8 @@ export class VflowComponent<N extends Node = Node, E extends Edge = Edge> {
       new Map(
         this.markerTemplateDirectives().map((directive) => [
           directive.vMarker(),
-          { template: directive.templateRef, inset: directive.vMarkerInset() },
+          // The inset counts towards the tip, refX away from it.
+          { template: directive.templateRef, inset: -directive.vMarkerRefX() || 0 },
         ]),
       ),
   );

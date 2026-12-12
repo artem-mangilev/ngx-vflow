@@ -6,8 +6,8 @@ import { Connection, ConnectionSettings, Vflow, addEdges, createEdge, createEdge
 /**
  * Shapes the library does not ship, declared once per type and used like the built-in arrows. Every shape draws
  * in the marker viewBox with its tip vertex at x = -1, so that the stroke ends at the connection point, and its
- * body towards negative x; `vMarkerInset` says how far before the connection point the path ends. One marker unit
- * inside the back vertex, the line ends under the stroke: no gap and no line running through an open shape.
+ * body towards negative x; `refX` is the x of the shape where the path ends. One marker unit inside the back
+ * vertex, the line ends under the stroke: no gap and no line running through an open shape.
  */
 @Component({
   template: `<vflow
@@ -32,21 +32,11 @@ import { Connection, ConnectionSettings, Vflow, addEdges, createEdge, createEdge
     </ng-template>
     <svg:g *vEdge="let ctx" docsEdge [ctx]="ctx" />
 
-    <ng-template vMarker="circle" vMarkerInset="8">
-      <svg:circle fill="none" cx="-5" cy="0" r="4" />
-    </ng-template>
-    <ng-template vMarker="circle-closed" vMarkerInset="8">
-      <svg:circle fill="context-stroke" cx="-5" cy="0" r="4" />
-    </ng-template>
-    <ng-template vMarker="diamond" vMarkerInset="8">
-      <svg:polygon fill="none" points="-1,0 -5,-4 -9,0 -5,4" />
-    </ng-template>
-    <ng-template vMarker="diamond-closed" vMarkerInset="8">
-      <svg:polygon fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
-    </ng-template>
-    <ng-template vMarker="bar" vMarkerInset="1">
-      <svg:line x1="-1" y1="-6" x2="-1" y2="6" />
-    </ng-template>
+    <svg:circle *vMarker="'circle'; refX: -8" fill="none" cx="-5" cy="0" r="4" />
+    <svg:circle *vMarker="'circle-closed'; refX: -8" fill="context-stroke" cx="-5" cy="0" r="4" />
+    <svg:polygon *vMarker="'diamond'; refX: -8" fill="none" points="-1,0 -5,-4 -9,0 -5,4" />
+    <svg:polygon *vMarker="'diamond-closed'; refX: -8" fill="context-stroke" points="-1,0 -5,-4 -9,0 -5,4" />
+    <svg:line *vMarker="'bar'; refX: -1" x1="-1" y1="-6" x2="-1" y2="6" />
   </vflow>`,
   host: { class: 'block size-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
